@@ -1,0 +1,247 @@
+# Course plan: Calling frontier models in production
+
+Course 2 of the forward deployed AI engineer track, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop). It follows the shape of the worked examples in [AGENTS.md](../AGENTS.md#plan-a-course-from-these-examples) and the course 1 plan, [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python/blob/main/docs/course-plan.md). Module 0 is written; Modules 1 to 8 wait for this plan's review.
+
+Every example follows the Acme Riverside Hotel, part of acme-hotels, the invented hotel group of course 1. Every guest, booking, message and price is made up.
+
+## Problem
+
+A call to a large hosted model takes five lines, and it works in a demo. In production the same lines meet replies they were not written for: words around the JSON, a reply cut off at the token limit, values that do not exist, a refusal, an overloaded service, a rate limit, a twenty-second reply, and a bill that grows with every token. The code is tied to one provider's SDK, and testing it with a real model costs money and gives a different answer each run, so teams test it by hand, or not at all.
+
+## Goal
+
+Call frontier models from Python the way production teams do, with the Anthropic and OpenAI SDKs: answers in a shape you can check, tools the model can ask your code to run, replies that stream to a screen and through a service, retries and timeouts that stay inside one deadline, token and money limits on every call, and a switch of provider, or to a free local model, that changes configuration and not code. Every test runs offline on recorded replies, at no cost. The capstone is the first version of the acme-hotels guest message assistant.
+
+## Main terms
+
+| Term | The question it answers |
+|---|---|
+| Messages API (Anthropic) and Responses API (OpenAI) | What does a request look like, and what comes back: content blocks and a `stop_reason`, or output items and a `status`? |
+| Token and context window | What is a call measured and charged in, and how much can one call hold? |
+| Structured output | How do we get an answer that keeps to a JSON schema, and what do we do when it does not? |
+| Tool use (function calling) | How does the model ask our code to run a function, and how does our code decide whether to? |
+| Streaming | How does a reply reach a screen while it is written, and what happens when the stream breaks? |
+| Retryable error, timeout and deadline | Which failures do we try again, who retries (the SDK or us), and for how long in all? |
+| Budget and prompt caching | How do we cap what a call, a guest and a day cost, and pay less for the same long instructions? |
+| Provider adapter and gateway | How do we keep our code free of one provider: an interface of our own, LiteLLM behind it? |
+| Local model | How do we run a real model for free, offline, on our own computer (Ollama)? |
+| Recorded reply | How do we test all of it with no network, no key and no money? |
+
+How they differ: structured output shapes the answer, tool use asks for an action; the SDK's retries happen inside a call, ours are a decision inside a deadline; `max_tokens` limits one reply, a budget limits spending; a gateway gives many providers one interface, our own adapter decides which interface our code depends on; a recorded reply tests our code, a real model tests the prompt and the model.
+
+## Before
+
+[Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python), course 1, or the same skills. This course uses its conventions and links its steps instead of teaching them again:
+
+| From course 1 | Used here for |
+|---|---|
+| [1.1 uv](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/10/README.md), [1.2 ruff](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/12/README.md), [1.3 mypy](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/14/README.md) and the course-wide virtual environment | Every step: the same set-up, `npm run typecheck` runs mypy in strict mode on every solution |
+| [2.1](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/20/README.md) and [2.2](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/22/README.md) Pydantic models and safe errors | Structured output (Module 2), tool arguments (Module 3), the triage in step 0.2 |
+| [2.3 Settings and secrets](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/24/README.md) | Keys from the environment, `SecretStr`, and the provider choice as a setting (Modules 1 and 7) |
+| [3.2 A fake with httpx.MockTransport](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/32/README.md) | Every recorded reply in this course, with `httpx2.MockTransport` |
+| [4.1 Timeouts](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/40/README.md), [4.3 A rate limit](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/44/README.md), [4.4 Retries with tenacity](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/46/README.md) | Module 5 applies them to model calls; it does not teach back-off or jitter again |
+| [5.1](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/50/README.md) to [5.5](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/58/README.md) the FastAPI service, in-memory tests, safe errors and logs | Streaming through a service (Module 4) and the capstone's service (Module 8) |
+
+Prompting itself is taught in [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering): this course takes the prompt as given and links that course where a lesson's prompt matters (step 0.1, Module 2, the capstone). It teaches no prompting technique.
+
+## How it runs: £0, offline by default
+
+- **Every test plays the model.** Lessons replay recorded replies (`recorded.json` beside `main.py`) or build replies in the test, through `httpx2.MockTransport`. Both SDKs are built on [httpx2](https://github.com/pydantic/httpx2), so the fake comes from `httpx2`: the Anthropic SDK refuses an `httpx` client, and RESPX, which patches `httpx`, does not see the SDKs' requests ([Anthropic SDK MIGRATION.md](https://github.com/anthropics/anthropic-sdk-python/blob/main/MIGRATION.md), [OpenAI SDK httpx2.md](https://github.com/openai/openai-python/blob/main/httpx2.md)). The Ollama Python client is built on `httpx`, so its fakes use `httpx.MockTransport` (Module 7). LiteLLM's tests use its own `mock_response` argument (Module 7).
+- **Trying a real model is optional, and free by default.** [Ollama](https://ollama.com/download) runs llama3.2 on the learner's computer (`npm run local-model`, copied from the prompt engineering course). Ollama also answers the Anthropic Messages API and the OpenAI API on the same port ([Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility), [OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility)), so a lesson's own SDK code can point at it with a `base_url`. Which features each compatible endpoint supports (structured output, tool use, streaming events) is **to check** in Module 1 before a lesson relies on it.
+- **A paid key is an extra.** A step that can use one declares `"cost": {"kind": "paid-optional", ...}` in `lab.json`, reads the key from `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, says what a call costs, and its tests pass without the key. No key is ever committed; `.env` is ignored by git.
+- **CI never calls a provider.** It has no key and no Ollama.
+- **Recording real replies** (step 1.3) is the only place a learner may spend money, by choice, and the recorder strips keys, request ids and anything personal before it saves.
+
+## Lessons
+
+Folder IDs follow course 1's rule: Module M owns `M0`–`M9`, recap at `M9`; learners see M.N. Every step has a failing starter (`Not implemented: <name>`), the same `test_main.py` in `problem/` and `solution/`, and planted bugs in `tests/test_planted_bugs.py`. The libraries named are the ones a module adds; versions are pinned when the module is written (see Libraries).
+
+### Module 0 · Start here (written)
+
+| Step | ID | Title | The learner builds | Planted bugs the tests catch |
+|---|---|---|---|---|
+| 0.1 | `01` | Start here: the goal, the terms and the path | The three opening paragraphs, the main terms and the track; a readiness check of the SDK versions with `packaging.Version`, and a report on API keys that never shows a key | Versions compared as text; an unreadable version passes; a key of only spaces counts as set; the last four characters of a key are shown |
+| 0.2 | `02` | One call to a model meets real replies | The problem in one exercise: a five-line call sorts guest messages and breaks on words around the JSON, a reply cut off at `max_tokens`, made-up values and a 529 overloaded service, which the SDK has sent three times; then a triage that sends every unclear reply to a person with a reason | `stop_reason` not read; JSON dug out of a code fence; only the first text block read; lax validation; only `OverloadedError` caught; a refused connection not caught; the guest's message copied into the reason |
+| 0.3 | `09` | Recap: what we learned | | |
+
+### Module 1 · Two SDKs, one request
+
+Module 0 left the call itself as given. This module makes the same request with both SDKs, reads every part of the reply, and records real replies so that later tests can replay them.
+
+| Step | ID | Title | Goal | Libraries | Planted bugs |
+|---|---|---|---|---|---|
+| 1.1 | `10` | The Messages API, piece by piece | `system`, `messages`, `max_tokens`, content blocks, `stop_reason`, `usage`, the request id; a typed `Reply` of our own from a `Message` | anthropic | Reads `content[0]` only; ignores `usage`; treats `stop_reason` `tool_use` as an answer |
+| 1.2 | `12` | The same request through the Responses API | `instructions`, `input`, output items, `output_text`, `status` and `incomplete_details`; the same `Reply` from a `Response` | openai | `output_text` used when `status` is `incomplete`; a reasoning item read as text |
+| 1.3 | `14` | Recorded replies: record once, replay for ever | A recorder that saves a real reply (from Ollama for free, or a paid key, `paid-optional`) as `recorded.json`, scrubbing keys, ids and personal data; a replayer that refuses a request it has no recording for | anthropic, openai, httpx2 | A key or `authorization` header saved; a replayer that answers any request with the first recording |
+| 1.4 | `16` | Conversation state: who keeps the history | Sending the whole history ourselves (Messages API) against `previous_response_id` (Responses API); what each costs in tokens and what each keeps on the provider's side | anthropic, openai | History sent twice; a turn's assistant reply dropped |
+| 1.5 | `19` | Recap: what we learned | | | |
+
+Ollama first appears in step 1.3, which names the download link and `npm run local-model` again, as AGENTS.md asks.
+
+### Module 2 · Answers in a shape you can check
+
+Module 1 reads replies, and step 0.2 showed that a prompt asking for JSON is only a request. This module makes the API keep to a schema, and handles the replies that still do not.
+
+| Step | ID | Title | Goal | Libraries | Planted bugs |
+|---|---|---|---|---|---|
+| 2.1 | `20` | A schema from a Pydantic class, with the Anthropic SDK | `messages.parse(output_format=Triage)` and the JSON schema it sends in `output_config.format` (`additionalProperties: false`, every field required); `parsed_output` | anthropic, pydantic | A schema that allows extra fields; an optional field the schema cannot express |
+| 2.2 | `22` | The same with the Responses API | `responses.parse(text_format=Triage)`, `strict: true`, `output_parsed`; what a strict schema may not contain | openai | `output_parsed` read when it is `None` |
+| 2.3 | `24` | When the shape still fails | Stop reasons `refusal`, `max_tokens` and `schema_enforcement_failed`, an incomplete response; one repair attempt with the validation error, then a person; never a loop | anthropic, openai | Retries for ever; a refusal repaired as if it were a mistake |
+| 2.4 | `26` | Rules the schema cannot hold | Pydantic validators for what a schema cannot say (a room that exists, a date that is not past), with the customer's data passed in, as in course 1's step 2.2 | pydantic | A validator that trusts the model's room number |
+| 2.5 | `29` | Recap: what we learned | | | |
+
+The SDK stop reasons above are taken from the pinned SDK's `StopReason` type (anthropic 2.25.0); what each one means is **to check** against the [structured outputs guide](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) when the module is written.
+
+### Module 3 · Tool use: the model asks, your code decides
+
+Module 2's answers come only from what the model already has. Here the model asks the hotel's systems for facts, and our code decides what it may do.
+
+| Step | ID | Title | Goal | Libraries | Planted bugs |
+|---|---|---|---|---|---|
+| 3.1 | `30` | One tool, one round trip | A tool definition with an input schema from Pydantic, a `tool_use` block, running the function, a `tool_result` with the same id | anthropic, pydantic | The result sent with the wrong id; the tool run before its input is validated |
+| 3.2 | `32` | The same tool through the Responses API | `function_call` items, `call_id`, `function_call_output`, arguments as a JSON string | openai | Arguments trusted without parsing |
+| 3.3 | `34` | Tool input is untrusted | An allow-list of tools, validated arguments, a booking id that must belong to the guest in the conversation, errors returned to the model with `is_error` instead of raised | pydantic | A tool that reads any guest's booking; an exception that ends the conversation |
+| 3.4 | `36` | A bounded loop | The loop until `end_turn`, with a cap on turns and tool calls, `tool_choice`, and actions that change something (a booking) never run without a person's approval | anthropic | No turn cap; a changing action run directly |
+| 3.5 | `39` | Recap: what we learned | | | |
+
+Agents built on tools, and MCP servers that expose a customer's systems as tools, are the work of [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) and the planned course 3; this module stops at one bounded loop.
+
+### Module 4 · Streaming
+
+A twenty-second reply looks broken to the person waiting. This module shows the reply as it is written, and deals with a stream that breaks halfway.
+
+| Step | ID | Title | Goal | Libraries | Planted bugs |
+|---|---|---|---|---|---|
+| 4.1 | `40` | Server-sent events from the Messages API | `message_start`, `content_block_start`, `content_block_delta` (text and `input_json_delta`), `content_block_stop`, `message_delta` (the final `stop_reason` and `usage`), `message_stop`, `ping` and `error`, replayed from a recorded stream | anthropic, httpx2 | Usage read from `message_start` only; `ping` treated as text |
+| 4.2 | `42` | Streaming events from the Responses API | `response.created`, `response.output_text.delta`, `response.completed`, `response.incomplete` and `response.failed`; one stream type of our own for both | openai | A failed stream reported as complete |
+| 4.3 | `44` | A stream through a FastAPI service | Passing the deltas to the front desk's screen as server-sent events, as course 1's service does for JSON; stopping the model's stream when the browser goes away | fastapi | The provider's stream left open after the client disconnects |
+| 4.4 | `46` | A stream that breaks | A connection lost mid-stream raises `APIConnectionError` and is not retried by the SDK (its changelog says so); what the guest's screen shows, and what is saved | anthropic, openai | Half a reply saved as a finished draft |
+| 4.5 | `49` | Recap: what we learned | | | |
+
+The event names are taken from the pinned SDKs' types; their exact order in the current API version is **to check** against the providers' streaming guides when the module is written.
+
+### Module 5 · Failures: retries, timeouts, a deadline and a fallback
+
+Step 0.2 showed the SDK retrying three times before we knew. Course 1's [step 4.4](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/46/README.md) teaches retries; this module decides who retries a model call, and how long a guest waits in all.
+
+| Step | ID | Title | Goal | Libraries | Planted bugs |
+|---|---|---|---|---|---|
+| 5.1 | `50` | What the SDKs already do | Both SDKs' defaults: 2 retries, a 5-second connect timeout and a 600-second read timeout (checked in `tests/test_sdks.py`); `max_retries`, `timeout` and `with_options` per call; the `retry-after` headers they honour | anthropic, openai | A 600-second read timeout left on a guest-facing call |
+| 5.2 | `52` | Which errors to retry | 408, 409, 429, 500, 529 and connection errors against 400, 401, 403, 404 and 413; the SDK's error classes; one layer of retries, never two | anthropic, openai, tenacity | 401 retried; retries in both layers |
+| 5.3 | `54` | One deadline for the whole answer | A deadline across retries, streaming and tool calls, with course 1's patterns; a timeout per attempt from the time left | tenacity | Each retry gets the full timeout again |
+| 5.4 | `56` | A fallback model or provider | On 529 or a deadline, a smaller model or the other provider, chosen in settings; the reply says which answered | anthropic, openai | A fallback on 400, which fails the same way |
+| 5.5 | `59` | Recap: what we learned | | | |
+
+### Module 6 · Tokens and money
+
+Retries and fallbacks keep the assistant answering; every answer costs money. This module measures and limits it.
+
+| Step | ID | Title | Goal | Libraries | Planted bugs |
+|---|---|---|---|---|---|
+| 6.1 | `60` | Counting tokens before you send | Anthropic's `messages.count_tokens` and OpenAI's `responses.input_tokens.count`, both faked; a request too big for the context window refused before it is sent | anthropic, openai | Counting characters instead of tokens |
+| 6.2 | `62` | A cost ledger from `usage` | Input, output and cached tokens from every reply into a ledger, priced from a settings file (synthetic prices in the tests; real prices are the provider's, and change) | pydantic | Cached tokens charged at the full price; prices written in code |
+| 6.3 | `64` | Budgets per call, per guest and per day | Refuse, shorten or switch to a cheaper model at a limit; `max_tokens` from the budget left | pydantic | A budget checked after the call |
+| 6.4 | `66` | Prompt caching | `cache_control` on the hotel's long instructions and information pack; `cache_creation_input_tokens` and `cache_read_input_tokens` in `usage`; OpenAI's automatic caching and `cached_tokens` | anthropic, openai | A cache marker on the part that changes every call |
+| 6.5 | `69` | Recap: what we learned | | | |
+
+Whether OpenAI caches without being asked, how each provider charges for cached tokens, and each one's minimum cacheable length are **to check** against its pricing pages when the module is written; the tests use synthetic prices.
+
+### Module 7 · Switching providers
+
+Modules 1 to 6 have two providers in every step. This module puts one interface of our own in front of them, so the hotel can change provider, or run on a free local model, without changing its code.
+
+| Step | ID | Title | Goal | Libraries | Planted bugs |
+|---|---|---|---|---|---|
+| 7.1 | `70` | An interface of our own | A `Protocol` for "sort a message, draft a reply, stream it", with an Anthropic adapter and an OpenAI adapter; the provider chosen in settings | anthropic, openai, pydantic | Provider types leaking out of the adapter |
+| 7.2 | `72` | Contract tests: every adapter passes the same tests | One parametrised suite run against every adapter, on recorded replies | pytest | An adapter that passes only its own tests |
+| 7.3 | `74` | LiteLLM as an adapter | `litellm.completion` and `litellm.responses` with a provider prefix, tested with `mock_response`; what a gateway adds and what it hides; why it is pinned exactly | litellm | A provider prefix missing; errors not mapped to ours |
+| 7.4 | `76` | A free local model with Ollama | The Ollama Python client, and the same SDK code pointed at Ollama's compatible endpoints; what a small local model does worse, measured on the step's recorded set | ollama | A local model trusted to keep a schema without validation |
+| 7.5 | `79` | Recap: what we learned | | | |
+
+**LiteLLM is pinned exactly and installed only from the lock.** Its PyPI releases were compromised in a supply-chain attack in March 2026 ([InfoQ](https://www.infoq.com/news/2026/03/litellm-supply-chain-attack/); the exact affected versions are **to check** before step 7.3 is written). Its wheel is large (about 180 MB, with boto3, tokenizers and huggingface-hub among its requirements, from [its PyPI metadata](https://pypi.org/project/litellm/1.115.1/)), so it joins `requirements.lock` only when Module 7 is written. Whether to install it with hashes (`--require-hashes`) is a decision for that PR.
+
+### Module 8 · Capstone (advanced): the acme-hotels guest message assistant
+
+The first version of **Hotels 1, the guest message assistant**, from iCode's hotels portfolio, for the Acme Riverside Hotel. The demo repository, [icode-hotel-guest-assistant](https://github.com/IcodeNet/icode-hotel-guest-assistant), sets the rules this capstone keeps: answers grounded in the hotel's own information pack, each fact citing its passage, a person approving, editing or rejecting every draft, nothing sent automatically, and messages about payments, refunds, complaints, medical needs or legal threats handed to a person with nothing drafted. It builds on course 1's capstone service and on every module above.
+
+| Step | ID | Title | Goal | Planted bugs |
+|---|---|---|---|---|
+| 8.1 | `80` | The brief and the contract | The front desk's brief, the information pack as passages with ids, and the release bar written as tests: every draft cites the pack, every out-of-pack question goes to a person | A draft accepted with no citation |
+| 8.2 | `81` | Triage with structured output | Module 2's triage, with the hand-over topics, on both providers through Module 7's interface | A complaint drafted instead of handed over |
+| 8.3 | `82` | Finding the answer with a tool | A pack look-up tool (ordinary code, not search; retrieval at scale is course 4's), citations checked against the passages returned | A citation to a passage the tool never returned |
+| 8.4 | `83` | Guest text is data, not instructions | A guest message that tells the model to ignore its rules: kept as data, the draft checked by code, never obeyed | An instruction in a message changes the hand-over rule |
+| 8.5 | `84` | The draft streamed to the staff screen | Module 4's stream through the service, with approve, edit and reject; nothing sent | A draft marked sent without approval |
+| 8.6 | `85` | Limits in one place | Module 5's deadline and fallback and Module 6's budget and caching, in settings, with the ledger per day | Budget exceeded on a fallback |
+| 8.7 | `86` | A regression set of recorded conversations | Thirty invented messages with their expected outcome, replayed in CI; the full eval gates are course 5's | A changed prompt that lowers the score passes |
+| 8.8 | `87` | Delivery and handover | A pre-flight check, the CI workflow and a handover note, as in course 1's step 6.8 | A handover note out of step with the settings |
+| 8.9 | `89` | Recap: what we learned | | |
+
+## Ends with
+
+The acme-hotels guest message assistant: a FastAPI service that sorts each guest message with structured output, finds the answer in the hotel's pack with a tool, streams a cited draft to the staff screen for approval, hands every sensitive or unanswerable message to a person, stays inside a deadline and a budget, runs on Anthropic, OpenAI or a free local model by a setting, and is tested offline on recorded conversations. When HQ builds the portfolio repository, it starts from the reviewed capstone solution.
+
+## Next
+
+[LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents on the same structured output, tools and streaming, through a framework. Course 3, MCP servers and agent skills for customer systems (planned), exposes the hotel's systems as MCP servers for the tools of Module 3. Course 5, eval gates and production monitoring (planned), turns the capstone's regression set into gates and live monitoring.
+
+## What's new here
+
+As the track's "No duplication, no slop" rule asks, each module names the existing lesson it builds on, or says "new".
+
+| Module | Builds on | New here |
+|---|---|---|
+| 0 | Course 1 step 0.2 (never guess, never stop the batch, always say why) | The model's failure modes, the SDKs' hidden retries |
+| 1 | Course 1 step 3.2 (fakes behind the real client) | The two providers' APIs; recording and scrubbing real replies |
+| 2 | Course 1 Module 2 (Pydantic); LangChain and LangGraph's structured output lesson, through a framework | Provider-enforced schemas, their stop reasons, one repair |
+| 3 | LangChain and LangGraph's tools lessons, through a framework | Tool use with the raw SDKs, untrusted input, approval for actions |
+| 4 | Course 1 Module 5 (the service) | Server-sent events from both providers, broken streams |
+| 5 | Course 1 Module 4 (timeouts, retries, deadlines) | Who retries a model call, error classes, fallbacks |
+| 6 | | New: tokens, ledgers, budgets, caching |
+| 7 | | New: adapters, contract tests, LiteLLM, Ollama in code |
+| 8 | Course 1 Module 6 (the service on its database, delivery); the Hotels 1 demo's rules | The assistant itself |
+
+## Libraries
+
+Pinned exactly in `pyproject.toml` and `requirements.lock`, as course 1 does. The versions below were read from PyPI on 26 Dec 2026; a module re-checks its pins when it is written.
+
+| Package | Version | Used from | Source |
+|---|---|---|---|
+| anthropic | 2.25.0 (22 Dec 2026) | Module 0 | [PyPI](https://pypi.org/project/anthropic/2.25.0/), [repository](https://github.com/anthropics/anthropic-sdk-python) |
+| openai | 3.76.1 (23 Dec 2026) | Module 0 | [PyPI](https://pypi.org/project/openai/3.76.1/), [repository](https://github.com/openai/openai-python) |
+| httpx2 | 2.18.2 | Module 0 | [PyPI](https://pypi.org/project/httpx2/2.18.2/), [repository](https://github.com/pydantic/httpx2) |
+| httpx | 0.29.0 | `tests/test_sdks.py` only | [PyPI](https://pypi.org/project/httpx/0.29.0/) |
+| pydantic | 2.14.4 | Module 0 | [PyPI](https://pypi.org/project/pydantic/2.14.4/) |
+| packaging | 26.4 | Module 0 | [PyPI](https://pypi.org/project/packaging/26.4/) |
+| pytest, uv, ruff, mypy | 9.2.0, 0.14.0, 0.17.8, 2.5.0 | Module 0, as course 1 | course 1's [pyproject.toml](https://github.com/IcodeNet/icode-course-fde-python/blob/main/pyproject.toml) |
+| tenacity | 9.2.1 | Module 5 | [PyPI](https://pypi.org/project/tenacity/9.2.1/) |
+| fastapi, uvicorn | 0.168.5, 0.58.0 | Module 4 | course 1's pins |
+| pydantic-settings | 2.16.4 | Module 5 | course 1's pins |
+| litellm | 1.115.1 (25 Dec 2026) | Module 7 | [PyPI](https://pypi.org/project/litellm/1.115.1/) |
+| ollama | 0.6.5 (3 Dec 2026) | Module 7 | [PyPI](https://pypi.org/project/ollama/0.6.5/), [repository](https://github.com/ollama/ollama-python) |
+
+## Facts checked, and how
+
+Read from the pinned SDKs' own source and package metadata, and tested in `tests/test_sdks.py` with fake transports:
+
+- **Both SDKs are built on httpx2.** Anthropic's 1.0.0 (20 Aug 2026) and OpenAI's 3.0.0 (12 Aug 2026) are the major releases that made the change (their CHANGELOG.md files). The Anthropic SDK refuses an `httpx.Client`; the OpenAI SDK accepts one at run time only, as a temporary escape hatch its typing does not allow ([httpx2.md](https://github.com/openai/openai-python/blob/main/httpx2.md)).
+- **The Anthropic SDK 2.x speaks API version `2026-10-21`** and sends the key as `Authorization: Bearer` (`src/anthropic/_client.py`); its [migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21) is **to check** for what else that version changes before Module 1 is written.
+- **Defaults:** 2 retries and a timeout of 5 seconds to connect and 600 to read, in both SDKs.
+- **Structured output:** Anthropic's `messages.parse(output_format=...)` sends `output_config.format` with a JSON schema; OpenAI's `responses.parse(text_format=...)` sends `text.format` with `strict: true` ([Anthropic structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs), [OpenAI SDK helpers.md](https://github.com/openai/openai-python/blob/main/helpers.md)).
+- **Model names** in examples come from the pinned SDKs' model types (`src/anthropic/types/model.py`: `claude-haiku-5-5`, `claude-sonnet-5-6`, `claude-opus-5-6` among them; the OpenAI README uses `gpt-6.2-sol`). Recorded replies answer whatever model a request names, so no test depends on a model existing. Which models are current, and their prices, are **to check** on the providers' [models](https://docs.anthropic.com/en/docs/models-overview) and pricing pages whenever a paid-optional step names one.
+- **The OpenAI Responses API** is the SDK's primary API ([README](https://github.com/openai/openai-python#usage), [reference](https://developers.openai.com/api/reference/resources/responses)).
+- **LiteLLM 1.115.1** requires `openai>=2.20.0,<4.0.0` and `httpx` (its wheel's metadata), and offers `mock_response` for tests (`litellm/main.py`).
+
+## Departures from fde-track.md
+
+- **Offline by default means recorded replies, not Ollama.** The track's rules say every lab runs free with local models through Ollama by default. Here every test runs on recorded replies, because CI has no Ollama and a recorded reply can play the rare failures on demand; Ollama is the free default for *trying* a real model, outside the tests. Paid keys stay optional, as the track says.
+- **The capstone's hotel is the Acme Riverside Hotel**, continuing course 1, not the demo repository's Hotel Aster. The capstone keeps the demo's rules; HQ maps the names when it builds the portfolio repository from the capstone.
+- **No Greek in the capstone's regression set.** The demo answers in English and Greek; this course keeps to English and leaves languages to the portfolio repository.
+- **The template's TypeScript CI steps run Python here.** `npm run typecheck` runs mypy and ruff, and `npm run test:tools` runs the repository's pytest after the Vitest tests, so the CI workflow runs the Python checks without a change to `.github/`. Course 1 changed its workflow instead.
+
+## Check the plan
+
+- After the goal alone, a newcomer can say what they will build: a guest message assistant that calls hosted models safely, tested for free.
+- Each module starts from what the one before leaves unsolved: a call (0) → reading the reply (1) → its shape (2) → asking for facts (3) → showing it as it is written (4) → when it fails (5) → what it costs (6) → which provider (7) → all of it for a customer (8). Modules 5 and 6 could swap; failures come first because Module 6's budget has to count retries and fallbacks.
+- Prompting, back-off, Pydantic and FastAPI are taught elsewhere and linked.
+- LangChain and LangGraph, course 3 and course 5 use what this course ends with.
+- Every example is our own, on synthetic acme names.

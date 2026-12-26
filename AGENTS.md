@@ -1,8 +1,7 @@
 # AGENTS.md: repository rules for AI coding agents
 
 ## Mission
-<!-- Replace with the course's mission: its subject, who it is for, and what a learner builds. -->
-Build **<course title>** as an Icode Workshop course in `course/`: every step connects a concept, check questions, working code and automated tests, and every claim in a lesson is backed by a source or a test.
+Build **Calling frontier models in production** as an Icode Workshop course in `course/`, for people who write production Python (course 1 of the track, or the same skills) and want to call hosted models safely. It is course 2 of the forward deployed AI engineer track. A learner calls models with the Anthropic and OpenAI SDKs, gets answers in a shape they can check, runs tools the model asks for, streams replies, handles failures with retries and timeouts inside a deadline, limits tokens and cost, switches provider with LiteLLM or to a free local model with Ollama, and ends with the acme-hotels guest message assistant. Every step connects a concept, check questions, working code and automated tests, and every claim in a lesson is backed by a source or a test. The plan is [`docs/course-plan.md`](docs/course-plan.md).
 
 ## Source of truth
 - This file holds durable repository rules, not chat history.
@@ -12,19 +11,29 @@ Build **<course title>** as an Icode Workshop course in `course/`: every step co
 
 ## Course structure
 - `course/` is a standalone npm project. The engine is pinned by commit in `course/icode/engine.json`; change the pin only in its own reviewed PR, after `npm test` and `npm run test:browser` pass on the new commit.
-- Modules are listed in `course/course.json`. Each module is a block of two-digit step IDs and ends with exactly one recap step. Module 0 may be a single opening step with no recap.
-- Each step folder holds `lab.json`, `README.md`, `problem/` (failing starter and tests) and `solution/` (passing). The test files are identical in both. Step logic stays inside its step.
-- TypeScript strict mode, Vitest. Add dependencies only when a step needs them.
+- Modules are listed in `course/course.json`. Folder IDs: a block per module, ascending, recap last; never reuse an ID a published course has used, so gaps are fine. Each module owns the block `M0`–`M9`, where M is its number (Module 1 owns `10`–`19`, Module 2 owns `20`–`29`), its recap is `M9`, and a new course starts Module 0 at `01`. Learners see module and step numbers (`0.1`, `1.2`), never folder IDs, so lessons and docs write a step as step 1.2. Once a course is published, keep its step IDs. To add a step later, pick an unused ID that keeps the order. See [`docs/authoring.md`](docs/authoring.md).
+- Each step folder holds `lab.json` (`"runtime": "python"`, `"entry": "main.py"`), `README.md`, `problem/` (failing starter and tests) and `solution/` (passing). Each holds `main.py`, `test_main.py` and `pytest.ini`, and any given file such as `recorded.json`; every file but `main.py` is identical in both. Step logic stays inside its step. Every file stays under 100,000 bytes.
+- The course is Python, with one track, `python`, and uses course 1's conventions without teaching them again: uv, the course-wide virtual environment, typed Pydantic v2, pytest, ruff, mypy and FastAPI. The repository root's `pyproject.toml` pins the course's packages exactly, and `requirements.lock` pins everything (regenerate it with `uv pip compile pyproject.toml --universal --python-version 3.12 -o requirements.lock`). `npm run setup` installs them into `course/.venv` (`course/icode/python-env.mjs`), so the learner installs nothing else by hand. Add a package only when a step needs it.
+- `tests/` holds the repository's own tests: pins, the shape of every step, the SDK behaviour that lessons state (checked with the pinned SDKs and fake transports), and planted bugs (`tests/test_planted_bugs.py`): each case copies a solution, plants one likely mistake and expects the step's tests to fail. Add a case for each mistake a lesson warns about.
+- The CI workflow runs `npm run typecheck` (mypy in strict mode on each solution's code, then `ruff check` and `ruff format --check`) and `npm run test:tools` (the tooling's Vitest tests, then the repository's `pytest`), so the Python checks run without a change to `.github/`.
 
 ## Opening
 Every course opens with Module 0, before any lesson. Its first step states the goal, says who the course is for and what they need first, explains the main terms in plain English and how they differ, shows how the lessons lead to the goal, and shows where the course fits on the path to becoming an AI engineer. Three paragraphs start with **The goal.**, **The main terms.** and **Where this course fits.**, and `npm test` fails without them. The course home page, `course/exercises/README.md`, gives the same three in short: the workshop shows it above the outline, before the learner opens any step. Write both first, not last. Keep the links to the video that shows how Icode Workshop works, in both places: they play in the browser. A link to a video file on github.com does not play.
 
 When a course needs a program that `npm run setup` does not install, such as Ollama, three places say so: the home page, Module 0, and the first exercise that uses it. Each gives the download link and one command that checks the program and prepares it. The command prints how to install a missing program and installs nothing by itself. It never deletes anything. `npm run help`, the set-up tutorial in the terminal, shows the same step: keep it correct when the set-up changes. `npm run local-model` in [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) is the example to copy for Ollama. Copy `local-model.mjs` and its test. In a course without `python-env.mjs`, define `DEFAULT_MODEL` and `OLLAMA_URL` in the file itself. Then add the `local-model` script and name the model under `config.localModel`, both in `course/package.json`: `npm run help` shows the step when it finds the two. The track's `doctor` script checks the same program and names that command.
 
+## Zero spend, offline by default
+- No learner and no CI run ever needs a paid API key. Every lesson's tests play the model with recorded replies (`recorded.json` beside `main.py`) or replies made in the test, through `httpx2.MockTransport`: both SDKs are built on httpx2, and the Anthropic SDK refuses an `httpx` client. RESPX patches `httpx` only, so it does not see the SDKs' requests.
+- A recorded reply is a real-shaped reply with synthetic ids (`msg_acme_…`, `req_acme_…`), no key, no real person and no real customer. `tests/test_steps.py` checks its shape against the SDK's own types, and that no file holds anything that looks like a real key.
+- Trying a real model is optional. The free way is Ollama (`npm run local-model`). A paid provider's key is read from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`), never from a file in the repository, only in a step whose `lab.json` declares `"cost"` with `"kind": "paid-optional"` (the engine's form: `{"kind": ..., "note": ..., "link": ...}`), and that step's tests still pass without it.
+- CI never calls a provider: it has no key and no Ollama.
+
 ## The learning path
 Suggested order: [Homer AI](https://github.com/IcodeNet/homer-ai) → [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) → [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) → [AI Agents and Evals](https://github.com/IcodeNet/icode-course-agents-evals) → [Azure AI Search for Apps and Agents](https://github.com/IcodeNet/senior-ai-engineer-labs).
 
 Say which course comes before yours and which comes after. If you are not sure, ask. Name a course that does not exist yet only as planned, without a link.
+
+This course is course 2 of the forward deployed AI engineer track. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python), course 1, comes before it: link its steps rather than teaching its conventions again. Course 3, MCP servers and agent skills for customer systems, is planned and comes next. Prompting is taught in [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering): link it, and do not teach it again. [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) comes later on the path.
 
 ## Plan a course from these examples
 Before you write any lesson, write the plan of the course in the shape below and check it against the examples. Each one turns a request into a structure that fits the path to becoming an AI engineer.
@@ -113,4 +122,4 @@ Every hands-on step is written in this order:
 - Before a course is listed, it passes the learner review in `docs/learner-review-rubric.md`, with every finding fixed or recorded as a decision.
 
 ## Definition of done
-A step is done when its lesson, check questions, starter, tests, solution and recap entry exist; `npm run validate`, `npm run typecheck`, `npm test` and `npm run test:browser` pass; its links pass the link check; and any cost is documented.
+A step is done when its lesson, check questions, starter, tests, solution and recap entry exist; its planted bugs are in `tests/test_planted_bugs.py`; `npm run validate`, `npm run typecheck`, `npm run test:tools`, `npm test` and `npm run test:browser` pass; its links pass the link check; and any cost is documented.
