@@ -139,9 +139,11 @@ def made(**changes: object) -> anthropic.types.Message:
     return anthropic.types.Message.model_validate(body)
 
 
-def test_a_refusal_is_not_an_answer():
-    reply = to_reply(made(stop_reason="refusal"))
-    assert (reply.finished, reply.stopped_because, reply.text) == (False, "refusal", "")
+@pytest.mark.parametrize("stop_reason", ["refusal", "stop_sequence", "schema_enforcement_failed"])
+def test_any_stop_other_than_end_turn_is_not_an_answer(stop_reason):
+    # stop_sequence too: this course sets no stop sequences, so a reply that stops on one is not the answer asked for.
+    reply = to_reply(made(stop_reason=stop_reason, stop_sequence="###" if stop_reason == "stop_sequence" else None))
+    assert (reply.finished, reply.stopped_because, reply.text) == (False, stop_reason, "")
 
 
 def test_a_missing_stop_reason_is_unknown_and_not_an_answer():

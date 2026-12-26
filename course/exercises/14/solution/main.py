@@ -51,15 +51,29 @@ INSTRUCTIONS = "You draft short, friendly replies to guest messages for the fron
 MESSAGE = "Guest's first name: Ada\n\nHello, what time does breakfast start on Sunday?"
 STAND_INS = {"Ada": "Guest"}
 
-# What the credential report says about each variable the SDKs read, when it is set. Never the value.
+# What the credential report says about each variable the SDKs read, when it is set. Never a key or a token.
 CREDENTIALS = {
     "ANTHROPIC_API_KEY": "Only `python main.py anthropic` uses it, and it costs money.",
-    "ANTHROPIC_AUTH_TOKEN": "The recorder never uses it: it passes a key in code, so the SDK looks for nothing else.",
+    "ANTHROPIC_AUTH_TOKEN": "The recorder never uses it: it passes a key in code, so the SDK looks for no other key.",
     "ANTHROPIC_PROFILE": "It names a saved profile. The recorder never uses it.",
     "ANTHROPIC_CONFIG_DIR": "It says where saved profiles are. The recorder never uses it.",
+    "ANTHROPIC_BASE_URL": "It says where the SDK sends requests, and so your key. A paid recording passes the address.",
+    "ANTHROPIC_CUSTOM_HEADERS": "It adds headers to every request, which can carry a credential. Recording waits.",
+    "ANTHROPIC_WEBHOOK_SIGNING_KEY": "It is a secret for checking webhooks. The recorder never uses it.",
     "OPENAI_API_KEY": "Only `python main.py openai` uses it, and it costs money.",
     "OPENAI_ADMIN_KEY": "The OpenAI SDK reads it even when a key is passed in code. The recorder never sends it.",
+    "OPENAI_BASE_URL": "It says where the SDK sends requests, and so your key. A paid recording passes the address.",
+    "OPENAI_CUSTOM_HEADERS": "It adds headers to every request, which can carry a credential. Recording waits.",
+    "OPENAI_ORG_ID": "It names an organisation, sent with every request. The recorder never saves request headers.",
+    "OPENAI_PROJECT_ID": "It names a project, sent with every request. The recorder never saves request headers.",
+    "OPENAI_WEBHOOK_SECRET": "It is a secret for checking webhooks. The recorder never uses it.",
 }
+# Variables whose headers the SDKs add to every request, even over a key passed in code: a recording waits until
+# they are unset.
+CUSTOM_HEADERS = ("ANTHROPIC_CUSTOM_HEADERS", "OPENAI_CUSTOM_HEADERS")
+# The providers' public addresses, passed in code for a paid recording, so a *_BASE_URL variable cannot move the key.
+ANTHROPIC_URL = "https://api.anthropic.com"
+OPENAI_URL = "https://api.openai.com/v1"
 FEDERATION = "Anthropic workload identity (a federation rule, an organisation and an identity token)"
 NOTHING_FOUND = "No provider credentials found. The course does not need any."
 
@@ -70,6 +84,10 @@ class NoRecording(Exception):
 
 class MissingKey(Exception):
     """A paid recording asked for, with no key in the environment."""
+
+
+class CustomHeadersSet(Exception):
+    """A recording asked for while a variable adds headers, which can carry a credential, to every request."""
 
 
 class Scrubber:
@@ -88,7 +106,10 @@ class Scrubber:
 
         "msg_01Xy…" becomes "msg_acme_recorded_01", "req_011C…" the next number, and so on. An id whose prefix is
         not one of ID_PREFIXES, or that has no "_", gets the prefix "id": "Ada_42" becomes "id_acme_recorded_03".
+        An id that is not text raises TypeError.
         """
+        if not isinstance(real, str):
+            raise TypeError(f"an id must be text, not {type(real).__name__}")
         if real not in self.ids:
             prefix = real.split("_", 1)[0]
             prefix = prefix if "_" in real and prefix in ID_PREFIXES else "id"
@@ -161,10 +182,10 @@ class Scrubber:
 def replayer(recordings: Sequence[Mapping[str, Any]]) -> Callable[[httpx2.Request], httpx2.Response]:
     """A handler for httpx2.MockTransport that answers each request from its recording, and nothing else.
 
-    A request matches a recording when its method, URL path and JSON body (None when it has none) are equal to the
-    recording's "request". Each recording answers once: the first one not yet used that matches. A request that no
-    unused recording matches raises NoRecording, with the message "no recording for <method> <path>" and never the
-    body, which can hold a guest's words.
+    A request matches a recording when its method (POST, GET, DELETE and so on), URL path and JSON body (None when
+    it has none) are equal to the recording's "request". Each recording answers once: the first one not yet used that
+    matches. A request that no unused recording matches raises NoRecording, with the message
+    "no recording for <method> <path>" and never the body, which can hold a guest's words.
     """
     unused = list(recordings)
 
@@ -198,7 +219,7 @@ def config_dir(env: Mapping[str, str], home: Path, platform: str = sys.platform)
 
 
 def credential_report(env: Mapping[str, str], home: Path, platform: str = sys.platform) -> list[str]:
-    """One line for each credential the SDKs could find on this computer, never showing a value.
+    """One line for each credential and setting the SDKs could find on this computer, never showing a key or a token.
 
     In this order, and only for what is found:
     - each of the Anthropic names in CREDENTIALS that is set: "<name>: set. <what CREDENTIALS says>";
@@ -207,7 +228,8 @@ def credential_report(env: Mapping[str, str], home: Path, platform: str = sys.pl
     - a saved profile: the profile is ANTHROPIC_PROFILE when it is set, otherwise the text of the file
       `active_config` in the config folder, stripped, when it has any, otherwise "default". When
       `configs/<profile>.json` or `credentials/<profile>.json` is a file in the config folder (see config_dir):
-      "Anthropic profile <profile>: saved on this computer. The recorder never uses it.";
+      "Anthropic profile <profile>: saved on this computer. The recorder never uses it." (a profile's name is shown;
+      the credential inside it never is);
     - each of the OpenAI names in CREDENTIALS that is set, the same way as the Anthropic ones.
 
     A variable that is empty or only spaces is not set. When nothing is found: [NOTHING_FOUND].
@@ -255,14 +277,25 @@ def live_client(target: str, env: Mapping[str, str]) -> tuple[anthropic.Anthropi
     """A client for a real recording, with a RecordingTransport around the real network. Given: nothing to write.
 
     Every client gets its key in code, so the SDK looks for no token, profile or other key. Ollama needs no key, so
-    it gets the placeholder "ollama". A paid target reads its own key from `env`, and raises MissingKey without it.
+    it gets the placeholder "ollama". A paid target reads its own key from `env`, and raises MissingKey without it,
+    and gets the provider's public address in code, so ANTHROPIC_BASE_URL or OPENAI_BASE_URL cannot send the key
+    elsewhere. While a variable in CUSTOM_HEADERS is set, nothing is recorded: CustomHeadersSet. No client retries.
     """
+    custom = [name for name in CUSTOM_HEADERS if name in env]
+    if custom:
+        raise CustomHeadersSet(f"{', '.join(custom)} adds headers to every request, even over the key. Unset it first.")
     recorder = RecordingTransport(httpx2.HTTPTransport(), Scrubber(STAND_INS))
     http_client = httpx2.Client(transport=recorder, timeout=60)
     if target == "ollama":
-        return anthropic.Anthropic(api_key="ollama", base_url=OLLAMA_URL, http_client=http_client), recorder
+        return (
+            anthropic.Anthropic(api_key="ollama", base_url=OLLAMA_URL, http_client=http_client, max_retries=0),
+            recorder,
+        )
     if target == "ollama-openai":
-        return openai.OpenAI(api_key="ollama", base_url=f"{OLLAMA_URL}/v1", http_client=http_client), recorder
+        return (
+            openai.OpenAI(api_key="ollama", base_url=f"{OLLAMA_URL}/v1", http_client=http_client, max_retries=0),
+            recorder,
+        )
     names = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
     if target not in names:
         raise ValueError(f"unknown target: {target}")
@@ -270,8 +303,10 @@ def live_client(target: str, env: Mapping[str, str]) -> tuple[anthropic.Anthropi
     if not key:
         raise MissingKey(f"{names[target]} is not set. A paid recording needs your own key; `ollama` is free.")
     if target == "anthropic":
-        return anthropic.Anthropic(api_key=key, http_client=http_client, max_retries=0), recorder
-    return openai.OpenAI(api_key=key, http_client=http_client, max_retries=0), recorder
+        return anthropic.Anthropic(
+            api_key=key, base_url=ANTHROPIC_URL, http_client=http_client, max_retries=0
+        ), recorder
+    return openai.OpenAI(api_key=key, base_url=OPENAI_URL, http_client=http_client, max_retries=0), recorder
 
 
 def record(target: str, env: Mapping[str, str]) -> list[dict[str, Any]]:
@@ -301,7 +336,7 @@ if __name__ == "__main__":
         sys.exit(0)
     try:
         saved = record(sys.argv[1], os.environ)
-    except (MissingKey, ValueError) as error:
+    except (MissingKey, CustomHeadersSet, ValueError) as error:
         sys.exit(str(error))
     except (anthropic.APIError, openai.APIError) as error:
         sys.exit(f"The recording failed: {type(error).__name__}. Is the target running, and is the model there?")

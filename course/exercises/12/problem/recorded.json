@@ -1,4 +1,5 @@
 {
+  "_about": "Invented replies, written by hand in the shape of OpenAI's Responses API. No real model wrote them; the ids and token counts are synthetic.",
   "answered": {
     "status": 200,
     "headers": {

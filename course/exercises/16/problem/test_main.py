@@ -2,6 +2,9 @@
 
 import json
 
+import anthropic
+import pytest
+
 from main import (
     ANTHROPIC_MODEL,
     INSTRUCTIONS,
@@ -12,6 +15,7 @@ from main import (
     ResponsesConversation,
     recorded_anthropic,
     recorded_openai,
+    recorded_transport,
 )
 
 ANSWERS = [
@@ -167,3 +171,15 @@ def test_the_two_ways_give_the_same_answers():
     openai_client, _ = recorded_openai()
     ours, theirs = MessagesConversation(anthropic_client), ResponsesConversation(openai_client)
     assert [ours.say(turn).text for turn in TURNS] == [theirs.say(turn).text for turn in TURNS] == ANSWERS
+
+
+def test_a_turn_whose_call_fails_leaves_the_history_as_it_was():
+    http_client, sent = recorded_transport("messages_turn_1", "messages_overloaded", "messages_turn_2")
+    client = anthropic.Anthropic(api_key="test-key-not-real", http_client=http_client, max_retries=0)
+    conversation = MessagesConversation(client)
+    conversation.say(TURNS[0])
+    with pytest.raises(anthropic.OverloadedError):
+        conversation.say(TURNS[1])
+    assert len(conversation.history) == 2 and conversation.history[-1]["role"] == "assistant"
+    conversation.say(TURNS[1])
+    assert body(sent[2])["messages"] == [user(TURNS[0]), assistant(ANSWERS[0]), user(TURNS[1])]

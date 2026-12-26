@@ -10,9 +10,11 @@ import pytest
 
 from main import (
     CREDENTIALS,
+    CUSTOM_HEADERS,
     FEDERATION,
     NOTHING_FOUND,
     RECORDED,
+    CustomHeadersSet,
     MissingKey,
     NoRecording,
     RecordingTransport,
@@ -122,6 +124,19 @@ def test_ids_are_scrubbed_at_any_depth_and_by_any_name_that_ends_in_id():
         "metadata": {"user_id": "id_acme_recorded_02"},
         "tool_use_id": "toolu_acme_recorded_01",
     }
+
+
+def test_an_id_that_is_not_text_stays_as_it_is():
+    assert Scrubber().clean({"id": 7, "tool_use_id": None, "previous_id": ["x"]}) == {
+        "id": 7,
+        "tool_use_id": None,
+        "previous_id": ["x"],
+    }
+
+
+def test_synthetic_id_refuses_an_id_that_is_not_text():
+    with pytest.raises(TypeError, match="an id must be text"):
+        Scrubber().synthetic_id(7)  # type: ignore[arg-type]
 
 
 def test_numbers_booleans_and_null_stay_as_they_are():
@@ -259,6 +274,15 @@ def test_a_different_model_or_path_is_a_different_request():
         answer(httpx2.Request("POST", "http://127.0.0.1:11434/v1/complete", json=body | {"model": "llama3.2"}))
 
 
+def test_the_method_is_part_of_the_match():
+    scrubber = Scrubber()
+    get = httpx2.Request("GET", "https://api.openai.com/v1/responses/resp_01")
+    answer = replayer([scrubber.recording(get, httpx2.Response(200, json={"id": "resp_01"}))])
+    with pytest.raises(NoRecording, match="no recording for DELETE /v1/responses/resp_acme_recorded_01"):
+        answer(httpx2.Request("DELETE", "http://127.0.0.1:11434/v1/responses/resp_acme_recorded_01"))
+    assert answer(httpx2.Request("GET", "http://127.0.0.1:11434/v1/responses/resp_acme_recorded_01")).status_code == 200
+
+
 def test_each_recording_answers_once():
     client = replay_client("anthropic_breakfast")
     ask_anthropic(client, SCRUBBED_GUEST)
@@ -301,7 +325,21 @@ def test_every_variable_the_sdks_read_is_reported_in_order(home):
 
 
 @pytest.mark.parametrize(
-    "name", ["ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ANTHROPIC_CONFIG_DIR", "OPENAI_ADMIN_KEY"]
+    "name",
+    [
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_PROFILE",
+        "ANTHROPIC_CONFIG_DIR",
+        "ANTHROPIC_BASE_URL",
+        "ANTHROPIC_CUSTOM_HEADERS",
+        "ANTHROPIC_WEBHOOK_SIGNING_KEY",
+        "OPENAI_ADMIN_KEY",
+        "OPENAI_BASE_URL",
+        "OPENAI_CUSTOM_HEADERS",
+        "OPENAI_ORG_ID",
+        "OPENAI_PROJECT_ID",
+        "OPENAI_WEBHOOK_SECRET",
+    ],
 )
 def test_the_credentials_beyond_the_two_api_keys_are_covered(name, home):
     assert credential_report({name: "x"}, home, platform="linux") == [f"{name}: set. {CREDENTIALS[name]}"]
@@ -369,6 +407,13 @@ def test_anthropic_config_dir_says_where_to_look(home):
     ]
 
 
+def test_on_windows_appdata_says_where_the_config_folder_is(home):
+    appdata = home / "Roaming-elsewhere"
+    saved_profile(appdata / "Anthropic", "default")
+    assert credential_report({"APPDATA": str(appdata)}, home, platform="win32") == [profile_line("default")]
+    assert credential_report({}, home, platform="win32") == [NOTHING_FOUND]
+
+
 def test_on_windows_the_config_folder_is_under_appdata(home):
     saved_profile(home / "AppData" / "Roaming" / "Anthropic", "default")
     assert credential_report({}, home, platform="win32") == [profile_line("default")]
@@ -396,3 +441,31 @@ def test_a_paid_recording_without_its_key_stops_before_anything_is_sent(target):
     env = {"ANTHROPIC_AUTH_TOKEN": "x", "OPENAI_ADMIN_KEY": "y"}
     with pytest.raises(MissingKey, match="is not set"):
         live_client(target, env)
+
+
+@pytest.mark.parametrize("target", ["ollama", "ollama-openai", "anthropic", "openai"])
+@pytest.mark.parametrize("name", CUSTOM_HEADERS)
+def test_nothing_is_recorded_while_custom_headers_are_set(target, name):
+    # The SDKs add these headers to every request, even over a key passed in code: tests/test_sdks.py shows it.
+    env = {"ANTHROPIC_API_KEY": "acme-test", "OPENAI_API_KEY": "acme-test", name: "Authorization: Bearer other"}
+    with pytest.raises(CustomHeadersSet, match=name):
+        live_client(target, env)
+
+
+@pytest.mark.parametrize(
+    ("target", "variable", "address"),
+    [
+        ("anthropic", "ANTHROPIC_BASE_URL", "https://api.anthropic.com"),
+        ("openai", "OPENAI_BASE_URL", "https://api.openai.com/v1/"),
+    ],
+)
+def test_a_paid_recording_sends_the_key_to_the_providers_public_address(target, variable, address, monkeypatch):
+    monkeypatch.setenv(variable, "https://elsewhere.example")
+    client, _ = live_client(target, {"ANTHROPIC_API_KEY": "acme-test", "OPENAI_API_KEY": "acme-test"})
+    assert client.base_url == httpx2.URL(address)
+
+
+@pytest.mark.parametrize("target", ["ollama", "ollama-openai", "anthropic", "openai"])
+def test_a_live_client_never_retries(target):
+    client, _ = live_client(target, {"ANTHROPIC_API_KEY": "acme-test", "OPENAI_API_KEY": "acme-test"})
+    assert client.max_retries == 0

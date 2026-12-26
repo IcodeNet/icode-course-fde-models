@@ -111,7 +111,7 @@ def test_with_no_key_the_anthropic_sdk_refuses_to_send_the_request(monkeypatch):
     for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
         monkeypatch.delenv(name, raising=False)
     sent = []
-    # An explicit key stops the SDK looking for other credentials; clearing it leaves none.
+    # An explicit key stops the SDK looking for another key, token or profile; clearing it leaves none.
     client = anthropic.Anthropic(api_key="test-key-not-real", http_client=fake(body=ANTHROPIC_REPLY, sent=sent))
     client.api_key = None
     assert client.auth_token is None
@@ -406,6 +406,32 @@ def test_the_openai_sdk_reads_the_admin_key_even_with_an_explicit_key_and_sends_
     assert sent[0].headers["authorization"] == "Bearer test-key-not-real"
 
 
+def test_with_a_key_in_code_both_sdks_still_take_the_host_and_headers_from_the_environment(monkeypatch):
+    # An explicit key stops the look-up for another key, token or profile, not for these: an Authorization line in a
+    # custom-headers variable is what is sent, and a base URL variable moves the host, the key with it.
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", "Authorization: Bearer ambient-test-not-real")
+    monkeypatch.setenv("OPENAI_CUSTOM_HEADERS", "Authorization: Bearer ambient-test-not-real")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://elsewhere.example")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://elsewhere.example/v1")
+    sent = []
+    anthropic_client(sent).messages.create(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
+    openai_client(sent).responses.create(model="m", input="Hi")
+    assert [str(request.url) for request in sent] == [
+        "https://elsewhere.example/v1/messages",
+        "https://elsewhere.example/v1/responses",
+    ]
+    assert [request.headers["authorization"] for request in sent] == ["Bearer ambient-test-not-real"] * 2
+
+
+def test_a_base_url_in_code_wins_over_the_variable(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://elsewhere.example")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://elsewhere.example/v1")
+    fake_transport = httpx2.Client(transport=httpx2.MockTransport(lambda request: httpx2.Response(200, json={})))
+    client = anthropic.Anthropic(api_key="k", base_url="https://api.anthropic.com", http_client=fake_transport)
+    other = openai.OpenAI(api_key="k", base_url="https://api.openai.com/v1", http_client=fake_transport)
+    assert (str(client.base_url), str(other.base_url)) == ("https://api.anthropic.com", "https://api.openai.com/v1/")
+
+
 @pytest.mark.parametrize(
     ("module", "text"),
     [
@@ -430,6 +456,7 @@ def test_the_openai_sdk_reads_the_admin_key_even_with_an_explicit_key_and_sends_
         ),
         ("openai.types.responses.response", "Cannot be used in conjunction with `conversation`."),
         ("anthropic.types.beta.beta_message_thread_param", "Server-held conversation state"),
+        ("openai.types.responses.response_create_params", "Use this to create multi-turn conversations."),
     ],
 )
 def test_the_sdks_own_descriptions_say_what_the_lessons_quote(module, text):

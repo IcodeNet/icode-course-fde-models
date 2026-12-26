@@ -1,4 +1,5 @@
 {
+  "_about": "Invented replies, written by hand in the providers' shapes. No real model wrote them; the token counts are illustrative, not measured.",
   "messages_turn_1": {
     "status": 200,
     "headers": {
@@ -216,6 +217,21 @@
         },
         "total_tokens": 145
       }
+    }
+  },
+  "messages_overloaded": {
+    "status": 529,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_19"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "overloaded_error",
+        "message": "Overloaded"
+      },
+      "request_id": "req_acme_recorded_19"
     }
   }
 }

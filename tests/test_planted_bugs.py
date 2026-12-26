@@ -99,6 +99,12 @@ PLANTED = [
         'return [{"role": "user", "content": content + "\\n\\n" + booking.model_dump_json()}]',
     ),
     (
+        "10",
+        "stop_reason stop_sequence is treated as an answer",
+        'finished = message.stop_reason == "end_turn"',
+        'finished = message.stop_reason in ("end_turn", "stop_sequence")',
+    ),
+    (
         "12",
         "output_text is used when the status is incomplete",
         'text = response.output_text if finished else ""',
@@ -193,12 +199,63 @@ PLANTED = [
         'profile = env.get("ANTHROPIC_PROFILE", "").strip() or "default"',
     ),
     (
+        "14",
+        "the replayer ignores the method",
+        'if recording["request"] == wanted:',
+        'if {**recording["request"], "method": None} == {**wanted, "method": None}:',
+    ),
+    (
+        "14",
+        "an id that is not text is sent to synthetic_id",
+        'if (key == "id" or key.endswith("_id")) and isinstance(item, str)',
+        'if key == "id" or key.endswith("_id")',
+    ),
+    ("14", "APPDATA is ignored on Windows", 'appdata = env.get("APPDATA", "").strip()', 'appdata = ""'),
+    (
+        "14",
+        "the credential report misses the custom-headers variable",
+        'lines = [line(name) for name in CREDENTIALS if name.startswith("ANTHROPIC_") and is_set(name)]',
+        'lines = [line(name) for name in CREDENTIALS if name.startswith("ANTHROPIC_") and is_set(name)'
+        ' and not name.endswith("_HEADERS")]',
+    ),
+    (
+        "14",
+        "recording is allowed while custom headers are set",
+        "custom = [name for name in CUSTOM_HEADERS if name in env]",
+        "custom: list[str] = []",
+    ),
+    (
         "16",
         "the new turn is sent twice",
-        "messages=self.history,",
-        'messages=[*self.history, {"role": "user", "content": text}],',
+        "messages=[*self.history, turn],",
+        "messages=[*self.history, turn, turn],",
     ),
-    ("16", "a turn's assistant reply is dropped", "        self.history.append(message.to_param())\n", ""),
+    (
+        "16",
+        "a turn's assistant reply is dropped",
+        "self.history += [turn, message.to_param()]",
+        "self.history += [turn]",
+    ),
+    (
+        "16",
+        "the user turn stays in the history when the call fails",
+        'turn: MessageParam = {"role": "user", "content": text}\n'
+        "        message = self.client.messages.create(\n"
+        "            model=ANTHROPIC_MODEL,\n"
+        "            max_tokens=MAX_TOKENS,\n"
+        "            system=INSTRUCTIONS,\n"
+        "            messages=[*self.history, turn],\n"
+        "        )\n"
+        "        self.history += [turn, message.to_param()]",
+        'self.history.append({"role": "user", "content": text})\n'
+        "        message = self.client.messages.create(\n"
+        "            model=ANTHROPIC_MODEL,\n"
+        "            max_tokens=MAX_TOKENS,\n"
+        "            system=INSTRUCTIONS,\n"
+        "            messages=self.history,\n"
+        "        )\n"
+        "        self.history.append(message.to_param())",
+    ),
     (
         "16",
         "the history is sent as well as previous_response_id",

@@ -27,7 +27,7 @@ Step 1.1 reads every part of a reply, but only from one provider. The Acme River
 | `status` | one of `completed`, `failed`, `in_progress`, `cancelled`, `queued` or `incomplete` (the SDK's `ResponseStatus`) |
 | `incomplete_details` | why a response is incomplete: `reason` is one of `max_output_tokens`, `max_messages`, `content_filter`, `steered` or `reasoning_deadline_exceeded` |
 | `error` | for a failed response, a `code` and a `message` |
-| `usage` | the tokens: `input_tokens`, with `input_tokens_details.cached_tokens` as a breakdown of it, and `output_tokens`, with `output_tokens_details.reasoning_tokens` as a breakdown of it |
+| `usage` | the tokens: `input_tokens`, with `input_tokens_details` as a breakdown of it (`cached_tokens` read from the cache, `cache_write_tokens` written to it), and `output_tokens`, with `output_tokens_details.reasoning_tokens` as a breakdown of it |
 | `_request_id` | OpenAI's id for the request, from the reply's `x-request-id` header |
 
 **Three traps.**

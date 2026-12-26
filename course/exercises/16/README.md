@@ -12,9 +12,9 @@ Steps 1.1 to 1.3 send one message and read one reply. A guest rarely stops at on
 2. send the whole history, once;
 3. add the model's reply to the history with `message.to_param()`, the SDK's own way to turn a `Message` into a turn you can send back (it keeps every block, which Module 3 needs for tools).
 
-Two mistakes break it quietly. Sending the new turn twice (once in the history, once more on the end) gives the model two user turns in a row, which the API combines into one: the guest seems to repeat themselves. Dropping a reply gives the model the guest's questions without its own answers. Neither raises an error; the tests read the exact `messages` of every request.
+Two mistakes break it quietly. Sending the new turn twice (once in the history, once more on the end) gives the model two user turns in a row, which the API combines into one: the guest seems to repeat themselves. Dropping a reply gives the model the guest's questions without its own answers. Neither raises an error; the tests read the exact `messages` of every request. A third is easy to miss: a call that fails (an overloaded service, say) must leave the history as it was, or a retry of the same turn sends it twice; so `say` adds the turn and the reply only once the call returns.
 
-**The provider keeps it: the Responses API.** Each turn sends only its own `input`, and names the response before it with `previous_response_id`. The provider adds the earlier turns itself. Three rules come from the SDK's own descriptions:
+**The provider keeps it: the Responses API.** Each turn sends only its own `input`, and names the response before it with `previous_response_id`, which the SDK's description of the create parameter calls the unique ID of the previous response, used to create multi-turn conversations; it points to OpenAI's [conversation state guide](https://developers.openai.com/api/docs/guides/conversation-state). The provider adds the earlier turns from the stored response. Three rules come from the SDK's own descriptions:
 
 - **Instructions are not carried over.** The description of `instructions` says that with `previous_response_id`, the instructions of a previous response are not carried over to the next one. Send them every turn.
 - **The response must be kept.** `store` decides whether the response is kept for later retrieval; it defaults to true, and a stored response is kept for at least 30 days. A conversation continues from stored responses, so this step sends `store=True` on purpose rather than leaving it to the default. Step 1.2's one-off draft sends `store=False`.
@@ -28,11 +28,11 @@ The `Response` type also has `conversation`, for a conversation object that Open
 |---|---|---|
 | What each turn sends | the whole history, so the request grows every turn | this turn only, and the id of the last response |
 | What the model reads | the whole conversation, every turn | the whole conversation, every turn |
-| Input tokens | grow every turn (60, 95, 131 in the recordings) | grow every turn too (58, 92, 127) |
+| Input tokens | grow every turn: the earlier turns are part of the request, and `usage.input_tokens` counts its input | the earlier turns are part of what the model reads; how they are counted and charged is in OpenAI's conversation state guide and pricing page (Module 6 checks it) |
 | Stored for later retrieval | no such feature: the next call brings everything again. The provider still receives the whole history on every call, and its retention terms and your organisation's settings apply to it | every stored response, for at least 30 days |
 | Whose copy the conversation continues from | the hotel's own, in our code: we decide what to drop or shorten | the provider's stored responses, under their ids |
 
-The model reads the whole conversation on every turn in both, so input tokens grow in both. `previous_response_id` saves us sending it; it does not make the model read less. How OpenAI charges for the earlier turns of a stored conversation is on its pricing and conversation-state pages, and Module 6 prices tokens. For the hotel, the last two rows matter most: guest messages stored on the provider's side for later retrieval, for weeks, is a decision for the hotel, not a default to inherit. Keeping the history ourselves means the hotel owns the copy the conversation continues from; it does not mean the provider never sees it.
+The token counts in this step's recordings (60, 95, 131 and 58, 92, 127) are illustrative, written by hand to show the pattern, not measured from a real model. The model reads the whole conversation on every turn in both. `previous_response_id` saves us sending it; it does not make the model read less. How OpenAI charges for the earlier turns of a stored conversation is on its pricing and conversation-state pages, and Module 6 prices tokens. For the hotel, the last two rows matter most: guest messages stored on the provider's side for later retrieval, for weeks, is a decision for the hotel, not a default to inherit. Keeping the history ourselves means the hotel owns the copy the conversation continues from; it does not mean the provider never sees it.
 
 The Anthropic SDK has a similar choice in its `beta` part: anthropic 2.25.0's `client.beta.messages.create` takes a `thread` argument that asks the server to hold the conversation, while `client.messages.create` has no such argument (`tests/test_sdks.py` checks both). This course uses the API outside `beta`, so Anthropic conversations here are kept by our code.
 
@@ -72,8 +72,9 @@ options:
   - No, the model reads the whole conversation either way; we only send less
 answer: No, the model reads the whole conversation either way; we only send less
 explanation: >-
-  The provider adds the earlier turns before the model reads them. The recordings show input tokens growing every
-  turn in both ways. What changes is who carries the history, and who keeps it.
+  The provider adds the earlier turns from the stored response before the model reads them, so they are in the
+  model's input either way. This step's token numbers are illustrative; OpenAI's conversation state guide says how the
+  earlier turns are counted. What changes is who carries the history, and who keeps it.
 ```
 
 ```question

@@ -1,4 +1,5 @@
 {
+  "_about": "Invented replies, written by hand in the providers' shapes and passed through this step's Scrubber, as a real recording would be. No real model wrote them.",
   "anthropic_breakfast": {
     "request": {
       "method": "POST",

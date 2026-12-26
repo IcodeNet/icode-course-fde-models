@@ -21,7 +21,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 1.3 · Recorded replies: record once, replay for ever
 
 - **The problem.** Hand-written replies only prove the shapes we thought of. A real exchange carries a key, the provider's ids for the request and the organisation, cookies and the guest's words, and a recording is kept in git for ever. The SDKs also find credentials in more places than two variables.
-- **Our approach.** A recorder that keeps no request header, only an allow-list of reply headers, makes every id synthetic and consistent, replaces personal values with stand-ins, and refuses anything shaped like a key. A replayer that answers each request from its own recording, once, and refuses the rest. A report of every credential the SDKs could find, without a value. Recording is free with Ollama, and paid only by choice.
+- **Our approach.** A recorder that keeps no request header, only an allow-list of reply headers, makes every id synthetic and consistent, replaces personal values with stand-ins, and refuses anything shaped like a key. A replayer that answers each request from its own recording, once, and refuses the rest. A report of every credential and setting the SDKs could find, never showing a key or a token, including the base URL and custom headers, which apply even over a key passed in code. Recording is free with Ollama, and paid only by choice.
 - **In production?** Yes. Teams keep recordings beside the tests, re-record on purpose when a request changes, and review every new recording in the pull request like code. CI never records; it only replays.
 
 ### 1.4 · Conversation state: who keeps the history

@@ -81,8 +81,10 @@ CLIENTS = {"Anthropic", "AsyncAnthropic", "OpenAI", "AsyncOpenAI"}
 # Keyword arguments that make a client, or a copy of one made with `with_options`, find or use a credential of its own,
 # or reach the network: a saved profile or config, a token, a credentials provider, an admin key, or a new HTTP client.
 REACHING_KEYWORDS = {"auth_token", "credentials", "config", "profile", "admin_api_key", "http_client", "api_key"}
-# Every credential the pinned SDKs read from the environment (anthropic 2.25.0's `lib/credentials/_constants.py` and
-# openai 3.76.1's `lib/_client_auth.py`), and the files of a saved Anthropic profile.
+# Every credential the pinned SDKs read from the environment (anthropic 2.25.0's `_client.py` and
+# `lib/credentials/_constants.py`, openai 3.76.1's `lib/_client_auth.py`), and the files of a saved Anthropic profile.
+# An explicit key stops the look-up for another key, token or profile, but the SDKs still read the base URL, custom
+# headers (which can carry a credential that replaces the key), webhook secrets and OpenAI's organisation and project.
 CREDENTIAL_NAMES = {
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_AUTH_TOKEN",
@@ -91,8 +93,16 @@ CREDENTIAL_NAMES = {
     "ANTHROPIC_IDENTITY_TOKEN",
     "ANTHROPIC_IDENTITY_TOKEN_FILE",
     "ANTHROPIC_FEDERATION_RULE_ID",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_CUSTOM_HEADERS",
+    "ANTHROPIC_WEBHOOK_SIGNING_KEY",
     "OPENAI_API_KEY",
     "OPENAI_ADMIN_KEY",
+    "OPENAI_BASE_URL",
+    "OPENAI_CUSTOM_HEADERS",
+    "OPENAI_ORG_ID",
+    "OPENAI_PROJECT_ID",
+    "OPENAI_WEBHOOK_SECRET",
 }
 PROFILE_FILES = ("active_config", ".config/anthropic")
 
@@ -225,6 +235,8 @@ def test_only_a_step_marked_paid_optional_can_reach_a_provider():
 )
 def test_every_recorded_reply_has_the_shape_the_sdk_reads(step):
     recorded = json.loads((EXERCISES / step / "problem" / "recorded.json").read_text(encoding="utf-8"))
+    # Each file says what it holds: invented replies, in the provider's shape, never a real model's words.
+    assert "Invented" in recorded.pop("_about", ""), f"{step}: recorded.json has no _about note"
     for name, reply in recorded.items():
         body = reply["body"]
         if reply["status"] == 200 and body.get("object") == "response":

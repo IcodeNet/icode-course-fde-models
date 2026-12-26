@@ -111,10 +111,11 @@ class MessagesConversation:
     def say(self, text: str) -> Reply:
         """Send the guest's next turn, with the whole conversation before it, and keep the model's reply.
 
-        - Add the turn to `history` as {"role": "user", "content": text}.
         - Call `messages.create` with ANTHROPIC_MODEL, MAX_TOKENS, `system` set to INSTRUCTIONS, and `messages` set to
-          the history: every earlier turn and reply once, then this turn, once.
-        - Add the model's reply to `history` with `message.to_param()`, the SDK's own way to send a reply back.
+          every earlier turn and reply in `history`, once, then this turn, {"role": "user", "content": text}, once.
+        - Only when the call returns, add this turn and then the model's reply to `history`, the reply with
+          `message.to_param()`, the SDK's own way to send a reply back. A call that raises leaves `history` as it was,
+          so a retried turn is not sent twice.
         - Return the reply read by `anthropic_reply`.
         """
         raise NotImplementedError("Not implemented: say")
