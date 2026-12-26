@@ -8,8 +8,9 @@ import typing
 import anthropic
 import httpx2
 import openai
+import pydantic
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 
 class Triage(BaseModel):
@@ -461,3 +462,175 @@ def test_a_base_url_in_code_wins_over_the_variable(monkeypatch):
 )
 def test_the_sdks_own_descriptions_say_what_the_lessons_quote(module, text):
     assert text in inspect.getsource(importlib.import_module(module))
+
+
+# Module 2: what the lessons state about structured output, read from anthropic 2.25.0 and openai 3.76.1.
+
+
+class Sorted(BaseModel):
+    """A guest message sorted for the front desk."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    intent: typing.Literal["parking", "other"]
+    urgent: bool
+    room_number: str | None
+
+
+class WithDefaults(BaseModel):
+    note: str | None = None
+    nights: int = 1
+
+
+class AllowsExtras(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    intent: str
+
+
+class Constrained(BaseModel):
+    nights: int = Field(ge=1, le=30)
+    code: str = Field(pattern=r"^ACME-\d+$", max_length=12)
+
+
+class NeedsContext(BaseModel):
+    room_number: str
+
+    @field_validator("room_number")
+    @classmethod
+    def room_exists(cls, room: str, info: ValidationInfo) -> str:
+        if not info.context:
+            raise ValueError("no hotel facts")
+        return room
+
+
+def anthropic_schema(model, text='{"intent": "other"}', stop_reason="end_turn"):
+    """The schema messages.parse sends for a class, and its result or the error it raises."""
+    sent = []
+    body = {**ANTHROPIC_REPLY, "content": [{"type": "text", "text": text}], "stop_reason": stop_reason}
+    try:
+        result = anthropic_client(sent, body=body).messages.parse(
+            model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}], output_format=model
+        )
+    except pydantic.ValidationError as error:
+        result = error
+    return json.loads(sent[0].content)["output_config"]["format"]["schema"], result
+
+
+def openai_schema(model, parts=None, status="completed"):
+    """The text.format responses.parse sends for a class, and its result or the error it raises."""
+    sent = []
+    message = {**OPENAI_REPLY["output"][0], "content": parts or [{"type": "refusal", "refusal": "No."}]}
+    body = {**OPENAI_REPLY, "parallel_tool_calls": True, "tool_choice": "auto", "tools": [], "output": [message]}
+    body["status"] = status
+    try:
+        result = openai_client(sent, body=body).responses.parse(model="m", input="Hi", text_format=model)
+    except pydantic.ValidationError as error:
+        result = error
+    return json.loads(sent[0].content)["text"]["format"], result
+
+
+def test_anthropic_parse_takes_required_from_the_class_and_moves_a_default_into_the_description():
+    schema, _ = anthropic_schema(WithDefaults)
+    assert "required" not in schema
+    assert schema["properties"]["note"]["description"] == "{default: None}"
+    assert schema["properties"]["nights"]["description"] == "{default: 1}"
+
+
+def test_anthropic_parse_closes_every_object_whatever_the_class_says_about_extra_fields():
+    schema, result = anthropic_schema(AllowsExtras, text='{"intent": "other", "spa": "late"}')
+    assert schema["additionalProperties"] is False
+    # The class is what checks the reply: one that allows extra fields keeps them.
+    assert result.parsed_output.model_extra == {"spa": "late"}
+
+
+def test_anthropic_parse_moves_constraints_into_the_description():
+    schema, _ = anthropic_schema(Constrained)
+    nights, code = schema["properties"]["nights"], schema["properties"]["code"]
+    assert "minimum" not in nights and nights["description"] == "{maximum: 30, minimum: 1}"
+    assert "pattern" not in code and code["description"] == "{maxLength: 12, pattern: ^ACME-\\d+$}"
+
+
+def test_anthropic_parse_sends_the_class_docstring_as_the_description():
+    schema, _ = anthropic_schema(Sorted)
+    assert schema["description"] == Sorted.__doc__
+
+
+@pytest.mark.parametrize("stop_reason", ["max_tokens", "refusal"])
+def test_anthropic_parse_validates_the_text_whatever_the_stop_reason(stop_reason):
+    _, result = anthropic_schema(Sorted, text='{"intent": "parking", "urg', stop_reason=stop_reason)
+    assert isinstance(result, pydantic.ValidationError)
+
+
+def test_transform_schema_is_what_anthropic_parse_sends():
+    schema, _ = anthropic_schema(Sorted)
+    assert schema == anthropic.transform_schema(Sorted)
+
+
+def test_openai_parse_sends_a_strict_schema_named_after_the_class():
+    text_format, _ = openai_schema(Sorted)
+    assert (text_format["type"], text_format["name"], text_format["strict"]) == ("json_schema", "Sorted", True)
+    # A class with every field required, no defaults and no extra fields goes through unchanged.
+    assert text_format["schema"] == Sorted.model_json_schema()
+
+
+def test_openai_parse_makes_every_field_required_drops_a_none_default_and_keeps_another():
+    schema = openai_schema(WithDefaults)[0]["schema"]
+    assert schema["required"] == ["note", "nights"]
+    assert "default" not in schema["properties"]["note"]
+    assert schema["properties"]["nights"]["default"] == 1
+    assert schema["additionalProperties"] is False
+
+
+def test_openai_parse_keeps_a_class_open_to_extra_fields_open():
+    assert openai_schema(AllowsExtras)[0]["schema"]["additionalProperties"] is True
+
+
+def test_openai_output_parsed_is_none_for_a_refusal():
+    _, result = openai_schema(Sorted)
+    assert result.output_parsed is None
+
+
+def test_openai_parse_validates_the_text_whatever_the_status():
+    parts = [{"type": "output_text", "text": '{"intent": "parking", "urg', "annotations": []}]
+    _, result = openai_schema(Sorted, parts=parts, status="incomplete")
+    assert isinstance(result, pydantic.ValidationError)
+
+
+def test_a_validator_that_needs_context_fails_inside_parse_with_both_sdks():
+    _, from_anthropic = anthropic_schema(NeedsContext, text='{"room_number": "214"}')
+    parts = [{"type": "output_text", "text": '{"room_number": "214"}', "annotations": []}]
+    _, from_openai = openai_schema(NeedsContext, parts=parts)
+    for result in (from_anthropic, from_openai):
+        assert isinstance(result, pydantic.ValidationError) and "no hotel facts" in str(result)
+
+
+@pytest.mark.parametrize(
+    ("module", "text"),
+    [
+        # Step 2.1: what the SDK does with the keywords it treats as unsupported.
+        ("anthropic.lib._parse._transform", "so that the model *might* follow them"),
+        ("anthropic.lib._parse._transform", 'strict_schema["additionalProperties"] = False'),
+        # Step 2.1: parse reads every text block, and parsed_output is the first that parsed.
+        ("anthropic.lib._parse._response", '"parsed_output": parse_text(content.text, output_format)'),
+        # Step 2.2: strict is always true for a text_format, and phases other than the final answer are not parsed.
+        ("openai.lib._parsing._responses", '"strict": True,'),
+        ("openai.lib._parsing._responses", 'if phase is not None and phase != "final_answer":'),
+        # Step 2.3: what schema_enforcement_failed and refusal mean.
+        (
+            "anthropic.types.message",
+            "The model's output didn't match the schema of\n      your output format or strict tool. Discard the"
+            " response",
+        ),
+        ("anthropic.types.message", "Streaming classifiers intervened to handle a possible policy\n      violation."),
+        # Step 2.3: the SDK's own retries look at the status, not at the reply's text.
+        ("anthropic._base_client", "if response.status_code == 429:"),
+    ],
+)
+def test_the_sdks_own_source_says_what_module_2_quotes(module, text):
+    assert text in inspect.getsource(importlib.import_module(module))
+
+
+def test_an_incomplete_response_names_its_reason():
+    reasons = typing.get_args(
+        typing.get_args(openai.types.responses.response.IncompleteDetails.model_fields["reason"].annotation)[0]
+    )
+    assert {"max_output_tokens", "content_filter"} <= set(reasons)

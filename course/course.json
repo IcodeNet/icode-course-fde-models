@@ -87,6 +87,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "module-02-shapes",
+      "title": "Module 2 · Answers in a shape you can check",
+      "exercises": [
+        {
+          "id": "schema-anthropic",
+          "title": "A schema from a Pydantic class, with the Anthropic SDK",
+          "steps": [
+            "20"
+          ]
+        },
+        {
+          "id": "schema-responses",
+          "title": "The same with the Responses API",
+          "steps": [
+            "22"
+          ]
+        },
+        {
+          "id": "shape-fails",
+          "title": "When the shape still fails",
+          "steps": [
+            "24"
+          ]
+        },
+        {
+          "id": "rules-beyond-schema",
+          "title": "Rules the schema cannot hold",
+          "steps": [
+            "26"
+          ]
+        },
+        {
+          "id": "module-02-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "29"
+          ]
+        }
+      ]
     }
   ]
 }

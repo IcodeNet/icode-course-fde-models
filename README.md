@@ -22,7 +22,11 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 1.3 | Recorded replies: record once, replay for ever | A real reply recorded once, free with Ollama or with your own key (**paid-optional**), with no key, id or guest data kept | A recorder that scrubs, a replayer that refuses unknown requests, and a report of every credential the SDKs could find | Written |
 | 1.4 | Conversation state: who keeps the history | The whole history sent by us, or kept by the provider with `previous_response_id`; what each sends, costs and keeps | One conversation held both ways | Written |
 | 1.5 | Recap | What Module 1 solved | | Written |
-| 2 | Answers in a shape you can check | Structured output from Pydantic, with both SDKs, and what to do when it fails | | Planned |
+| 2.1 | A schema from a Pydantic class, with the Anthropic SDK | One class is both the schema the request sends and the check on the reply; what the SDK changes on the way | A `Triage` class with every field required and no extra fields, sent with `messages.parse` | Written |
+| 2.2 | The same with the Responses API | The same class as a strict schema; why a default changes it; `output_parsed` after the status | The same triage with `responses.parse`, and a check that refuses a class a strict schema cannot keep | Written |
+| 2.3 | When the shape still fails | Why a reply ended, read before its text: refusals, cut-off replies, `schema_enforcement_failed`, incomplete responses | One repair with the reason for a reply that broke the schema, a person for the rest, never a loop | Written |
+| 2.4 | Rules the schema cannot hold | What no schema can say: a room the hotel has, a date that is not past | Pydantic validators with the hotel's facts passed in as the validation context | Written |
+| 2.5 | Recap | What Module 2 solved | | Written |
 | 3 | Tool use | The model asks, your code decides and runs; a bounded loop | | Planned |
 | 4 | Streaming | Server-sent events, through a FastAPI service, and a stream that breaks | | Planned |
 | 5 | Failures | The SDKs' retries and timeouts, which errors to retry, pacing by the rate-limit headers, a deadline, a fallback and one log line per call | | Planned |
