@@ -1,0 +1,112 @@
+{
+  "sorted": {
+    "status": 200,
+    "headers": {
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msg_acme_recorded_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"intent\": \"parking\", \"urgent\": false}"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 12
+      }
+    }
+  },
+  "chatty": {
+    "status": 200,
+    "headers": {
+      "request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "msg_acme_recorded_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Happy to help! A question about breakfast times is \"breakfast\", and it is not urgent:\n\n```json\n{\"intent\": \"breakfast\", \"urgent\": false}\n```"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 38
+      }
+    }
+  },
+  "cut_off": {
+    "status": 200,
+    "headers": {
+      "request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "msg_acme_recorded_03",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'm sorry to hear about the heating in room 214. Because a child is cold, this is urgent, and I would sort it as a complaint. Here is the JSON that the front desk"
+        }
+      ],
+      "stop_reason": "max_tokens",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 60
+      }
+    }
+  },
+  "made_up": {
+    "status": 200,
+    "headers": {
+      "request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "id": "msg_acme_recorded_04",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"intent\": \"spa\", \"urgent\": \"no\"}"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 14
+      }
+    }
+  },
+  "overloaded": {
+    "status": 529,
+    "headers": {
+      "request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "overloaded_error",
+        "message": "Overloaded"
+      },
+      "request_id": "req_acme_recorded_05"
+    }
+  }
+}

@@ -1,59 +1,48 @@
 {
   "schemaVersion": 1,
-  "title": "Course title · Replace with your course's subject",
-  "subtitle": "Replace with one sentence: what the learner can do at the end.",
-  "repository": "https://github.com/IcodeNet/icode-course-template",
+  "title": "Calling frontier models in production",
+  "subtitle": "Call hosted models from Python the way production teams do: answers in a shape you can check, tools, streaming, retries and timeouts, token and cost limits, and a switch of provider, for a synthetic hotel, tested offline at no cost.",
+  "repository": "https://github.com/IcodeNet/icode-course-fde-models",
   "tracks": [
     {
-      "id": "typescript",
-      "title": "TypeScript",
-      "language": "TypeScript",
-      "runtime": "node",
-      "description": "TypeScript on Node.js 22 with Vitest: the course's default track, with every step.",
+      "id": "python",
+      "title": "Python",
+      "language": "Python",
+      "runtime": "python",
+      "description": "Python 3.12 or later with the Anthropic and OpenAI SDKs, httpx2, Pydantic, pytest, uv, ruff and mypy, installed by npm run setup. Every test plays the model with recorded replies, so it runs offline, with no API key and at no cost.",
+      "setup": "setup:python",
+      "doctor": "doctor:python",
       "requires": {
-        "tool": "Node.js",
-        "minVersion": "22.13.0",
-        "installUrl": "https://nodejs.org/en/download"
+        "tool": "Python",
+        "minVersion": "3.12",
+        "installUrl": "https://www.python.org/downloads/"
       }
     }
   ],
   "modules": [
     {
-      "id": "module-00-welcome",
-      "title": "Module 0 · Welcome",
+      "id": "module-00-start-here",
+      "title": "Module 0 · Start here",
       "exercises": [
         {
-          "id": "course-orientation",
-          "title": "How this course works",
+          "id": "start-here",
+          "title": "Start here: the goal, the terms and the path",
           "steps": [
             "01"
           ]
         },
         {
-          "id": "module-recap",
-          "title": "Recap: what we learned",
+          "id": "first-call-breaks",
+          "title": "One call to a model meets real replies",
           "steps": [
             "02"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "module-01-first-topic",
-      "title": "Module 1 · Your first topic",
-      "exercises": [
-        {
-          "id": "slugify",
-          "title": "Turn titles into URL slugs",
-          "steps": [
-            "03"
           ]
         },
         {
           "id": "module-recap",
           "title": "Recap: what we learned",
           "steps": [
-            "04"
+            "09"
           ]
         }
       ]
