@@ -17,7 +17,11 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 0.1 | Start here | The goal, the main terms and the path, and why the course needs no key | A check that this computer has the SDKs, and a report on API keys that never shows a key | Written |
 | 0.2 | One call to a model meets real replies | A call that trusts the reply breaks on words around the JSON, a cut-off reply, made-up values and an overloaded service, which the SDK has already tried three times | A triage of the hotel's guest messages that sends every unclear reply to a person, with a reason | Written |
 | 0.3 | Recap | What Module 0 solved | | Written |
-| 1 | Two SDKs, one request | The Messages API, the Responses API, recorded replies, conversation state | | Planned |
+| 1.1 | The Messages API, piece by piece | Everything a request carries and every part of the reply, with all eight stop reasons; the least personal data the answer needs | A request with a first name and a room type, not the booking, and a typed `Reply` of our own from a `Message` | Written |
+| 1.2 | The same request through the Responses API | The same request with OpenAI's names, `store` off for a one-off draft, and the traps of `output_text` | The same `Reply` from a `Response`, status first | Written |
+| 1.3 | Recorded replies: record once, replay for ever | A real reply recorded once, free with Ollama or with your own key (**paid-optional**), with no key, id or guest data kept | A recorder that scrubs, a replayer that refuses unknown requests, and a report of every credential the SDKs could find | Written |
+| 1.4 | Conversation state: who keeps the history | The whole history sent by us, or kept by the provider with `previous_response_id`; what each sends, costs and keeps | One conversation held both ways | Written |
+| 1.5 | Recap | What Module 1 solved | | Written |
 | 2 | Answers in a shape you can check | Structured output from Pydantic, with both SDKs, and what to do when it fails | | Planned |
 | 3 | Tool use | The model asks, your code decides and runs; a bounded loop | | Planned |
 | 4 | Streaming | Server-sent events, through a FastAPI service, and a stream that breaks | | Planned |

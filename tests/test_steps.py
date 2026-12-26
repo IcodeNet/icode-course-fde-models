@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import anthropic
+import openai
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,18 +78,85 @@ def test_no_file_holds_something_that_looks_like_a_real_key():
 
 
 CLIENTS = {"Anthropic", "AsyncAnthropic", "OpenAI", "AsyncOpenAI"}
+# Keyword arguments that make a client, or a copy of one made with `with_options`, find or use a credential of its own,
+# or reach the network: a saved profile or config, a token, a credentials provider, an admin key, or a new HTTP client.
+REACHING_KEYWORDS = {"auth_token", "credentials", "config", "profile", "admin_api_key", "http_client", "api_key"}
+# Every credential the pinned SDKs read from the environment (anthropic 2.25.0's `_client.py` and
+# `lib/credentials/_constants.py`, openai 3.76.1's `lib/_client_auth.py`), and the files of a saved Anthropic profile.
+# An explicit key stops the look-up for another key, token or profile, but the SDKs still read the base URL, custom
+# headers (which can carry a credential that replaces the key), webhook secrets and OpenAI's organisation and project.
+CREDENTIAL_NAMES = {
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_PROFILE",
+    "ANTHROPIC_CONFIG_DIR",
+    "ANTHROPIC_IDENTITY_TOKEN",
+    "ANTHROPIC_IDENTITY_TOKEN_FILE",
+    "ANTHROPIC_FEDERATION_RULE_ID",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_CUSTOM_HEADERS",
+    "ANTHROPIC_WEBHOOK_SIGNING_KEY",
+    "OPENAI_API_KEY",
+    "OPENAI_ADMIN_KEY",
+    "OPENAI_BASE_URL",
+    "OPENAI_CUSTOM_HEADERS",
+    "OPENAI_ORG_ID",
+    "OPENAI_PROJECT_ID",
+    "OPENAI_WEBHOOK_SECRET",
+}
+PROFILE_FILES = ("active_config", ".config/anthropic")
+
+
+def call_name(node):
+    return node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", None)
+
+
+def is_none(node):
+    return isinstance(node, ast.Constant) and node.value is None
 
 
 def clients_that_can_find_real_credentials(source):
-    """Each SDK client built without both an explicit api_key and an http_client: such a client looks for keys,
-    tokens and saved profiles on the computer, and talks to the real provider."""
+    """Each SDK client that can look for keys, tokens and saved profiles on the computer, or talk to the real provider:
+    one built without both an explicit api_key and an http_client, with either of them set to None, with `**` keyword
+    arguments that the check cannot read, or with a credential of its own (a token, a profile, a config, a credentials
+    provider or an admin key); and each `with_options` or `copy` call that swaps the key, a credential or the HTTP
+    client, or passes `**` keyword arguments."""
     found = []
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Call):
-            name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", None)
-            keywords = {keyword.arg for keyword in node.keywords}
-            if name in CLIENTS and not {"api_key", "http_client"} <= keywords:
+        if not isinstance(node, ast.Call):
+            continue
+        name = call_name(node)
+        keywords = {keyword.arg: keyword.value for keyword in node.keywords}
+        if name in CLIENTS:
+            if (
+                not {"api_key", "http_client"} <= set(keywords)
+                or None in keywords
+                or any(is_none(keywords[key]) for key in ("api_key", "http_client"))
+                or set(keywords) & (REACHING_KEYWORDS - {"api_key", "http_client"})
+            ):
                 found.append(f"{name} on line {node.lineno}")
+        elif name in {"with_options", "copy"} and (None in keywords or set(keywords) & REACHING_KEYWORDS):
+            found.append(f"{name} on line {node.lineno}")
+    return found
+
+
+def reads_credentials(source):
+    """Each place in the code that names a credential the SDKs read, or a saved profile's files. A docstring that only
+    mentions one does not count."""
+    tree = ast.parse(source)
+    docstrings = {
+        id(node.body[0].value)
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and node.body
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.body[0].value, ast.Constant)
+    }
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
+            if node.value in CREDENTIAL_NAMES or any(part in node.value for part in PROFILE_FILES):
+                found.append(f"{node.value!r} on line {node.lineno}")
     return found
 
 
@@ -98,20 +166,68 @@ def test_the_credential_check_finds_a_client_with_no_fake_key_or_transport():
     assert clients_that_can_find_real_credentials("AsyncAnthropic(api_key='k', http_client=fake)") == []
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        "Anthropic(**options)",
+        "Anthropic(api_key='k', http_client=fake, **options)",
+        "OpenAI(api_key='k', http_client=None)",
+        "Anthropic(api_key=None, http_client=fake)",
+        "Anthropic(api_key='k', http_client=fake, profile='front-desk')",
+        "Anthropic(api_key='k', http_client=fake, auth_token='t')",
+        "OpenAI(api_key='k', http_client=fake, admin_api_key='a')",
+        "client.with_options(http_client=real)",
+        "client.with_options(api_key=key)",
+        "client.with_options(**options)",
+        "client.copy(http_client=None)",
+    ],
+)
+def test_the_credential_check_finds_every_way_round_it(source):
+    assert clients_that_can_find_real_credentials(source) != []
+
+
+def test_the_credential_check_lets_a_copy_with_other_settings_through():
+    assert clients_that_can_find_real_credentials("client.with_options(max_retries=0, timeout=5)") == []
+
+
+def test_the_credential_reader_check_finds_every_name_and_ignores_docstrings():
+    assert reads_credentials('def f():\n    """Reads ANTHROPIC_PROFILE."""\n    return 1') == []
+    for name in sorted(CREDENTIAL_NAMES):
+        assert reads_credentials(f"os.environ.get({name!r})") == [f"{name!r} on line 1"]
+    assert reads_credentials("Path.home() / '.config/anthropic'") != []
+    assert reads_credentials("folder / 'active_config'") != []
+
+
+def test_the_credential_reader_check_tells_a_docstring_from_a_read_that_follows_it():
+    assert reads_credentials('"""Reads .config/anthropic."""\n') == []
+    source = 'def f():\n    """Reads the key."""\n    return os.environ.get("OPENAI_API_KEY")\n'
+    assert reads_credentials(source) == ["'OPENAI_API_KEY' on line 3"]
+
+
 def test_a_step_that_can_reach_a_real_provider_says_it_can_cost_money():
-    # A step whose code reads a provider's key, token or profile from the environment, or builds a client that can find
+    # A step whose code names a credential the SDKs read, or a saved profile's files, or builds a client that can find
     # one itself, declares "paid-optional", so the workshop shows a notice. Step 0.1 only reports whether the two keys
     # are set, and never uses them.
     for step in HANDS_ON:
         for variant in ("problem", "solution"):
             for path in sorted((EXERCISES / step / variant).glob("*.py")):
                 source = path.read_text(encoding="utf-8")
-                reads_a_key = re.search(r"environ(?:\.get)?\(?\[?[\"'](?:ANTHROPIC|OPENAI)_[A-Z_]+", source)
-                reaches_out = (reads_a_key and step != "01") or clients_that_can_find_real_credentials(source)
+                reaches_out = (
+                    reads_credentials(source) if step != "01" else []
+                ) + clients_that_can_find_real_credentials(source)
                 if reaches_out:
                     cost = lab(step).get("cost")
                     kind = cost.get("kind") if isinstance(cost, dict) else cost
                     assert kind == "paid-optional", f"{step} {variant}/{path.name}: {reaches_out}"
+
+
+def test_only_a_step_marked_paid_optional_can_reach_a_provider():
+    # The other side of the rule: a step marked paid-optional really has a live path, so the notice is not noise.
+    for step in HANDS_ON:
+        cost = lab(step).get("cost")
+        if isinstance(cost, dict) and cost.get("kind") == "paid-optional":
+            source = (EXERCISES / step / "solution" / "main.py").read_text(encoding="utf-8")
+            assert reads_credentials(source) or clients_that_can_find_real_credentials(source), step
 
 
 @pytest.mark.parametrize(
@@ -119,9 +235,20 @@ def test_a_step_that_can_reach_a_real_provider_says_it_can_cost_money():
 )
 def test_every_recorded_reply_has_the_shape_the_sdk_reads(step):
     recorded = json.loads((EXERCISES / step / "problem" / "recorded.json").read_text(encoding="utf-8"))
+    # Each file says what it holds: invented replies, in the provider's shape, never a real model's words.
+    assert "Invented" in recorded.pop("_about", ""), f"{step}: recorded.json has no _about note"
     for name, reply in recorded.items():
-        if reply["status"] == 200:
-            anthropic.types.Message.model_validate(reply["body"], strict=False)
-            assert reply["body"]["id"].startswith("msg_acme_"), f"{step}: {name} uses a synthetic id"
+        body = reply["body"]
+        if reply["status"] == 200 and body.get("object") == "response":
+            openai.types.responses.Response.model_validate(body, strict=False)
+            assert body["id"].startswith("resp_acme_"), f"{step}: {name} uses a synthetic id"
+        elif reply["status"] == 200:
+            anthropic.types.Message.model_validate(body, strict=False)
+            assert body["id"].startswith("msg_acme_"), f"{step}: {name} uses a synthetic id"
         else:
-            assert reply["body"]["type"] == "error" and reply["body"]["error"]["type"], f"{step}: {name}"
+            assert body["error"].get("type") or body["error"].get("code"), f"{step}: {name}"
+        for header in ("request-id", "x-request-id"):
+            if header in reply.get("headers", {}):
+                assert reply["headers"][header].startswith("req_acme_"), f"{step}: {name} {header}"
+        assert not {"authorization", "x-api-key"} & {key.lower() for key in reply.get("headers", {})}
+        assert "headers" not in reply.get("request", {}), f"{step}: {name} keeps the request's headers"

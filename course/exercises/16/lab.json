@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Conversation state: who keeps the history",
+  "description": "Hold a three-turn conversation with a guest of the synthetic Acme Riverside Hotel twice: by sending the whole history ourselves with the Messages API, and by naming the previous response with previous_response_id in the Responses API; then compare what each sends, what each costs in tokens and what each keeps on the provider's side, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement MessagesConversation.say and ResponsesConversation.say in main.py, then run the tests."
+}

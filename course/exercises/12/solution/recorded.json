@@ -1,0 +1,296 @@
+{
+  "_about": "Invented replies, written by hand in the shape of OpenAI's Responses API. No real model wrote them; the ids and token counts are synthetic.",
+  "answered": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "resp_acme_recorded_01",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_01",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, breakfast on Sunday starts at 7:30 in the river room. Enjoy your stay!",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 24,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 112
+      }
+    }
+  },
+  "thought_first": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "resp_acme_recorded_02",
+      "object": "response",
+      "created_at": 1800000002,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "reasoning",
+          "id": "rs_acme_recorded_02",
+          "summary": [
+            {
+              "type": "summary_text",
+              "text": "Checking which facts about breakfast were given."
+            }
+          ],
+          "content": [
+            {
+              "type": "reasoning_text",
+              "text": "The guest asks about Sunday breakfast. No times were given, so say so."
+            }
+          ]
+        },
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_02",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, I do not have Sunday's breakfast times to hand. ",
+              "annotations": []
+            },
+            {
+              "type": "output_text",
+              "text": "The front desk will confirm them for you this evening.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 61,
+        "output_tokens_details": {
+          "reasoning_tokens": 29
+        },
+        "total_tokens": 149
+      }
+    }
+  },
+  "cut_off": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "resp_acme_recorded_03",
+      "object": "response",
+      "created_at": 1800000003,
+      "model": "gpt-6.2-sol",
+      "status": "incomplete",
+      "incomplete_details": {
+        "reason": "max_output_tokens"
+      },
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_03",
+          "role": "assistant",
+          "status": "incomplete",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, thank you for your message. Breakfast on Sunday is served in the river room, and",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 300,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 388
+      }
+    }
+  },
+  "refused": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "id": "resp_acme_recorded_04",
+      "object": "response",
+      "created_at": 1800000004,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_04",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "refusal",
+              "refusal": "I can't help with that request."
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 9,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 97
+      }
+    }
+  },
+  "failed": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "id": "resp_acme_recorded_05",
+      "object": "response",
+      "created_at": 1800000005,
+      "model": "gpt-6.2-sol",
+      "status": "failed",
+      "incomplete_details": null,
+      "error": {
+        "code": "server_error",
+        "message": "The server had an error while processing your request."
+      },
+      "output": [],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 88
+      }
+    }
+  },
+  "cached": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "id": "resp_acme_recorded_06",
+      "object": "response",
+      "created_at": 1800000006,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_06",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, breakfast on Sunday starts at 7:30.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 1812,
+        "input_tokens_details": {
+          "cached_tokens": 1800,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 14,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1826
+      }
+    }
+  }
+}

@@ -46,6 +46,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "module-01-two-sdks",
+      "title": "Module 1 · Two SDKs, one request",
+      "exercises": [
+        {
+          "id": "messages-api",
+          "title": "The Messages API, piece by piece",
+          "steps": [
+            "10"
+          ]
+        },
+        {
+          "id": "responses-api",
+          "title": "The same request through the Responses API",
+          "steps": [
+            "12"
+          ]
+        },
+        {
+          "id": "recorded-replies",
+          "title": "Recorded replies: record once, replay for ever",
+          "steps": [
+            "14"
+          ]
+        },
+        {
+          "id": "conversation-state",
+          "title": "Conversation state: who keeps the history",
+          "steps": [
+            "16"
+          ]
+        },
+        {
+          "id": "module-01-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "19"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -72,6 +72,204 @@ PLANTED = [
         '({type(error).__name__})")',
         '({type(error).__name__}): {text}")',
     ),
+    (
+        "10",
+        "only the first content block is read",
+        'for block in message.content if block.type == "text")',
+        'for block in message.content[:1] if block.type == "text")',
+    ),
+    ("10", "the output tokens are not read from usage", "output_tokens=usage.output_tokens,", "output_tokens=0,"),
+    (
+        "10",
+        "the cache tokens are left out of the input",
+        "input_tokens = usage.input_tokens + (usage.cache_creation_input_tokens or 0)"
+        " + (usage.cache_read_input_tokens or 0)",
+        "input_tokens = usage.input_tokens",
+    ),
+    (
+        "10",
+        "stop_reason tool_use is treated as an answer",
+        'finished = message.stop_reason == "end_turn"',
+        'finished = message.stop_reason in ("end_turn", "tool_use")',
+    ),
+    (
+        "10",
+        "the whole booking record is sent with the message",
+        'return [{"role": "user", "content": content}]',
+        'return [{"role": "user", "content": content + "\\n\\n" + booking.model_dump_json()}]',
+    ),
+    (
+        "10",
+        "stop_reason stop_sequence is treated as an answer",
+        'finished = message.stop_reason == "end_turn"',
+        'finished = message.stop_reason in ("end_turn", "stop_sequence")',
+    ),
+    (
+        "12",
+        "output_text is used when the status is incomplete",
+        'text = response.output_text if finished else ""',
+        "text = response.output_text",
+    ),
+    (
+        "12",
+        "a reasoning item is read as text",
+        'text = response.output_text if finished else ""',
+        'text = "".join(part.text for item in response.output for part in getattr(item, "content", None) or []'
+        ' if hasattr(part, "text")) if finished else ""',
+    ),
+    (
+        "12",
+        "a refusal is treated as an answer",
+        'finished = response.status == "completed" and not refusal',
+        'finished = response.status == "completed"',
+    ),
+    (
+        "12",
+        "the cached tokens are counted twice",
+        "input_tokens=usage.input_tokens if usage else 0,",
+        "input_tokens=usage.input_tokens + usage.input_tokens_details.cached_tokens if usage else 0,",
+    ),
+    ("12", "store is left to its default", "        store=False,\n", ""),
+    (
+        "14",
+        "the request's headers, with the key, are saved",
+        '"request": {\n                "method": request.method,',
+        '"request": {\n                "headers": dict(request.headers),\n                "method": request.method,',
+    ),
+    (
+        "14",
+        "every reply header is kept",
+        "headers = {name: response.headers[name] for name in KEPT_HEADERS if name in response.headers}",
+        "headers = dict(response.headers)",
+    ),
+    (
+        "14",
+        "the real request id is kept",
+        "headers[name] = self.synthetic_id(response.headers[name])",
+        "headers[name] = response.headers[name]",
+    ),
+    (
+        "14",
+        "only keys named id are scrubbed",
+        'if (key == "id" or key.endswith("_id")) and isinstance(item, str)',
+        'if key == "id" and isinstance(item, str)',
+    ),
+    (
+        "14",
+        "an id in the request's path is kept",
+        '"path": self.clean_path(request.url.path),',
+        '"path": request.url.path,',
+    ),
+    ("14", "the reply's body is saved uncleaned", '"body": self.clean(response.json()),', '"body": response.json(),'),
+    (
+        "14",
+        "a key-shaped value is not looked for",
+        "if KEY_PATTERN.search(json.dumps(saved)):",
+        "if False:",
+    ),
+    (
+        "14",
+        "the replayer answers any request with the first recording",
+        'if recording["request"] == wanted:',
+        "if True:",
+    ),
+    ("14", "a recording answers more than once", "                del unused[index]\n", ""),
+    (
+        "14",
+        "the replayer's refusal shows the request body",
+        'raise NoRecording(f"no recording for {request.method} {request.url.path}")',
+        'raise NoRecording(f"no recording for {request.method} {request.url.path}: {wanted}")',
+    ),
+    (
+        "14",
+        "the credential report shows the end of a value",
+        'return f"{name}: set. {CREDENTIALS[name]}"',
+        'return f"{name}: set ({env[name][-4:]}). {CREDENTIALS[name]}"',
+    ),
+    (
+        "14",
+        "the credential report misses the admin key",
+        'lines += [line(name) for name in CREDENTIALS if name.startswith("OPENAI_") and is_set(name)]',
+        'lines += [line(name) for name in CREDENTIALS if name == "OPENAI_API_KEY" and is_set(name)]',
+    ),
+    (
+        "14",
+        "the credential report ignores the active profile",
+        'profile = env.get("ANTHROPIC_PROFILE", "").strip() or active or "default"',
+        'profile = env.get("ANTHROPIC_PROFILE", "").strip() or "default"',
+    ),
+    (
+        "14",
+        "the replayer ignores the method",
+        'if recording["request"] == wanted:',
+        'if {**recording["request"], "method": None} == {**wanted, "method": None}:',
+    ),
+    (
+        "14",
+        "an id that is not text is sent to synthetic_id",
+        'if (key == "id" or key.endswith("_id")) and isinstance(item, str)',
+        'if key == "id" or key.endswith("_id")',
+    ),
+    ("14", "APPDATA is ignored on Windows", 'appdata = env.get("APPDATA", "").strip()', 'appdata = ""'),
+    (
+        "14",
+        "the credential report misses the custom-headers variable",
+        'lines = [line(name) for name in CREDENTIALS if name.startswith("ANTHROPIC_") and is_set(name)]',
+        'lines = [line(name) for name in CREDENTIALS if name.startswith("ANTHROPIC_") and is_set(name)'
+        ' and not name.endswith("_HEADERS")]',
+    ),
+    (
+        "14",
+        "recording is allowed while custom headers are set",
+        "custom = [name for name in CUSTOM_HEADERS if name in env]",
+        "custom: list[str] = []",
+    ),
+    (
+        "16",
+        "the new turn is sent twice",
+        "messages=[*self.history, turn],",
+        "messages=[*self.history, turn, turn],",
+    ),
+    (
+        "16",
+        "a turn's assistant reply is dropped",
+        "self.history += [turn, message.to_param()]",
+        "self.history += [turn]",
+    ),
+    (
+        "16",
+        "the user turn stays in the history when the call fails",
+        'turn: MessageParam = {"role": "user", "content": text}\n'
+        "        message = self.client.messages.create(\n"
+        "            model=ANTHROPIC_MODEL,\n"
+        "            max_tokens=MAX_TOKENS,\n"
+        "            system=INSTRUCTIONS,\n"
+        "            messages=[*self.history, turn],\n"
+        "        )\n"
+        "        self.history += [turn, message.to_param()]",
+        'self.history.append({"role": "user", "content": text})\n'
+        "        message = self.client.messages.create(\n"
+        "            model=ANTHROPIC_MODEL,\n"
+        "            max_tokens=MAX_TOKENS,\n"
+        "            system=INSTRUCTIONS,\n"
+        "            messages=self.history,\n"
+        "        )\n"
+        "        self.history.append(message.to_param())",
+    ),
+    (
+        "16",
+        "the history is sent as well as previous_response_id",
+        "input=text,",
+        'input=[{"role": "user", "content": turn} for turn in TURNS[: TURNS.index(text) + 1]],',
+    ),
+    (
+        "16",
+        "the instructions are sent on the first turn only",
+        "instructions=INSTRUCTIONS,\n            input=text,",
+        "instructions=INSTRUCTIONS if self.previous_id is None else omit,\n            input=text,",
+    ),
+    ("16", "the response is not stored", "store=True,", "store=False,"),
+    ("16", "the previous response's id is never kept", "        self.previous_id = response.id\n", ""),
 ]
 
 

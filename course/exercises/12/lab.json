@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "The same request through the Responses API",
+  "description": "Send the same guest message of the synthetic Acme Riverside Hotel through OpenAI's Responses API (instructions, input, max_output_tokens, store) and read its output items, output_text, status and incomplete_details into the same Reply as step 1.1, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement ask and to_reply in main.py, then run the tests."
+}

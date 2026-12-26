@@ -1,0 +1,139 @@
+{
+  "_about": "Invented replies, written by hand in the providers' shapes and passed through this step's Scrubber, as a real recording would be. No real model wrote them.",
+  "anthropic_breakfast": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/messages",
+      "body": {
+        "max_tokens": 100,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Guest's first name: Guest\n\nHello, what time does breakfast start on Sunday?"
+          }
+        ],
+        "model": "llama3.2",
+        "system": "You draft short, friendly replies to guest messages for the front desk of the Acme Riverside Hotel."
+      }
+    },
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msg_acme_recorded_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "llama3.2",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Guest! Breakfast on Sunday starts at 7:30 in the river room."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 41,
+        "output_tokens": 19
+      }
+    }
+  },
+  "openai_breakfast": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "body": {
+        "model": "llama3.2",
+        "input": "Guest's first name: Guest\n\nHello, what time does breakfast start on Sunday?",
+        "instructions": "You draft short, friendly replies to guest messages for the front desk of the Acme Riverside Hotel.",
+        "max_output_tokens": 100,
+        "store": false
+      }
+    },
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "resp_acme_recorded_04",
+      "object": "response",
+      "created_at": 1800000100,
+      "model": "llama3.2",
+      "status": "completed",
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_05",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Guest, breakfast on Sunday is served from 7:30.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 44,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 21,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 65
+      }
+    }
+  },
+  "anthropic_parking": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/messages",
+      "body": {
+        "max_tokens": 100,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Guest's first name: Guest\n\nCan I park my car at the hotel?"
+          }
+        ],
+        "model": "llama3.2",
+        "system": "You draft short, friendly replies to guest messages for the front desk of the Acme Riverside Hotel."
+      }
+    },
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "id": "msg_acme_recorded_07",
+      "type": "message",
+      "role": "assistant",
+      "model": "llama3.2",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Guest, yes: the hotel has a car park for guests."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 41,
+        "output_tokens": 19
+      }
+    }
+  }
+}

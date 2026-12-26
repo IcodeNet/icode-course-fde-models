@@ -19,7 +19,7 @@ NEEDED = {
 
 # The two API keys that the SDKs read from the environment when no key is passed in code. The report covers only
 # these two: the Anthropic SDK can also find a token (ANTHROPIC_AUTH_TOKEN) or a saved profile (ANTHROPIC_PROFILE,
-# ANTHROPIC_CONFIG_DIR and its config file), and the OpenAI SDK an admin key (OPENAI_ADMIN_KEY); Module 1 covers those.
+# ANTHROPIC_CONFIG_DIR and its config file), and the OpenAI SDK an admin key (OPENAI_ADMIN_KEY); step 1.3 covers those.
 # The course never needs any of them: a step that can use one says so with "paid-optional" in its lab.json, and its
 # tests still run without it.
 KEYS = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY")

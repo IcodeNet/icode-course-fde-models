@@ -1,6 +1,9 @@
 """The SDK behaviour that the lessons state, checked with the pinned SDKs and fake transports: no network, no key."""
 
+import importlib
+import inspect
 import json
+import typing
 
 import anthropic
 import httpx2
@@ -52,7 +55,7 @@ OPENAI_REPLY = {
         "input_tokens": 12,
         "output_tokens": 9,
         "total_tokens": 21,
-        "input_tokens_details": {"cached_tokens": 0},
+        "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0},
         "output_tokens_details": {"reasoning_tokens": 0},
     },
 }
@@ -108,7 +111,7 @@ def test_with_no_key_the_anthropic_sdk_refuses_to_send_the_request(monkeypatch):
     for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
         monkeypatch.delenv(name, raising=False)
     sent = []
-    # An explicit key stops the SDK looking for other credentials; clearing it leaves none.
+    # An explicit key stops the SDK looking for another key, token or profile; clearing it leaves none.
     client = anthropic.Anthropic(api_key="test-key-not-real", http_client=fake(body=ANTHROPIC_REPLY, sent=sent))
     client.api_key = None
     assert client.auth_token is None
@@ -212,3 +215,249 @@ def test_a_stream_that_breaks_midway_raises_a_connection_error_and_is_not_sent_a
                 texts.append(text)
     assert texts == ["Parking is"]
     assert len(sent) == 1
+
+
+# Module 1: what the lessons state about requests, replies, credentials and conversations.
+
+
+def anthropic_client(sent=None, body=None, headers=None):
+    def answer(request):
+        if sent is not None:
+            sent.append(request)
+        return httpx2.Response(200, headers=headers or {}, json=body or ANTHROPIC_REPLY)
+
+    return anthropic.Anthropic(
+        api_key="test-key-not-real", http_client=httpx2.Client(transport=httpx2.MockTransport(answer)), max_retries=0
+    )
+
+
+def openai_client(sent=None, body=None, headers=None):
+    reply = body or {**OPENAI_REPLY, "parallel_tool_calls": True, "tool_choice": "auto", "tools": []}
+
+    def answer(request):
+        if sent is not None:
+            sent.append(request)
+        return httpx2.Response(200, headers=headers or {}, json=reply)
+
+    return openai.OpenAI(
+        api_key="test-key-not-real", http_client=httpx2.Client(transport=httpx2.MockTransport(answer)), max_retries=0
+    )
+
+
+def test_the_messages_api_has_eight_stop_reasons():
+    assert typing.get_args(anthropic.types.StopReason) == (
+        "end_turn",
+        "max_tokens",
+        "stop_sequence",
+        "tool_use",
+        "pause_turn",
+        "refusal",
+        "model_context_window_exceeded",
+        "schema_enforcement_failed",
+    )
+
+
+def test_messages_create_takes_no_temperature_and_only_the_beta_api_keeps_a_thread():
+    client = anthropic_client()
+    parameters = inspect.signature(client.messages.create).parameters
+    assert not {"temperature", "top_p", "top_k", "thread"} & set(parameters)
+    assert {"model", "max_tokens", "system", "messages", "metadata", "inference_geo"} <= set(parameters)
+    assert "thread" in inspect.signature(client.beta.messages.create).parameters
+
+
+def test_both_sdks_say_which_computer_and_python_sent_each_request():
+    sent = []
+    anthropic_client(sent).messages.create(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
+    openai_client(sent).responses.create(model="m", input="Hi")
+    for request in sent:
+        for header in ("user-agent", "x-stainless-os", "x-stainless-arch", "x-stainless-runtime-version"):
+            assert request.headers[header]
+
+
+def test_each_sdk_reads_its_own_request_id_header():
+    message = anthropic_client(headers={"request-id": "req_acme_a"}).messages.create(
+        model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}]
+    )
+    response = openai_client(headers={"x-request-id": "req_acme_o"}).responses.create(model="m", input="Hi")
+    assert (message._request_id, response._request_id) == ("req_acme_a", "req_acme_o")
+    with pytest.raises(AttributeError):
+        _ = anthropic.types.Message.model_validate(ANTHROPIC_REPLY)._request_id
+
+
+def test_to_param_turns_a_reply_into_a_turn_to_send_back():
+    message = anthropic.types.Message.model_validate(ANTHROPIC_REPLY)
+    sent = []
+    anthropic_client(sent).messages.create(
+        model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}, message.to_param()]
+    )
+    assert json.loads(sent[0].content)["messages"][1] == {
+        "role": "assistant",
+        "content": [{"type": "text", "text": '{"intent": "parking", "urgent": false}'}],
+    }
+
+
+def test_output_text_reads_message_text_only_and_ignores_the_status():
+    body = {
+        **OPENAI_REPLY,
+        "parallel_tool_calls": True,
+        "tool_choice": "auto",
+        "tools": [],
+        "status": "incomplete",
+        "incomplete_details": {"reason": "max_output_tokens"},
+        "output": [
+            {
+                "type": "reasoning",
+                "id": "rs_acme_test",
+                "summary": [{"type": "summary_text", "text": "Working it out."}],
+                "content": [{"type": "reasoning_text", "text": "Thinking."}],
+            },
+            {
+                "type": "message",
+                "id": "msg_acme_test",
+                "role": "assistant",
+                "status": "incomplete",
+                "content": [
+                    {"type": "refusal", "refusal": "No."},
+                    {"type": "output_text", "text": "Half a", "annotations": []},
+                ],
+            },
+        ],
+    }
+    response = openai.types.responses.Response.model_validate(body)
+    assert response.output_text == "Half a"
+
+
+def test_previous_response_id_none_sends_null_and_omit_leaves_it_out():
+    sent = []
+    client = openai_client(sent)
+    client.responses.create(model="m", input="Hi", previous_response_id=None)
+    client.responses.create(model="m", input="Hi", previous_response_id=openai.omit)
+    assert json.loads(sent[0].content)["previous_response_id"] is None
+    assert "previous_response_id" not in json.loads(sent[1].content)
+
+
+def test_the_anthropic_sdk_wraps_an_error_raised_in_the_transport_and_the_openai_sdk_does_not():
+    class NoRecording(Exception):
+        pass
+
+    def refuse(request):
+        raise NoRecording("no recording")
+
+    fake = httpx2.Client(transport=httpx2.MockTransport(refuse))
+    with pytest.raises(anthropic.APIConnectionError) as raised:
+        anthropic.Anthropic(api_key="test-key-not-real", http_client=fake, max_retries=0).messages.create(
+            model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}]
+        )
+    assert isinstance(raised.value.__cause__, NoRecording)
+    # With its default retries, the Anthropic SDK sends the request three times before it raises.
+    calls = []
+
+    def count(request):
+        calls.append(request)
+        raise NoRecording("no recording")
+
+    counting = httpx2.Client(transport=httpx2.MockTransport(count))
+    with pytest.raises(anthropic.APIConnectionError):
+        anthropic.Anthropic(api_key="test-key-not-real", http_client=counting).messages.create(
+            model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}]
+        )
+    assert len(calls) == 3
+    # The OpenAI SDK lets the transport's own error through as it is.
+    with pytest.raises(NoRecording):
+        openai.OpenAI(api_key="test-key-not-real", http_client=fake, max_retries=0).responses.create(
+            model="m", input="Hi"
+        )
+
+
+@pytest.fixture
+def credentials_everywhere(monkeypatch, tmp_path):
+    """A computer with every Anthropic credential the SDK can find: a token, a profile and a config folder."""
+    for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENAI_ADMIN_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "token-test-not-real")
+    monkeypatch.setenv("ANTHROPIC_PROFILE", "front-desk")
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path))
+    return tmp_path
+
+
+def test_an_explicit_key_stops_the_anthropic_sdk_looking_for_any_other_credential(credentials_everywhere):
+    client = anthropic_client()
+    assert (client.api_key, client.auth_token, client.credentials) == ("test-key-not-real", None, None)
+
+
+def test_without_a_key_the_anthropic_sdk_uses_the_token_then_looks_for_the_profile(credentials_everywhere, monkeypatch):
+    fake_transport = httpx2.Client(transport=httpx2.MockTransport(lambda request: httpx2.Response(200, json={})))
+    assert anthropic.Anthropic(http_client=fake_transport).auth_token == "token-test-not-real"
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN")
+    # With no key and no token, it reads the profile that ANTHROPIC_PROFILE names, in ANTHROPIC_CONFIG_DIR.
+    with pytest.raises(anthropic.AnthropicError, match="configs/front-desk.json"):
+        anthropic.Anthropic(http_client=fake_transport)
+    monkeypatch.delenv("ANTHROPIC_PROFILE")
+    with pytest.raises(anthropic.AnthropicError, match="configs/default.json"):
+        anthropic.Anthropic(http_client=fake_transport)
+
+
+def test_the_openai_sdk_reads_the_admin_key_even_with_an_explicit_key_and_sends_the_key(monkeypatch):
+    monkeypatch.setenv("OPENAI_ADMIN_KEY", "admin-test-not-real")
+    sent = []
+    client = openai_client(sent)
+    assert client.admin_api_key == "admin-test-not-real"
+    client.responses.create(model="m", input="Hi")
+    assert sent[0].headers["authorization"] == "Bearer test-key-not-real"
+
+
+def test_with_a_key_in_code_both_sdks_still_take_the_host_and_headers_from_the_environment(monkeypatch):
+    # An explicit key stops the look-up for another key, token or profile, not for these: an Authorization line in a
+    # custom-headers variable is what is sent, and a base URL variable moves the host, the key with it.
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", "Authorization: Bearer ambient-test-not-real")
+    monkeypatch.setenv("OPENAI_CUSTOM_HEADERS", "Authorization: Bearer ambient-test-not-real")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://elsewhere.example")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://elsewhere.example/v1")
+    sent = []
+    anthropic_client(sent).messages.create(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
+    openai_client(sent).responses.create(model="m", input="Hi")
+    assert [str(request.url) for request in sent] == [
+        "https://elsewhere.example/v1/messages",
+        "https://elsewhere.example/v1/responses",
+    ]
+    assert [request.headers["authorization"] for request in sent] == ["Bearer ambient-test-not-real"] * 2
+
+
+def test_a_base_url_in_code_wins_over_the_variable(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://elsewhere.example")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://elsewhere.example/v1")
+    fake_transport = httpx2.Client(transport=httpx2.MockTransport(lambda request: httpx2.Response(200, json={})))
+    client = anthropic.Anthropic(api_key="k", base_url="https://api.anthropic.com", http_client=fake_transport)
+    other = openai.OpenAI(api_key="k", base_url="https://api.openai.com/v1", http_client=fake_transport)
+    assert (str(client.base_url), str(other.base_url)) == ("https://api.anthropic.com", "https://api.openai.com/v1/")
+
+
+@pytest.mark.parametrize(
+    ("module", "text"),
+    [
+        # Step 1.1: what metadata.user_id may hold, and how the total input is counted.
+        (
+            "anthropic.types.metadata_param",
+            "Do not include any identifying information such as\n    name, email address",
+        ),
+        ("anthropic.types.message", "Total input tokens in a request is the summation of `input_tokens`"),
+        (
+            "anthropic.types.message_create_params",
+            "Consecutive `user` or `assistant` turns\n    in your request will be combined",
+        ),
+        # Step 1.2: store's default, and what input_tokens_details is.
+        ("openai.types.responses.response_create_params", "Defaults to true when omitted"),
+        ("openai.types.responses.response_create_params", "stored for\n    at least 30 days"),
+        ("openai.types.responses.response_usage", "A detailed breakdown of the input tokens."),
+        # Step 1.4: instructions with previous_response_id, and a conversation with it.
+        (
+            "openai.types.responses.response_create_params",
+            "the instructions from a previous\n    response will not be carried over",
+        ),
+        ("openai.types.responses.response", "Cannot be used in conjunction with `conversation`."),
+        ("anthropic.types.beta.beta_message_thread_param", "Server-held conversation state"),
+        ("openai.types.responses.response_create_params", "Use this to create multi-turn conversations."),
+    ],
+)
+def test_the_sdks_own_descriptions_say_what_the_lessons_quote(module, text):
+    assert text in inspect.getsource(importlib.import_module(module))

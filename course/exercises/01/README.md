@@ -12,7 +12,7 @@ A call to a large hosted model takes five lines of Python, and it works in a dem
 
 ```text
 Module 0   start here: the goal, the terms, and a call that breaks
-Module 1   two SDKs, one request: the Messages API, the Responses API, and recorded replies
+Module 1   two SDKs, one request: the Messages API, the Responses API, recorded replies and conversation state
 Module 2   answers in a shape you can check: structured output with Pydantic
 Module 3   tool use: the model asks, your code decides and runs
 Module 4   streaming: a reply in pieces, to the screen and through a service
@@ -22,7 +22,7 @@ Module 7   switching providers: an interface of our own, LiteLLM and Ollama
 Module 8   capstone (advanced): the acme-hotels guest message assistant
 ```
 
-Module 0 is written. Modules 1 to 8 are planned in the course plan, `docs/course-plan.md` in [the course's repository](https://github.com/IcodeNet/icode-course-fde-models). Each module starts with what the module before it leaves unsolved.
+Modules 0 and 1 are written. Modules 2 to 8 are planned in the course plan, `docs/course-plan.md` in [the course's repository](https://github.com/IcodeNet/icode-course-fde-models). Each module starts with what the module before it leaves unsolved.
 
 **New to Icode Workshop?** Watch how it works before you go on: the [short video](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-90s.mp4) (1 minute 24 seconds) or the [full tour](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-3min.mp4) (3 minutes 20 seconds). Both show how to read a lesson, run the tests, reset your code and compare it with the solution. They are filmed in another iCode course, so the lessons look different and the buttons are the same. The voice is AI-generated, and [captions](https://github.com/IcodeNet/Icode-workshop/tree/main/docs/video) are available.
 
@@ -56,7 +56,7 @@ How they differ:
 | Course | What it adds | Status |
 |---|---|---|
 | 1. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python) | Projects, checks, validation, tests, calls to other systems and a service | Written |
-| **2. Calling frontier models in production (this course)** | Calling hosted models safely: shapes, tools, streams, failures, cost and a switch of provider | Module 0 written |
+| **2. Calling frontier models in production (this course)** | Calling hosted models safely: shapes, tools, streams, failures, cost and a switch of provider | Modules 0 and 1 written |
 | 3. MCP servers and agent skills for customer systems | Giving agents safe access to a customer's systems | Planned |
 | 4. Retrieval in the enterprise | Finding the right passage in a customer's own documents | Planned |
 | 5. Eval gates and production monitoring | Measuring an AI system before release, and watching it after | Planned |
@@ -68,7 +68,7 @@ This course does not teach how to write a prompt. If prompting is new to you, [P
 
 **What it costs: nothing.** No step needs an API key. A step that *can* use one, for a learner who wants to see a paid model answer, is marked **paid-optional**: its lesson says what a call costs, its tests still run without a key, and it reads the key from the environment (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`), never from a file in the repository. Never commit a key; `.env` files are ignored by git here.
 
-**Try a real model for free (optional).** [Ollama](https://ollama.com/download) is a free program that runs open models on your own computer. No test needs it. To try the lessons on a real model at no cost, install it, then run `npm run local-model` in the `course` folder: it checks that Ollama runs, starts it if it is installed and stopped, and downloads the course's model, llama3.2 (about 2 GB, once). If Ollama is missing, it prints how to install it, and installs nothing itself. Module 1 is the first to use it.
+**Try a real model for free (optional).** [Ollama](https://ollama.com/download) is a free program that runs open models on your own computer. No test needs it. To try the lessons on a real model at no cost, install it, then run `npm run local-model` in the `course` folder: it checks that Ollama runs, starts it if it is installed and stopped, and downloads the course's model, llama3.2 (about 2 GB, once). If Ollama is missing, it prints how to install it, and installs nothing itself. Step 1.3 is the first to use it, to record a real reply for free.
 
 **A step.** Each step is a folder with a lesson (this page), a starter (`problem/`, shown as **Starter**), tests and a reference solution (`solution/`, shown as **Solution**). You edit your own copy of the starter in **Your code**, and the tests run with **Run tests**. A starter fails with `Not implemented: <function>` until you write the function. The tests are the specification: read them before you write code. [Step 0.1 of course 1](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/01/README.md) explains the workshop's buttons in full.
 
@@ -130,7 +130,7 @@ explanation: >-
 Before the lessons, check that this computer has the SDKs at the versions the course is tested with, and see that no API key is needed. `main.py` holds `NEEDED`, the oldest version of each package the course supports, and `installed_versions()`, which asks Python which versions are installed. Write two functions, and read `test_main.py` first:
 
 - `readiness(found)` compares each installed version with `NEEDED` and returns one line per problem, saying what to run. Read each version with `packaging.version.Version`, which compares release numbers as numbers and puts a pre-release such as `3.76.1rc1` before `3.76.1`. [Step 0.1 of course 1](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/01/README.md) shows why versions compared as text go wrong.
-- `key_report(env)` says, for `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, whether each is set, and never shows its value. It covers only these two keys: the Anthropic SDK can also find a token or a saved profile, and Module 1 covers those. A key is a password: it never goes into a log, an error message or a screenshot, not even its first few characters.
+- `key_report(env)` says, for `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, whether each is set, and never shows its value. It covers only these two keys: the Anthropic SDK can also find a token or a saved profile, and the OpenAI SDK an admin key; step 1.3 covers those. A key is a password: it never goes into a log, an error message or a screenshot, not even its first few characters.
 
 Press **Run tests**. Red at the start is normal. The last test, `test_this_computer_is_ready`, asks the real packages in the course's environment: if it still fails once the others pass, its message says what to fix.
 
