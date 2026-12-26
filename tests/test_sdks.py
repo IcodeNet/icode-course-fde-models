@@ -175,3 +175,40 @@ def test_each_error_status_has_its_own_class_and_all_are_api_status_errors(statu
 def test_a_timeout_is_a_kind_of_connection_error():
     assert issubclass(anthropic.APITimeoutError, anthropic.APIConnectionError)
     assert issubclass(openai.APITimeoutError, openai.APIConnectionError)
+
+
+def test_a_stream_that_breaks_midway_raises_a_connection_error_and_is_not_sent_again():
+    events = (
+        b"event: message_start\n"
+        b'data: {"type": "message_start", "message": {"id": "msg_acme_test", "type": "message", "role": "assistant", '
+        b'"model": "claude-haiku-5-5", "content": [], "stop_reason": null, "stop_sequence": null, '
+        b'"usage": {"input_tokens": 12, "output_tokens": 1}}}\n\n'
+        b"event: content_block_start\n"
+        b'data: {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}\n\n'
+        b"event: content_block_delta\n"
+        b'data: {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Parking is"}}\n\n'
+    )
+
+    class Breaks(httpx2.SyncByteStream):
+        def __iter__(self):
+            yield events
+            raise httpx2.ReadError("connection lost")
+
+    sent = []
+
+    def answer(request):
+        sent.append(request)
+        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, stream=Breaks())
+
+    client = anthropic.Anthropic(
+        api_key="test-key-not-real", http_client=httpx2.Client(transport=httpx2.MockTransport(answer)), max_retries=2
+    )
+    texts = []
+    with pytest.raises(anthropic.APIConnectionError):
+        with client.messages.stream(
+            model="claude-haiku-5-5", max_tokens=50, messages=[{"role": "user", "content": "Parking?"}]
+        ) as stream:
+            for text in stream.text_stream:
+                texts.append(text)
+    assert texts == ["Parking is"]
+    assert len(sent) == 1

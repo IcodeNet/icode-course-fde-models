@@ -87,7 +87,7 @@ def test_a_key_of_only_spaces_is_not_set():
     assert key_report({"OPENAI_API_KEY": "   "}) == [f"{name}: {NOT_SET}" for name in KEYS]
 
 
-@pytest.mark.parametrize("value", ["sk-ant-test-0000", "sk-test-1234", "x"])
+@pytest.mark.parametrize("value", ["sk-ant-test-0000", "sk-test-1234", "acme-test-key-7f3a"])
 def test_the_value_of_a_key_never_appears(value):
     lines = key_report({"ANTHROPIC_API_KEY": value, "OPENAI_API_KEY": value})
     assert all(value not in line for line in lines)

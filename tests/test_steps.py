@@ -1,5 +1,6 @@
 """The shape of every step: shared tests, starters that say "Not implemented", sizes, costs, and no secrets."""
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -75,15 +76,42 @@ def test_no_file_holds_something_that_looks_like_a_real_key():
                 assert not KEY_PATTERN.search(path.read_text(encoding="utf-8")), path.relative_to(ROOT)
 
 
-def test_a_step_that_reads_a_providers_key_says_it_can_cost_money():
-    # A step whose code reads ANTHROPIC_API_KEY or OPENAI_API_KEY from the environment declares "paid-optional", so
-    # the workshop shows a notice. Step 0.1 only reports whether a key is set, and never uses it.
+CLIENTS = {"Anthropic", "AsyncAnthropic", "OpenAI", "AsyncOpenAI"}
+
+
+def clients_that_can_find_real_credentials(source):
+    """Each SDK client built without both an explicit api_key and an http_client: such a client looks for keys,
+    tokens and saved profiles on the computer, and talks to the real provider."""
+    found = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Call):
+            name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", None)
+            keywords = {keyword.arg for keyword in node.keywords}
+            if name in CLIENTS and not {"api_key", "http_client"} <= keywords:
+                found.append(f"{name} on line {node.lineno}")
+    return found
+
+
+def test_the_credential_check_finds_a_client_with_no_fake_key_or_transport():
+    assert clients_that_can_find_real_credentials("import anthropic\nanthropic.Anthropic()") == ["Anthropic on line 2"]
+    assert clients_that_can_find_real_credentials("OpenAI(api_key='test-key-not-real')") == ["OpenAI on line 1"]
+    assert clients_that_can_find_real_credentials("AsyncAnthropic(api_key='k', http_client=fake)") == []
+
+
+def test_a_step_that_can_reach_a_real_provider_says_it_can_cost_money():
+    # A step whose code reads a provider's key, token or profile from the environment, or builds a client that can find
+    # one itself, declares "paid-optional", so the workshop shows a notice. Step 0.1 only reports whether the two keys
+    # are set, and never uses them.
     for step in HANDS_ON:
-        source = (EXERCISES / step / "solution" / "main.py").read_text(encoding="utf-8")
-        reads_a_key = re.search(r"environ(?:\.get)?\(?\[?[\"'](?:ANTHROPIC|OPENAI)_API_KEY", source)
-        if reads_a_key and step != "01":
-            cost = lab(step).get("cost")
-            assert (cost.get("kind") if isinstance(cost, dict) else cost) == "paid-optional", step
+        for variant in ("problem", "solution"):
+            for path in sorted((EXERCISES / step / variant).glob("*.py")):
+                source = path.read_text(encoding="utf-8")
+                reads_a_key = re.search(r"environ(?:\.get)?\(?\[?[\"'](?:ANTHROPIC|OPENAI)_[A-Z_]+", source)
+                reaches_out = (reads_a_key and step != "01") or clients_that_can_find_real_credentials(source)
+                if reaches_out:
+                    cost = lab(step).get("cost")
+                    kind = cost.get("kind") if isinstance(cost, dict) else cost
+                    assert kind == "paid-optional", f"{step} {variant}/{path.name}: {reaches_out}"
 
 
 @pytest.mark.parametrize(

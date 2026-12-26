@@ -16,8 +16,8 @@ Module 1   two SDKs, one request: the Messages API, the Responses API, and recor
 Module 2   answers in a shape you can check: structured output with Pydantic
 Module 3   tool use: the model asks, your code decides and runs
 Module 4   streaming: a reply in pieces, to the screen and through a service
-Module 5   failures: the SDKs' retries and timeouts, which errors to retry, a deadline and a fallback
-Module 6   tokens and money: counting, a ledger, budgets and prompt caching
+Module 5   failures: the SDKs' retries and timeouts, which errors to retry, pacing, a deadline, a fallback, a log line
+Module 6   tokens and money: counting, a ledger, budgets, prompt caching and batches
 Module 7   switching providers: an interface of our own, LiteLLM and Ollama
 Module 8   capstone (advanced): the acme-hotels guest message assistant
 ```
@@ -130,7 +130,7 @@ explanation: >-
 Before the lessons, check that this computer has the SDKs at the versions the course is tested with, and see that no API key is needed. `main.py` holds `NEEDED`, the oldest version of each package the course supports, and `installed_versions()`, which asks Python which versions are installed. Write two functions, and read `test_main.py` first:
 
 - `readiness(found)` compares each installed version with `NEEDED` and returns one line per problem, saying what to run. Read each version with `packaging.version.Version`, which compares release numbers as numbers and puts a pre-release such as `3.76.1rc1` before `3.76.1`. [Step 0.1 of course 1](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/01/README.md) shows why versions compared as text go wrong.
-- `key_report(env)` says, for `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, whether each is set, and never shows its value. A key is a password: it never goes into a log, an error message or a screenshot, not even its first few characters.
+- `key_report(env)` says, for `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, whether each is set, and never shows its value. It covers only these two keys: the Anthropic SDK can also find a token or a saved profile, and Module 1 covers those. A key is a password: it never goes into a log, an error message or a screenshot, not even its first few characters.
 
 Press **Run tests**. Red at the start is normal. The last test, `test_this_computer_is_ready`, asks the real packages in the course's environment: if it still fails once the others pass, its message says what to fix.
 

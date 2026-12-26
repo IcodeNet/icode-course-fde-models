@@ -21,8 +21,8 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 2 | Answers in a shape you can check | Structured output from Pydantic, with both SDKs, and what to do when it fails | | Planned |
 | 3 | Tool use | The model asks, your code decides and runs; a bounded loop | | Planned |
 | 4 | Streaming | Server-sent events, through a FastAPI service, and a stream that breaks | | Planned |
-| 5 | Failures | The SDKs' retries and timeouts, which errors to retry, a deadline and a fallback | | Planned |
-| 6 | Tokens and money | Counting, a cost ledger, budgets and prompt caching | | Planned |
+| 5 | Failures | The SDKs' retries and timeouts, which errors to retry, pacing by the rate-limit headers, a deadline, a fallback and one log line per call | | Planned |
+| 6 | Tokens and money | Counting, a cost ledger, budgets, prompt caching and batches | | Planned |
 | 7 | Switching providers | An interface of our own, LiteLLM and Ollama, and tests that every provider passes | | Planned |
 | 8 | Capstone (advanced) | The acme-hotels guest message assistant | | Planned |
 

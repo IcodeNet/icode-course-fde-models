@@ -118,7 +118,7 @@ try {
     await chooser.waitFor({ state: "detached" });
   }
   const selected = JSON.parse(await readFile(join(scratch, ".workshop/track.json"), "utf8").catch(() => "{}")).selected;
-  assert.equal(selected ?? "python", "python", "the browser test runs the Python track (npm run track python)");
+  assert.equal(selected, "python", "the browser test runs the Python track, and the workshop records it (npm run track python)");
 
   // Modules start collapsed; open them all so every step is in the sidebar.
   await expandAll.click();
