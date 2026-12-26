@@ -2,7 +2,7 @@
 
 ## Concept
 
-Step 1.1 reads every part of a reply, but only from one provider. The Acme Riverside Hotel wants to be able to use OpenAI too, and OpenAI's SDK has its own request shape and its own reply, with different names for the same facts: `instructions` instead of `system`, output items instead of content blocks, a `status` instead of a `stop_reason`. This step sends the same guest message, with the same least data, through OpenAI's **Responses API**, the SDK's primary API ([OpenAI SDK README](https://github.com/openai/openai-python#usage)), and reads the answer into the same `Reply`. One more difference matters for the guest's data: by default the Responses API keeps the reply on OpenAI's side.
+Step 1.1 reads every part of a reply, but only from one provider. The Acme Riverside Hotel wants to be able to use OpenAI too, and OpenAI's SDK has its own request shape and its own reply, with different names for the same facts: `instructions` instead of `system`, output items instead of content blocks, a `status` instead of a `stop_reason`. This step sends the same guest message, with the same least data, through OpenAI's **Responses API**, the SDK's primary API ([OpenAI SDK README](https://github.com/openai/openai-python#usage)), and reads the answer into the same `Reply`. One more difference matters for the guest's data: by default the Responses API stores the reply on OpenAI's side for later retrieval.
 
 ## Theory
 
@@ -13,7 +13,7 @@ Step 1.1 reads every part of a reply, but only from one provider. The Acme River
 | `system` | `instructions` | the instructions for the model |
 | `messages` | `input` | the conversation: a string for one user message, or a list of items |
 | `max_tokens` | `max_output_tokens` | the most tokens the reply may have; in the Responses API this includes reasoning tokens |
-| (nothing is kept) | `store` | whether OpenAI keeps the response for later retrieval |
+| (no equivalent store parameter) | `store` | whether OpenAI keeps the response for later retrieval |
 
 **`store` decides what OpenAI keeps.** The SDK's own description of `store` says that it defaults to true when it is left out, and that a stored response is kept for at least 30 days, subject to OpenAI's data retention exceptions. A one-off draft has no reason to be kept, so `ask` sends `store=False`. Step 1.4 needs a stored response to continue a conversation, and weighs that against what it keeps. The SDK also has `safety_identifier`, an id for the end user that helps OpenAI detect abuse; its description recommends hashing a username or email address so that no identifying information is sent, the same rule as Anthropic's `metadata.user_id`.
 

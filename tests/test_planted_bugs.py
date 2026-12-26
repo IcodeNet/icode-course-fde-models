@@ -148,6 +148,12 @@ PLANTED = [
         'if (key == "id" or key.endswith("_id")) and isinstance(item, str)',
         'if key == "id" and isinstance(item, str)',
     ),
+    (
+        "14",
+        "an id in the request's path is kept",
+        '"path": self.clean_path(request.url.path),',
+        '"path": request.url.path,',
+    ),
     ("14", "the reply's body is saved uncleaned", '"body": self.clean(response.json()),', '"body": response.json(),'),
     (
         "14",

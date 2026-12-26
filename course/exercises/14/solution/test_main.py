@@ -150,12 +150,31 @@ def test_a_recording_that_still_holds_something_like_a_key_is_refused():
         scrubber.recording(request, leaks(request))
 
 
-def test_a_request_without_a_body_is_saved_with_none():
+def test_a_request_without_a_body_is_saved_with_none_and_ids_in_its_path_made_synthetic():
     scrubber = Scrubber()
     request = httpx2.Request("GET", "https://api.openai.com/v1/responses/resp_01?include=x")
     saved = scrubber.recording(request, httpx2.Response(200, headers={"x-request-id": "req_7"}, json={"id": "resp_01"}))
-    assert saved["request"] == {"method": "GET", "path": "/v1/responses/resp_01", "body": None}
+    assert saved["request"] == {"method": "GET", "path": "/v1/responses/resp_acme_recorded_02", "body": None}
     assert saved["headers"] == {"content-type": "application/json", "x-request-id": "req_acme_recorded_01"}
+    assert saved["body"] == {"id": "resp_acme_recorded_02"}
+
+
+def test_a_later_get_with_the_synthetic_id_finds_its_recording():
+    scrubber = Scrubber()
+    request = httpx2.Request("GET", "https://api.openai.com/v1/responses/resp_01")
+    saved = scrubber.recording(request, httpx2.Response(200, json={"id": "resp_01"}))
+    answer = replayer([saved])
+    reply = answer(httpx2.Request("GET", f"http://127.0.0.1:11434/v1/responses/{saved['body']['id']}"))
+    assert reply.json() == {"id": "resp_acme_recorded_01"}
+
+
+def test_an_id_whose_prefix_is_not_a_known_one_gets_a_neutral_prefix():
+    # "Ada_42" chooses its own prefix, and it can be personal: only the APIs' own prefixes are kept.
+    scrubber = Scrubber({"Ada": "Guest"})
+    assert scrubber.clean({"user_id": "Ada_42", "id": "msg_01"}) == {
+        "user_id": "id_acme_recorded_01",
+        "id": "msg_acme_recorded_02",
+    }
 
 
 # replayer: answer from the recordings, and refuse anything else.

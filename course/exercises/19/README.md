@@ -28,7 +28,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** A follow-up such as "And on Monday?" means nothing without the turns before it, and the model keeps nothing between calls.
 - **Our approach.** With the Messages API, the code keeps the history and sends it whole, each turn and reply once, with the reply added through `to_param()`. With the Responses API, each turn sends only itself, the instructions again, `store=True` and the previous response's id.
-- **In production?** Both are used. The model reads the whole conversation either way, so input tokens grow either way; Module 6 caps them. Which side keeps a guest's conversation, and for how long, is a data decision for the customer, recorded with their other data rules.
+- **In production?** Both are used. The model reads the whole conversation either way, so input tokens grow either way; Module 6 caps them. Which side keeps the copy a conversation continues from, and for how long the provider keeps what it receives, are data decisions for the customer, recorded with their other data rules.
 
 ## Check questions
 

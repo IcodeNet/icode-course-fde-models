@@ -33,6 +33,9 @@ REQUEST_ID_HEADERS = ("request-id", "x-request-id")
 # Text that looks like a real key, as in the repository's own tests: "sk-", an optional "ant-" or "proj-", then at
 # least 24 letters, digits, "_" or "-".
 KEY_PATTERN = re.compile(r"sk-(?:ant-|proj-)?[A-Za-z0-9_-]{24,}")
+# The id prefixes the two APIs use: messages, responses, requests, reasoning items, tool calls and conversations. A
+# synthetic id keeps one of these; any other prefix could be personal ("Ada_42"), so it becomes "id".
+ID_PREFIXES = ("msg", "resp", "req", "rs", "toolu", "srvtoolu", "call", "fc", "conv")
 
 # Where Ollama answers on this computer: 11434 is Ollama's own default port.
 OLLAMA_URL = "http://127.0.0.1:11434"
@@ -83,13 +86,22 @@ class Scrubber:
     def synthetic_id(self, real: str) -> str:
         """The synthetic id for a real one: its prefix, then `_acme_recorded_` and a number. Given: nothing to write.
 
-        "msg_01Xy…" becomes "msg_acme_recorded_01", "req_011C…" the next number, and so on. An id with no "_" gets
-        the prefix "id".
+        "msg_01Xy…" becomes "msg_acme_recorded_01", "req_011C…" the next number, and so on. An id whose prefix is
+        not one of ID_PREFIXES, or that has no "_", gets the prefix "id": "Ada_42" becomes "id_acme_recorded_03".
         """
         if real not in self.ids:
-            prefix = real.split("_", 1)[0] if "_" in real else "id"
+            prefix = real.split("_", 1)[0]
+            prefix = prefix if "_" in real and prefix in ID_PREFIXES else "id"
             self.ids[real] = f"{prefix}_acme_recorded_{len(self.ids) + 1:02}"
         return self.ids[real]
+
+    def clean_path(self, path: str) -> str:
+        """A URL path with each segment that is an id (one of ID_PREFIXES, then "_") made synthetic, with the same
+        ids as the bodies, so "/v1/responses/resp_01" and a body's "resp_01" agree. Given: nothing to write."""
+        return "/".join(
+            self.synthetic_id(part) if "_" in part and part.split("_", 1)[0] in ID_PREFIXES else part
+            for part in path.split("/")
+        )
 
     def clean(self, value: Any) -> Any:
         """A copy of a JSON value with every id made synthetic and every personal value replaced.
@@ -120,8 +132,8 @@ class Scrubber:
 
             {"request": {"method": ..., "path": ..., "body": ...}, "status": ..., "headers": {...}, "body": ...}
 
-        - "request" holds the method, the URL's path (no host, no query) and the JSON body, cleaned, or None when the
-          request has no body. It holds no request headers at all: they carry the key.
+        - "request" holds the method, the URL's path (no host, no query) cleaned with `clean_path`, and the JSON body,
+          cleaned, or None when the request has no body. It holds no request headers at all: they carry the key.
         - "headers" holds only the reply's KEPT_HEADERS that it has, and each of REQUEST_ID_HEADERS that it has,
           under the same name, with a synthetic id as its value.
         - "body" is the reply's JSON, cleaned.
@@ -134,7 +146,7 @@ class Scrubber:
         saved = {
             "request": {
                 "method": request.method,
-                "path": request.url.path,
+                "path": self.clean_path(request.url.path),
                 "body": self.clean(json.loads(request.content)) if request.content else None,
             },
             "status": response.status_code,

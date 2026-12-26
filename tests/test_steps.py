@@ -133,16 +133,17 @@ def clients_that_can_find_real_credentials(source):
 def reads_credentials(source):
     """Each place in the code that names a credential the SDKs read, or a saved profile's files. A docstring that only
     mentions one does not count."""
+    tree = ast.parse(source)
     docstrings = {
         id(node.body[0].value)
-        for node in ast.walk(ast.parse(source))
+        for node in ast.walk(tree)
         if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
         and node.body
         and isinstance(node.body[0], ast.Expr)
         and isinstance(node.body[0].value, ast.Constant)
     }
     found = []
-    for node in ast.walk(ast.parse(source)):
+    for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
             if node.value in CREDENTIAL_NAMES or any(part in node.value for part in PROFILE_FILES):
                 found.append(f"{node.value!r} on line {node.lineno}")
@@ -185,6 +186,12 @@ def test_the_credential_reader_check_finds_every_name_and_ignores_docstrings():
         assert reads_credentials(f"os.environ.get({name!r})") == [f"{name!r} on line 1"]
     assert reads_credentials("Path.home() / '.config/anthropic'") != []
     assert reads_credentials("folder / 'active_config'") != []
+
+
+def test_the_credential_reader_check_tells_a_docstring_from_a_read_that_follows_it():
+    assert reads_credentials('"""Reads .config/anthropic."""\n') == []
+    source = 'def f():\n    """Reads the key."""\n    return os.environ.get("OPENAI_API_KEY")\n'
+    assert reads_credentials(source) == ["'OPENAI_API_KEY' on line 3"]
 
 
 def test_a_step_that_can_reach_a_real_provider_says_it_can_cost_money():

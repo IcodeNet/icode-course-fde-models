@@ -2,7 +2,7 @@
 
 ## Concept
 
-Steps 1.1 to 1.3 send one message and read one reply. A guest rarely stops at one. "What time does breakfast start on Sunday?" is followed by "And on Monday?", which means nothing on its own: the model needs the turn before it. A model keeps nothing between calls, so someone has to keep the conversation and give it back every turn. With the Messages API, that is our code. With the Responses API, it can be the provider, if we let it keep each response. Each choice changes what we send, what the call costs and what stays on the provider's side, and those are the decisions this step makes visible.
+Steps 1.1 to 1.3 send one message and read one reply. A guest rarely stops at one. "What time does breakfast start on Sunday?" is followed by "And on Monday?", which means nothing on its own: the model needs the turn before it. A model keeps nothing between calls, so someone has to keep the conversation and give it back every turn. With the Messages API, that is our code. With the Responses API, it can be the provider, if we let it keep each response. Each choice changes what we send, what the call costs and what the provider stores for later retrieval, and those are the decisions this step makes visible. Either way, every request reaches the provider, and its retention terms apply to what it receives, as step 1.1 explains.
 
 ## Theory
 
@@ -29,10 +29,10 @@ The `Response` type also has `conversation`, for a conversation object that Open
 | What each turn sends | the whole history, so the request grows every turn | this turn only, and the id of the last response |
 | What the model reads | the whole conversation, every turn | the whole conversation, every turn |
 | Input tokens | grow every turn (60, 95, 131 in the recordings) | grow every turn too (58, 92, 127) |
-| What stays with the provider | nothing kept for later retrieval: the next call brings everything | every stored response, for at least 30 days |
-| Where the history lives | in our code: we decide what to drop or shorten | on the provider's side, under the response ids |
+| Stored for later retrieval | no such feature: the next call brings everything again. The provider still receives the whole history on every call, and its retention terms and your organisation's settings apply to it | every stored response, for at least 30 days |
+| Whose copy the conversation continues from | the hotel's own, in our code: we decide what to drop or shorten | the provider's stored responses, under their ids |
 
-The model reads the whole conversation on every turn in both, so input tokens grow in both. `previous_response_id` saves us sending it; it does not make the model read less. How OpenAI charges for the earlier turns of a stored conversation is on its pricing and conversation-state pages, and Module 6 prices tokens. For the hotel, the second row of the last two matters most: a guest's messages kept on the provider's side for weeks is a decision for the hotel, not a default to inherit.
+The model reads the whole conversation on every turn in both, so input tokens grow in both. `previous_response_id` saves us sending it; it does not make the model read less. How OpenAI charges for the earlier turns of a stored conversation is on its pricing and conversation-state pages, and Module 6 prices tokens. For the hotel, the last two rows matter most: guest messages stored on the provider's side for later retrieval, for weeks, is a decision for the hotel, not a default to inherit. Keeping the history ourselves means the hotel owns the copy the conversation continues from; it does not mean the provider never sees it.
 
 The Anthropic SDK has a similar choice in its `beta` part: anthropic 2.25.0's `client.beta.messages.create` takes a `thread` argument that asks the server to hold the conversation, while `client.messages.create` has no such argument (`tests/test_sdks.py` checks both). This course uses the API outside `beta`, so Anthropic conversations here are kept by our code.
 
@@ -47,7 +47,7 @@ options:
   - 'Nowhere: each turn starts again'
 answer: In our code, which sends the whole history with every request
 explanation: >-
-  client.messages.create keeps nothing for the next call. The code keeps the turns and replies, and sends them all,
+  client.messages.create stores nothing for the next call to continue from. The code keeps the turns and replies, and sends them all,
   once each and in order, every time.
 ```
 
@@ -81,7 +81,7 @@ id: kept-for-weeks
 prompt: In your own words, what does the hotel accept when it uses previous_response_id for guest conversations?
 answer: >-
   That every turn of the conversation is stored on OpenAI's side, for at least 30 days by default, so the guest's
-  messages stay with the provider after the conversation ends. In exchange, the code sends less and keeps no history.
+  messages stay retrievable on the provider's side after the conversation ends. In exchange, the code sends less and keeps no history.
 explanation: >-
   Keeping the history ourselves means it stays in the hotel's systems, where the hotel decides how long it lives and
   what is shortened or removed. Neither is wrong; it is a decision to make and write down.
@@ -108,4 +108,4 @@ It holds the conversation both ways, prints each answer with its input tokens, a
 
 ## Recap and next
 
-You hold a conversation both ways, send the instructions every turn, and know that the model reads the whole conversation either way, while only one way leaves it on the provider's side. **Next:** the recap of Module 1.
+You hold a conversation both ways, send the instructions every turn, and know that the model reads the whole conversation either way, while only one way stores it on the provider's side for later retrieval, and both send it to the provider. **Next:** the recap of Module 1.
