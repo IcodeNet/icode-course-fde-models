@@ -158,7 +158,7 @@ Modules 1 to 6 have two providers in every step. This module puts one interface 
 | 7.4 | `76` | A free local model with Ollama | The Ollama Python client, and the same SDK code pointed at Ollama's compatible endpoints; what a small local model does worse, measured on the step's recorded set | ollama | A local model trusted to keep a schema without validation |
 | 7.5 | `79` | Recap: what we learned | | | |
 
-**LiteLLM is pinned exactly and installed only from the lock.** Its PyPI releases were compromised in a supply-chain attack in March 2026 ([InfoQ](https://www.infoq.com/news/2026/03/litellm-supply-chain-attack/); the exact affected versions are **to check** before step 7.3 is written). Its wheel is large (about 180 MB, with boto3, tokenizers and huggingface-hub among its requirements, from [its PyPI metadata](https://pypi.org/project/litellm/1.115.1/)), so it joins `requirements.lock` only when Module 7 is written. Whether to install it with hashes (`--require-hashes`) is a decision for that PR.
+**LiteLLM is pinned exactly and installed only from the lock.** It is a known supply-chain target: compromised releases of it have been published on PyPI ([InfoQ](https://www.infoq.com/news/2026/03/litellm-supply-chain-attack/); which versions, and whether any later release is affected, are **to check** before step 7.3 is written). Its wheel is large (about 180 MB, with boto3, tokenizers and huggingface-hub among its requirements, from [its PyPI metadata](https://pypi.org/project/litellm/1.115.1/)), so it joins `requirements.lock` only when Module 7 is written. Whether to install it with hashes (`--require-hashes`) is a decision for that PR.
 
 ### Module 8 · Capstone (advanced): the acme-hotels guest message assistant
 
@@ -172,7 +172,7 @@ The first version of **Hotels 1, the guest message assistant**, from iCode's hot
 | 8.4 | `83` | Guest text is data, not instructions | A guest message that tells the model to ignore its rules: kept as data, the draft checked by code, never obeyed | An instruction in a message changes the hand-over rule |
 | 8.5 | `84` | The draft streamed to the staff screen | Module 4's stream through the service, with approve, edit and reject; nothing sent | A draft marked sent without approval |
 | 8.6 | `85` | Limits in one place | Module 5's deadline and fallback and Module 6's budget and caching, in settings, with the ledger per day | Budget exceeded on a fallback |
-| 8.7 | `86` | A regression set of recorded conversations | Thirty invented messages with their expected outcome, replayed in CI; the full eval gates are course 5's | A changed prompt that lowers the score passes |
+| 8.7 | `86` | A regression set of recorded conversations | Thirty invented messages with their expected outcome (drafted with these citations, or handed to a person), replayed in CI to check the code's outcome on each. Recorded replies cannot show whether a prompt or model change makes real answers worse; measuring that on a real model is course 5's | A code change that drafts a reply to a recorded hand-over case passes |
 | 8.8 | `87` | Delivery and handover | A pre-flight check, the CI workflow and a handover note, as in course 1's step 6.8 | A handover note out of step with the settings |
 | 8.9 | `89` | Recap: what we learned | | |
 
@@ -223,7 +223,7 @@ Pinned exactly in `pyproject.toml` and `requirements.lock`, as course 1 does. Th
 
 Read from the pinned SDKs' own source and package metadata, and tested in `tests/test_sdks.py` with fake transports:
 
-- **Both SDKs are built on httpx2.** Anthropic's 1.0.0 (20 Aug 2026) and OpenAI's 3.0.0 (12 Aug 2026) are the major releases that made the change (their CHANGELOG.md files). The Anthropic SDK refuses an `httpx.Client`; the OpenAI SDK accepts one at run time only, as a temporary escape hatch its typing does not allow ([httpx2.md](https://github.com/openai/openai-python/blob/main/httpx2.md)).
+- **Both SDKs are built on httpx2**, from Anthropic's 1.0.0 and OpenAI's 3.0.0 on (their CHANGELOG.md files). The Anthropic SDK refuses an `httpx.Client`; the OpenAI SDK accepts one at run time only, as a temporary escape hatch its typing does not allow ([httpx2.md](https://github.com/openai/openai-python/blob/main/httpx2.md)).
 - **The Anthropic SDK 2.x speaks API version `2026-10-21`** and sends the key as `Authorization: Bearer` (`src/anthropic/_client.py`); its [migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21) is **to check** for what else that version changes before Module 1 is written.
 - **Defaults:** 2 retries and a timeout of 5 seconds to connect and 600 to read, in both SDKs.
 - **Structured output:** Anthropic's `messages.parse(output_format=...)` sends `output_config.format` with a JSON schema; OpenAI's `responses.parse(text_format=...)` sends `text.format` with `strict: true` ([Anthropic structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs), [OpenAI SDK helpers.md](https://github.com/openai/openai-python/blob/main/helpers.md)).

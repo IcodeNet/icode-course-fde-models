@@ -9,7 +9,7 @@
 //
 // Exit codes: 0 ready, 1 failed, 2 Ollama is not installed.
 import { spawn, spawnSync } from "node:child_process";
-import { openSync } from "node:fs";
+import { mkdtempSync, openSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -65,8 +65,14 @@ export function hasModel(names, model) {
 }
 
 function startServer(launch, env) {
-  const log = join(tmpdir(), "ollama-serve.log");
-  const out = openSync(log, "a");
+  // The log goes into a new folder of this process's own, so an existing file or folder of that name cannot stop it.
+  let log, out;
+  try {
+    log = join(mkdtempSync(join(tmpdir(), "icode-ollama-")), "ollama-serve.log");
+    out = openSync(log, "a");
+  } catch (problem) {
+    return { problem };
+  }
   // This computer only, whatever OLLAMA_HOST says.
   const child = launch("ollama", ["serve"], { detached: true, windowsHide: true, stdio: ["ignore", out, out], env: { ...withoutProviderKeys(env), OLLAMA_HOST: new URL(OLLAMA_URL).host } });
   child.on?.("error", () => {});
@@ -113,6 +119,10 @@ export async function main({
     }
     log("Ollama is installed and not running. Starting it in the background ...");
     const server = startServer(launch, env);
+    if (server.problem) {
+      error(`Could not make a log file for Ollama in ${tmpdir()}: ${server.problem.message}. Run \`ollama serve\` in another terminal, then run this again.`);
+      return EXIT.failed;
+    }
     for (let i = 0; i < attempts && models === null; i++) {
       await wait(500);
       models = await listModels(fetchImpl);
