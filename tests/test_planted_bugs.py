@@ -62,6 +62,12 @@ PLANTED = [
     ),
     (
         "02",
+        "a field name the reply chose is copied into the reason",
+        'else "an unknown field"',
+        "else str(location[0])",
+    ),
+    (
+        "02",
         "the guest's message is copied into the reason",
         '({type(error).__name__})")',
         '({type(error).__name__}): {text}")',

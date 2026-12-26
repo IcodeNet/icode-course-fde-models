@@ -5,6 +5,8 @@
 // model when it is missing. When Ollama is not installed it prints the download link and the install command, and
 // stops: running an installer is the learner's decision. The lessons' tests never need any of this.
 //
+// It passes Ollama an environment without provider keys and tokens (ANTHROPIC_API_KEY, OPENAI_API_KEY and the like).
+//
 // Exit codes: 0 ready, 1 failed, 2 Ollama is not installed.
 import { spawn, spawnSync } from "node:child_process";
 import { openSync } from "node:fs";
@@ -40,6 +42,12 @@ export function installHelp(platform = process.platform) {
   ].join("\n");
 }
 
+/** A copy of `env` without provider keys and tokens: Ollama runs on this computer and needs none of them. */
+export function withoutProviderKeys(env = process.env) {
+  const secret = /^(ANTHROPIC|OPENAI|AZURE_OPENAI|GEMINI|GOOGLE_API|MISTRAL|COHERE|GROQ|HF|HUGGINGFACE)_|_(API_KEY|AUTH_TOKEN|ACCESS_TOKEN|SECRET)$/;
+  return Object.fromEntries(Object.entries(env).filter(([name]) => !secret.test(name)));
+}
+
 /** The names of the downloaded models, or null when the server does not answer. */
 export async function listModels(fetchImpl = fetch, timeoutMs = 3000) {
   try {
@@ -56,19 +64,19 @@ export function hasModel(names, model) {
   return names.includes(model.includes(":") ? model : `${model}:latest`);
 }
 
-function startServer(launch) {
+function startServer(launch, env) {
   const log = join(tmpdir(), "ollama-serve.log");
   const out = openSync(log, "a");
   // This computer only, whatever OLLAMA_HOST says.
-  const child = launch("ollama", ["serve"], { detached: true, windowsHide: true, stdio: ["ignore", out, out], env: { ...process.env, OLLAMA_HOST: new URL(OLLAMA_URL).host } });
+  const child = launch("ollama", ["serve"], { detached: true, windowsHide: true, stdio: ["ignore", out, out], env: { ...withoutProviderKeys(env), OLLAMA_HOST: new URL(OLLAMA_URL).host } });
   child.on?.("error", () => {});
   child.unref?.();
   return { log, child };
 }
 
-function pull(model, launch) {
+function pull(model, launch, env) {
   return new Promise((done) => {
-    const child = launch("ollama", ["pull", model], { stdio: "inherit", env: { ...process.env, OLLAMA_HOST: new URL(OLLAMA_URL).host } });
+    const child = launch("ollama", ["pull", model], { stdio: "inherit", env: { ...withoutProviderKeys(env), OLLAMA_HOST: new URL(OLLAMA_URL).host } });
     child.on("error", () => done(1));
     child.on("close", (code) => done(code ?? 1));
   });
@@ -94,13 +102,17 @@ export async function main({
   let started = false;
   let models = await listModels(fetchImpl);
   if (models === null) {
-    const version = run("ollama", ["--version"], { encoding: "utf8", windowsHide: true });
-    if (version.error || version.status !== 0) {
+    const version = run("ollama", ["--version"], { encoding: "utf8", windowsHide: true, env: withoutProviderKeys(env) });
+    if (version.error?.code === "ENOENT") {
       error(installHelp(platform));
       return EXIT.notInstalled;
     }
+    if (version.error || version.status !== 0) {
+      error(`Ollama is installed and \`ollama --version\` failed: ${version.error?.message ?? (version.stderr || `exit status ${version.status}`).trim()}. Reinstall it from ${DOWNLOAD}, or open the Ollama app once, then run this again.`);
+      return EXIT.failed;
+    }
     log("Ollama is installed and not running. Starting it in the background ...");
-    const server = startServer(launch);
+    const server = startServer(launch, env);
     for (let i = 0; i < attempts && models === null; i++) {
       await wait(500);
       models = await listModels(fetchImpl);
@@ -115,7 +127,7 @@ export async function main({
   log(`ok    Ollama is running${started ? ". It keeps running in the background until you restart the computer" : ""}`);
   if (!hasModel(models, model)) {
     log(`Downloading ${model}${model === DEFAULT_MODEL ? " (about 2 GB, once)" : ""} ...`);
-    if ((await pull(model, launch)) !== 0) {
+    if ((await pull(model, launch, env)) !== 0) {
       error(`The download of ${model} failed. Check your network connection, your free disk space and the name at https://ollama.com/library, then run this again.`);
       return EXIT.failed;
     }

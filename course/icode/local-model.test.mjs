@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { chosenModel, EXIT, hasModel, installHelp, main } from "./local-model.mjs";
+import { chosenModel, EXIT, hasModel, installHelp, main, withoutProviderKeys } from "./local-model.mjs";
 import { DEFAULT_MODEL } from "./python-env.mjs";
 
 /** A pretend Ollama. `installed`, `running` and `models` are its state; `calls` records every command. */
@@ -14,7 +14,11 @@ function ollama({ installed = true, running = false, models = [], starts = true,
     error: (text) => state.out.push(text),
     wait: async () => {},
     attempts: 3,
-    run: () => (installed ? { status: 0, stdout: "ollama version is 1" } : { error: new Error("ENOENT") }),
+    run: (command, args, { env } = {}) => {
+      state.runEnv = env;
+      if (installed === "broken") return { error: Object.assign(new Error("spawn ollama EACCES"), { code: "EACCES" }) };
+      return installed ? { status: 0, stdout: "ollama version is 1" } : { error: Object.assign(new Error("spawn ollama ENOENT"), { code: "ENOENT" }) };
+    },
     fetchImpl: async () => {
       if (!state.running) throw new Error("refused");
       return { ok: true, json: async () => ({ models: state.models.map((name) => ({ name })) }) };
@@ -22,6 +26,7 @@ function ollama({ installed = true, running = false, models = [], starts = true,
     launch: (command, args, { env }) => {
       state.calls.push([command, ...args].join(" "));
       state.host = env.OLLAMA_HOST;
+      state.envs = [...(state.envs ?? []), env];
       const child = new EventEmitter();
       child.unref = () => {};
       child.kill = () => (state.killed = true);
@@ -88,5 +93,26 @@ describe("local-model", () => {
     for (const platform of ["darwin", "linux", "win32"]) expect(installHelp(platform)).toContain("https://ollama.com/download");
     expect(installHelp("darwin")).toContain("brew install ollama");
     expect(installHelp("win32")).not.toContain("brew");
+  });
+  it("reports an Ollama that fails to launch as a failure, not as missing", async () => {
+    const { state, options } = ollama({ installed: "broken" });
+    expect(await main(options)).toBe(EXIT.failed);
+    expect(state.out.join("\n")).toContain("EACCES");
+    expect(state.out.join("\n")).not.toContain("is not installed");
+  });
+
+  it("starts and pulls with no provider keys in Ollama's environment", async () => {
+    const { state, options } = ollama();
+    const env = { PATH: "/usr/bin", ANTHROPIC_API_KEY: "test-key-not-real", OPENAI_API_KEY: "test-key-not-real", ACME_AUTH_TOKEN: "x" };
+    expect(await main({ ...options, env })).toBe(EXIT.ready);
+    for (const seen of [state.runEnv, ...state.envs]) {
+      expect(seen.PATH).toBe("/usr/bin");
+      expect(Object.keys(seen).filter((name) => /KEY|TOKEN/.test(name))).toEqual([]);
+    }
+    expect(state.envs).toHaveLength(2);
+  });
+
+  it("keeps the variables Ollama needs", () => {
+    expect(withoutProviderKeys({ HOME: "/home/a", OLLAMA_MODELS: "/m", OPENAI_BASE_URL: "x", GOOGLE_API_KEY: "y" })).toEqual({ HOME: "/home/a", OLLAMA_MODELS: "/m" });
   });
 });

@@ -22,7 +22,7 @@ Module 7   switching providers: an interface of our own, LiteLLM and Ollama
 Module 8   capstone (advanced): the acme-hotels guest message assistant
 ```
 
-Module 0 is written. Modules 1 to 8 are planned in [the course plan](https://github.com/IcodeNet/icode-course-fde-models/blob/main/docs/course-plan.md). Each module starts with what the module before it leaves unsolved.
+Module 0 is written. Modules 1 to 8 are planned in the course plan, `docs/course-plan.md` in [the course's repository](https://github.com/IcodeNet/icode-course-fde-models). Each module starts with what the module before it leaves unsolved.
 
 **New to Icode Workshop?** Watch how it works before you go on: the [short video](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-90s.mp4) (1 minute 24 seconds) or the [full tour](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-3min.mp4) (3 minutes 20 seconds). Both show how to read a lesson, run the tests, reset your code and compare it with the solution. They are filmed in another iCode course, so the lessons look different and the buttons are the same. The voice is AI-generated, and [captions](https://github.com/IcodeNet/Icode-workshop/tree/main/docs/video) are available.
 
@@ -120,8 +120,8 @@ answer: >-
   points at our code. It can also play replies that are hard to get on demand, such as an overloaded service or a reply
   cut off at the token limit.
 explanation: >-
-  A real model tests the prompt and the model, and its answers change from run to run. Our code must handle every reply
-  the API can send, including the rare ones, so the tests replay each of them on purpose. Module 1 records real replies
+  A real model tests the prompt and the model, and its answers change from run to run. Our code must handle the rare
+  replies too, so the tests replay them on purpose. Module 1 records real replies
   for a learner who chooses to.
 ```
 

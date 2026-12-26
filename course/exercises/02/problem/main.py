@@ -92,13 +92,22 @@ class ForAPerson:
     reason: str
 
 
+def field_name(location: tuple[int | str, ...]) -> str:
+    """How a reason names the place of one validation problem. Given: nothing to write."""
+    if not location:
+        return "reply"
+    return str(location[0]) if location[0] in Triage.model_fields else "an unknown field"
+
+
 def read_reply(message: Message) -> Triage | ForAPerson:
     """Read the model's reply as a Triage, or say why a person must read the guest's message.
 
     - The reply stopped for any reason other than "end_turn": "the reply stopped early: <stop_reason>".
     - Its text blocks, joined, are not JSON: "the reply is not JSON".
-    - The JSON is not a Triage: "the reply is not a triage: <fields>", naming each field that is wrong, missing or
-      not allowed, once, in the order Pydantic reports them, joined with ", ".
+    - The JSON is not a Triage: "the reply is not a triage: <fields>", naming each Triage field that is wrong or
+      missing, once, in the order Pydantic reports them, joined with ", ". A field that Triage does not have is named
+      "an unknown field", never by its name: the reply chooses that name, and it can hold the guest's words. JSON that
+      is not an object at all is named "reply".
     """
     raise NotImplementedError("Not implemented: read_reply")
 

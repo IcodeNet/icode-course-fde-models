@@ -33,7 +33,7 @@ Three things in that table are easy to miss:
 
 **The safe version.** Two functions, the same rule as course 1's step 0.2: never guess, never stop the batch, always say why.
 
-- `read_reply(message)` reads a reply. A reply that did not finish, text that is not JSON, or JSON that is not a `Triage` (an intent from the list, and a real `true` or `false` for urgent) becomes `ForAPerson` with a plain reason. Do not dig the JSON out of the words or the code fence: a reply that needs repairing is a reply that may be wrong. `Triage` is a Pydantic model with `extra="forbid"` and `strict=True`, so an extra field is named and the text `"yes"` is not read as true.
+- `read_reply(message)` reads a reply. A reply that did not finish, text that is not JSON, or JSON that is not a `Triage` (an intent from the list, and a real `true` or `false` for urgent) becomes `ForAPerson` with a plain reason. Do not dig the JSON out of the words or the code fence: a reply that needs repairing is a reply that may be wrong. `Triage` is a Pydantic model with `extra="forbid"` and `strict=True`, so an extra field is refused and the text `"yes"` is not read as true. A reason names a wrong `Triage` field by its name, and a field `Triage` does not have only as "an unknown field": the reply chooses that name, and it can hold the guest's words.
 - `triage(client, text)` makes the call and catches the SDK's errors: an error status from the service (`anthropic.APIStatusError`, with its `status_code`) and a service that cannot be reached or does not answer in time (`anthropic.APIConnectionError`, of which a timeout is one kind).
 
 A reason never repeats the guest's message. Messages hold names, rooms and card numbers, and reasons go into logs and onto screens; a test checks it.

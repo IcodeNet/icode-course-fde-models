@@ -50,8 +50,8 @@ explanation: >-
 id: recap-recorded
 prompt: In your own words, what can a test with recorded replies prove, and what can it not?
 answer: >-
-  It proves that our code handles each reply the API can send, including rare ones such as an overloaded service or a
-  reply cut off at the limit, every time and at no cost. It cannot prove that a real model answers a given message well:
+  It proves that our code handles each recorded reply covered by the tests, including rare ones such as an overloaded
+  service or a reply cut off at the limit, every time and at no cost. It cannot prove that a real model answers a given message well:
   that needs a real model and a measurement.
 explanation: >-
   The two are different tests. Measuring how well a model and prompt answer is the work of the prompt engineering course
@@ -63,6 +63,6 @@ explanation: >-
 - [Anthropic SDK for Python](https://github.com/anthropics/anthropic-sdk-python), its README and its migration guide to httpx2
 - [httpx2](https://github.com/pydantic/httpx2), the HTTP library under both SDKs, with its `MockTransport`
 - [packaging: version handling](https://packaging.pypa.io/en/stable/version.html), how `Version` orders releases and pre-releases
-- [Pydantic: strict mode](https://docs.pydantic.dev/latest/concepts/strict_mode/), why `"yes"` is not read as `True`
+- [Pydantic: strict mode](https://pydantic.dev/docs/validation/latest/concepts/strict_mode/), why `"yes"` is not read as `True`
 
 **Next:** Module 1 makes the same request with both SDKs, the Messages API and the Responses API, and records real replies for the tests.

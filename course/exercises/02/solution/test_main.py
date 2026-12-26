@@ -133,9 +133,20 @@ def test_any_stop_other_than_end_turn_goes_to_a_person(stop_reason):
     assert triage(client, PARKING) == ForAPerson(f"the reply stopped early: {stop_reason}")
 
 
-def test_a_field_the_shape_does_not_have_is_named():
+def test_a_field_the_shape_does_not_have_is_an_unknown_field():
     client = reply(200, message('{"intent": "parking", "urgent": false, "room": "214"}'))
-    assert triage(client, PARKING) == ForAPerson("the reply is not a triage: room")
+    assert triage(client, PARKING) == ForAPerson("the reply is not a triage: an unknown field")
+
+
+def test_a_field_name_that_repeats_the_guests_words_never_reaches_the_reason():
+    text = "My card ending 4242 was charged twice for room 214."
+    client = reply(200, message(json.dumps({"intent": "complaint", "urgent": True, text: "x", "card 4242": "y"})))
+    assert triage(client, text) == ForAPerson("the reply is not a triage: an unknown field")
+
+
+def test_known_and_unknown_fields_are_named_in_order():
+    client = reply(200, message('{"intent": "spa", "guest name": "A. Guest"}'))
+    assert triage(client, PARKING) == ForAPerson("the reply is not a triage: intent, urgent, an unknown field")
 
 
 def test_a_missing_field_is_named():

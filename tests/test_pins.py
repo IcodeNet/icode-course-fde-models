@@ -18,7 +18,9 @@ def pinned():
 def test_requirements_lock_pins_the_same_versions():
     lock = (ROOT / "requirements.lock").read_text(encoding="utf-8")
     for name, version in pinned().items():
-        assert re.search(rf"^{name}=={re.escape(version)}\b", lock, re.MULTILINE), f"{name} {version} is not locked"
+        assert re.search(rf"^{name}=={re.escape(version)}(?=\s|$)", lock, re.MULTILINE), (
+            f"{name} {version} is not locked"
+        )
 
 
 def test_step_0_1_needs_the_pinned_packages():

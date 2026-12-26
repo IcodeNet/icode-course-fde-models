@@ -76,19 +76,23 @@ def test_both_sdks_take_an_httpx2_client_the_anthropic_sdk_refuses_an_httpx_one(
     openai.OpenAI(api_key="test-key-not-real", http_client=httpx.Client())  # type: ignore[arg-type]
 
 
-def test_a_fake_made_with_httpx_does_not_see_the_default_client():
+def test_a_fake_made_with_httpx_does_not_see_the_default_client(monkeypatch):
     import httpx
 
-    seen = []
-    original = httpx.HTTPTransport.handle_request
-    httpx.HTTPTransport.handle_request = lambda self, request: seen.append(request)  # what a patching mock does
-    try:
-        client = anthropic.Anthropic(api_key="test-key-not-real", base_url="http://127.0.0.1:9", max_retries=0)
-        with pytest.raises(anthropic.APIConnectionError):
-            client.messages.create(model="claude-haiku-5-5", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
-    finally:
-        httpx.HTTPTransport.handle_request = original
-    assert seen == []
+    seen_by_httpx, seen_by_httpx2 = [], []
+    # What a patching mock such as RESPX does to httpx, and the same patch on httpx2, which refuses the connection.
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", lambda self, request: seen_by_httpx.append(request))
+
+    def refuse(self, request):
+        seen_by_httpx2.append(request)
+        raise httpx2.ConnectError("connection refused", request=request)
+
+    monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", refuse)
+    client = anthropic.Anthropic(api_key="test-key-not-real", max_retries=0)
+    with pytest.raises(anthropic.APIConnectionError):
+        client.messages.create(model="claude-haiku-5-5", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
+    assert seen_by_httpx == []
+    assert len(seen_by_httpx2) == 1
 
 
 def test_the_anthropic_sdk_sends_the_key_as_a_bearer_token_and_names_the_api_version():
@@ -100,13 +104,24 @@ def test_the_anthropic_sdk_sends_the_key_as_a_bearer_token_and_names_the_api_ver
     assert sent[0].headers["anthropic-version"] == "2026-10-21"
 
 
-def test_with_no_key_the_anthropic_sdk_refuses_to_send_the_request():
+def test_with_no_key_the_anthropic_sdk_refuses_to_send_the_request(monkeypatch):
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
     sent = []
-    client = anthropic.Anthropic(http_client=fake(body=ANTHROPIC_REPLY, sent=sent))
+    # An explicit key stops the SDK looking for other credentials; clearing it leaves none.
+    client = anthropic.Anthropic(api_key="test-key-not-real", http_client=fake(body=ANTHROPIC_REPLY, sent=sent))
     client.api_key = None
+    assert client.auth_token is None
     with pytest.raises(TypeError, match="Could not resolve authentication method"):
         client.messages.create(model="claude-haiku-5-5", max_tokens=50, messages=[{"role": "user", "content": "Hi"}])
     assert sent == []
+
+
+def test_with_no_key_the_openai_sdk_refuses_to_make_a_client(monkeypatch):
+    for name in ("OPENAI_API_KEY", "OPENAI_ADMIN_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(openai.OpenAIError, match="Missing credentials"):
+        openai.OpenAI(http_client=fake(body=OPENAI_REPLY))
 
 
 def test_anthropic_structured_output_sends_a_json_schema_in_output_config():
