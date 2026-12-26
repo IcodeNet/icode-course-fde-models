@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "title": "Recorded replies: record once, replay for ever",
+  "description": "Record a real reply once, for free from a local model with Ollama or with your own key, scrubbed of keys, request ids, the provider's own ids and the guest's name; replay it in tests through httpx2.MockTransport, refusing any request it has no recording for; and report every credential the SDKs could find on this computer without showing one.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement Scrubber.clean, Scrubber.recording, replayer and credential_report in main.py, then run the tests.",
+  "cost": {
+    "kind": "paid-optional",
+    "note": "Tests are free and offline, and recording from Ollama is free. Recording with your own Anthropic or OpenAI key sends one short message, which the provider charges for.",
+    "link": "Nothing to set up or shut down"
+  }
+}

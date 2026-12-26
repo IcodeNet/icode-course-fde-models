@@ -33,8 +33,13 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `01` | 0.1 | Start here: the goal, the terms and the path |
 | `02` | 0.2 | One call to a model meets real replies |
 | `09` | 0.3 | Recap: what we learned (Module 0) |
+| `10` | 1.1 | The Messages API, piece by piece |
+| `12` | 1.2 | The same request through the Responses API |
+| `14` | 1.3 | Recorded replies: record once, replay for ever |
+| `16` | 1.4 | Conversation state: who keeps the history |
+| `19` | 1.5 | Recap: what we learned (Module 1) |
 
-The free IDs `03`–`08` leave room for a step added to Module 0 later. [The course plan](course-plan.md) gives the planned IDs of Modules 1 to 8; they are reserved here as each module is written.
+The free IDs `03`–`08`, `11`, `13`, `15`, `17` and `18` leave room for a step added to Modules 0 and 1 later. [The course plan](course-plan.md) gives the planned IDs of Modules 2 to 8; they are reserved here as each module is written.
 
 ## Plan the course
 

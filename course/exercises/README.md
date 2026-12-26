@@ -17,11 +17,11 @@ A call to a hosted model takes five lines of Python, and in production those lin
 
 **Where this course fits.** It is course 2 of the forward deployed AI engineer track, after [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python), whose conventions it uses and does not teach again. Course 3, MCP servers and agent skills for customer systems, is planned and comes next. Prompting itself is taught in [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering), and [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents on the same ideas later on the path.
 
-**What is ready:** Module 0, the opening and a first call that breaks. Modules 1 to 8, with the capstone, the acme-hotels guest message assistant, are planned.
+**What is ready:** Module 0, the opening and a first call that breaks, and Module 1, the same request through both SDKs, recorded replies and conversation state. Modules 2 to 8, with the capstone, the acme-hotels guest message assistant, are planned.
 
 **Before you start:** you need course 1, or the same skills, and Python 3.12 or later from [python.org](https://www.python.org/downloads/) (`python3 --version` checks it). `npm run setup` installs the Anthropic and OpenAI SDKs and the course's tools into its own environment, and `npm run doctor` checks them. No API key is needed. Step 0.1, **Start here**, explains everything in full.
 
-**Optional, free: a real model on your computer.** [Ollama](https://ollama.com/download) runs open models locally. No test needs it. `npm run local-model` checks it, starts it, and downloads the course's model, llama3.2; if Ollama is missing, it says how to install it.
+**Optional, free: a real model on your computer.** [Ollama](https://ollama.com/download) runs open models locally. No test needs it; step 1.3 uses it to record a real reply for free. `npm run local-model` checks it, starts it, and downloads the course's model, llama3.2; if Ollama is missing, it says how to install it.
 
 **Not sure what is set up?** Run `npm run help` in the `course` folder. It shows what is done, explains each step and gives the next command. It changes nothing.
 
