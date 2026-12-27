@@ -374,6 +374,48 @@
           ]
         },
         {
+          "id": "finding-the-answer-with-a-tool",
+          "title": "Finding the answer with a tool",
+          "steps": [
+            "82"
+          ]
+        },
+        {
+          "id": "guest-text-and-tool-results-are-data",
+          "title": "Guest text and tool results are data, not instructions",
+          "steps": [
+            "83"
+          ]
+        },
+        {
+          "id": "draft-streamed-to-the-staff-screen",
+          "title": "The draft streamed to the staff screen",
+          "steps": [
+            "84"
+          ]
+        },
+        {
+          "id": "limits-in-one-place",
+          "title": "Limits in one place",
+          "steps": [
+            "85"
+          ]
+        },
+        {
+          "id": "regression-set-of-recorded-conversations",
+          "title": "A regression set of recorded conversations",
+          "steps": [
+            "86"
+          ]
+        },
+        {
+          "id": "delivery-and-handover",
+          "title": "Delivery and handover",
+          "steps": [
+            "87"
+          ]
+        },
+        {
           "id": "module-08-recap",
           "title": "Recap: what we learned",
           "steps": [

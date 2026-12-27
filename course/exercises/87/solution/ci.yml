@@ -1,0 +1,32 @@
+# The guest message assistant's CI workflow: every check, on every push and every pull request. In the assistant's own
+# repository it lives at .github/workflows/ci.yml, where GitHub Actions finds it.
+name: CI
+on:
+  push:
+  pull_request:
+# The workflow's token may read the code and nothing else. No step needs a provider's key: every test plays the model.
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    # A run that takes longer than this is stuck, not slow.
+    timeout-minutes: 10
+    steps:
+      # Each action is pinned to a commit, as in course 1's step 6.8, so the code that runs cannot change under a tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.12'
+      - name: Install exactly what uv.lock pins, and fail if it is out of date
+        run: uv sync --locked
+      - name: Lint and layout
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Types, in strict mode
+        run: uv run mypy --strict main.py
+      - name: The pre-flight check, with the settings' defaults and the handover note
+        run: uv run python main.py check
+      - name: The tests, the regression set among them
+        run: uv run pytest

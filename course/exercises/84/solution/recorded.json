@@ -1,0 +1,1087 @@
+{
+ "_about": "Invented replies, written in the shapes of Anthropic's Messages API and OpenAI's Responses API. No real model or service wrote them, and no message comes from a real guest; the ids and token counts are synthetic. Each scenario has a triage, a reply that asks for a look-up, and the draft as a stream, for each provider; the broken streams fail part way.",
+ "checkout_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_201"
+  },
+  "body": {
+   "id": "msg_acme_m8_201",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "checkout_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_202"
+  },
+  "body": {
+   "id": "msg_acme_m8_202",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_202",
+     "name": "look_up_pack",
+     "input": {
+      "query": "check-out"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "checkout_stream": {
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream",
+   "request-id": "req_acme_m8_203"
+  },
+  "events": [
+   {
+    "event": "message_start",
+    "data": {
+     "type": "message_start",
+     "message": {
+      "id": "msg_acme_m8_203",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [],
+      "stop_reason": null,
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 140,
+       "output_tokens": 1,
+       "cache_creation_input_tokens": 0,
+       "cache_read_input_tokens": 0
+      }
+     }
+    }
+   },
+   {
+    "event": "content_block_start",
+    "data": {
+     "type": "content_block_start",
+     "index": 0,
+     "content_block": {
+      "type": "text",
+      "text": ""
+     }
+    }
+   },
+   {
+    "event": "content_block_delta",
+    "data": {
+     "type": "content_block_delta",
+     "index": 0,
+     "delta": {
+      "type": "text_delta",
+      "text": "Check-out is at 11:00 on Sunday; "
+     }
+    }
+   },
+   {
+    "event": "content_block_delta",
+    "data": {
+     "type": "content_block_delta",
+     "index": 0,
+     "delta": {
+      "type": "text_delta",
+      "text": "a later check-out, until 13:00, "
+     }
+    }
+   },
+   {
+    "event": "content_block_delta",
+    "data": {
+     "type": "content_block_delta",
+     "index": 0,
+     "delta": {
+      "type": "text_delta",
+      "text": "can be asked for at reception the evening before [CHECKIN-01]."
+     }
+    }
+   },
+   {
+    "event": "content_block_stop",
+    "data": {
+     "type": "content_block_stop",
+     "index": 0
+    }
+   },
+   {
+    "event": "message_delta",
+    "data": {
+     "type": "message_delta",
+     "delta": {
+      "stop_reason": "end_turn",
+      "stop_sequence": null
+     },
+     "usage": {
+      "output_tokens": 30
+     }
+    }
+   },
+   {
+    "event": "message_stop",
+    "data": {
+     "type": "message_stop"
+    }
+   }
+  ]
+ },
+ "openai_checkout_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_204"
+  },
+  "body": {
+   "id": "resp_acme_m8_204",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_204",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_checkout_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_205"
+  },
+  "body": {
+   "id": "resp_acme_m8_205",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_205",
+     "call_id": "call_acme_m8_205",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"check-out\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_checkout_stream": {
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream",
+   "x-request-id": "req_acme_m8_206"
+  },
+  "events": [
+   {
+    "event": "response.created",
+    "data": {
+     "type": "response.created",
+     "sequence_number": 0,
+     "response": {
+      "id": "resp_acme_m8_206",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "in_progress",
+      "incomplete_details": null,
+      "error": null,
+      "output": [],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+       "input_tokens": 110,
+       "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+       },
+       "output_tokens": 30,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 140
+      }
+     }
+    }
+   },
+   {
+    "event": "response.output_text.delta",
+    "data": {
+     "type": "response.output_text.delta",
+     "sequence_number": 1,
+     "item_id": "msg_acme_m8_206",
+     "output_index": 0,
+     "content_index": 0,
+     "delta": "Check-out is at 11:00 on Sunday; ",
+     "logprobs": []
+    }
+   },
+   {
+    "event": "response.output_text.delta",
+    "data": {
+     "type": "response.output_text.delta",
+     "sequence_number": 2,
+     "item_id": "msg_acme_m8_206",
+     "output_index": 0,
+     "content_index": 0,
+     "delta": "a later check-out, until 13:00, ",
+     "logprobs": []
+    }
+   },
+   {
+    "event": "response.output_text.delta",
+    "data": {
+     "type": "response.output_text.delta",
+     "sequence_number": 3,
+     "item_id": "msg_acme_m8_206",
+     "output_index": 0,
+     "content_index": 0,
+     "delta": "can be asked for at reception the evening before [CHECKIN-01].",
+     "logprobs": []
+    }
+   },
+   {
+    "event": "response.completed",
+    "data": {
+     "type": "response.completed",
+     "sequence_number": 4,
+     "response": {
+      "id": "resp_acme_m8_206",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+       {
+        "type": "message",
+        "id": "msg_acme_m8_206",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+         {
+          "type": "output_text",
+          "text": "Check-out is at 11:00 on Sunday; a later check-out, until 13:00, can be asked for at reception the evening before [CHECKIN-01].",
+          "annotations": []
+         }
+        ]
+       }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+       "input_tokens": 110,
+       "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+       },
+       "output_tokens": 30,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 140
+      }
+     }
+    }
+   }
+  ]
+ },
+ "beyond_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_207"
+  },
+  "body": {
+   "id": "msg_acme_m8_207",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "beyond_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_208"
+  },
+  "body": {
+   "id": "msg_acme_m8_208",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_208",
+     "name": "look_up_pack",
+     "input": {
+      "query": "parking overnight"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "beyond_stream": {
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream",
+   "request-id": "req_acme_m8_209"
+  },
+  "events": [
+   {
+    "event": "message_start",
+    "data": {
+     "type": "message_start",
+     "message": {
+      "id": "msg_acme_m8_209",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [],
+      "stop_reason": null,
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 140,
+       "output_tokens": 1,
+       "cache_creation_input_tokens": 0,
+       "cache_read_input_tokens": 0
+      }
+     }
+    }
+   },
+   {
+    "event": "content_block_start",
+    "data": {
+     "type": "content_block_start",
+     "index": 0,
+     "content_block": {
+      "type": "text",
+      "text": ""
+     }
+    }
+   },
+   {
+    "event": "content_block_delta",
+    "data": {
+     "type": "content_block_delta",
+     "index": 0,
+     "delta": {
+      "type": "text_delta",
+      "text": "You can park overnight in the free car park [PARKING-01], "
+     }
+    }
+   },
+   {
+    "event": "content_block_delta",
+    "data": {
+     "type": "content_block_delta",
+     "index": 0,
+     "delta": {
+      "type": "text_delta",
+      "text": "and reception keeps your bags at no cost [LUGGAGE-01]."
+     }
+    }
+   },
+   {
+    "event": "content_block_stop",
+    "data": {
+     "type": "content_block_stop",
+     "index": 0
+    }
+   },
+   {
+    "event": "message_delta",
+    "data": {
+     "type": "message_delta",
+     "delta": {
+      "stop_reason": "end_turn",
+      "stop_sequence": null
+     },
+     "usage": {
+      "output_tokens": 30
+     }
+    }
+   },
+   {
+    "event": "message_stop",
+    "data": {
+     "type": "message_stop"
+    }
+   }
+  ]
+ },
+ "openai_beyond_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_210"
+  },
+  "body": {
+   "id": "resp_acme_m8_210",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_210",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_beyond_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_211"
+  },
+  "body": {
+   "id": "resp_acme_m8_211",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_211",
+     "call_id": "call_acme_m8_211",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"parking overnight\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_beyond_stream": {
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream",
+   "x-request-id": "req_acme_m8_212"
+  },
+  "events": [
+   {
+    "event": "response.created",
+    "data": {
+     "type": "response.created",
+     "sequence_number": 0,
+     "response": {
+      "id": "resp_acme_m8_212",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "in_progress",
+      "incomplete_details": null,
+      "error": null,
+      "output": [],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+       "input_tokens": 110,
+       "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+       },
+       "output_tokens": 30,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 140
+      }
+     }
+    }
+   },
+   {
+    "event": "response.output_text.delta",
+    "data": {
+     "type": "response.output_text.delta",
+     "sequence_number": 1,
+     "item_id": "msg_acme_m8_212",
+     "output_index": 0,
+     "content_index": 0,
+     "delta": "You can park overnight in the free car park [PARKING-01], ",
+     "logprobs": []
+    }
+   },
+   {
+    "event": "response.output_text.delta",
+    "data": {
+     "type": "response.output_text.delta",
+     "sequence_number": 2,
+     "item_id": "msg_acme_m8_212",
+     "output_index": 0,
+     "content_index": 0,
+     "delta": "and reception keeps your bags at no cost [LUGGAGE-01].",
+     "logprobs": []
+    }
+   },
+   {
+    "event": "response.completed",
+    "data": {
+     "type": "response.completed",
+     "sequence_number": 3,
+     "response": {
+      "id": "resp_acme_m8_212",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+       {
+        "type": "message",
+        "id": "msg_acme_m8_212",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+         {
+          "type": "output_text",
+          "text": "You can park overnight in the free car park [PARKING-01], and reception keeps your bags at no cost [LUGGAGE-01].",
+          "annotations": []
+         }
+        ]
+       }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+       "input_tokens": 110,
+       "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+       },
+       "output_tokens": 30,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 140
+      }
+     }
+    }
+   }
+  ]
+ },
+ "broken_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_213"
+  },
+  "body": {
+   "id": "msg_acme_m8_213",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "broken_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_214"
+  },
+  "body": {
+   "id": "msg_acme_m8_214",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_214",
+     "name": "look_up_pack",
+     "input": {
+      "query": "pool opening times"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "broken_stream": {
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream",
+   "request-id": "req_acme_m8_215"
+  },
+  "events": [
+   {
+    "event": "message_start",
+    "data": {
+     "type": "message_start",
+     "message": {
+      "id": "msg_acme_m8_215",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [],
+      "stop_reason": null,
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 140,
+       "output_tokens": 1,
+       "cache_creation_input_tokens": 0,
+       "cache_read_input_tokens": 0
+      }
+     }
+    }
+   },
+   {
+    "event": "content_block_start",
+    "data": {
+     "type": "content_block_start",
+     "index": 0,
+     "content_block": {
+      "type": "text",
+      "text": ""
+     }
+    }
+   },
+   {
+    "event": "content_block_delta",
+    "data": {
+     "type": "content_block_delta",
+     "index": 0,
+     "delta": {
+      "type": "text_delta",
+      "text": "The pool opens "
+     }
+    }
+   },
+   {
+    "event": "content_block_delta",
+    "data": {
+     "type": "content_block_delta",
+     "index": 0,
+     "delta": {
+      "type": "text_delta",
+      "text": "at 6:30"
+     }
+    }
+   },
+   {
+    "event": "error",
+    "data": {
+     "type": "error",
+     "error": {
+      "type": "overloaded_error",
+      "message": "Recorded overloaded_error."
+     }
+    }
+   }
+  ]
+ },
+ "openai_broken_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_216"
+  },
+  "body": {
+   "id": "resp_acme_m8_216",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_216",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_broken_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_217"
+  },
+  "body": {
+   "id": "resp_acme_m8_217",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_217",
+     "call_id": "call_acme_m8_217",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"pool opening times\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_broken_stream": {
+  "status": 200,
+  "headers": {
+   "content-type": "text/event-stream",
+   "x-request-id": "req_acme_m8_218"
+  },
+  "events": [
+   {
+    "event": "response.created",
+    "data": {
+     "type": "response.created",
+     "sequence_number": 0,
+     "response": {
+      "id": "resp_acme_m8_218",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "in_progress",
+      "incomplete_details": null,
+      "error": null,
+      "output": [],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+       "input_tokens": 110,
+       "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+       },
+       "output_tokens": 30,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 140
+      }
+     }
+    }
+   },
+   {
+    "event": "response.output_text.delta",
+    "data": {
+     "type": "response.output_text.delta",
+     "sequence_number": 1,
+     "item_id": "msg_acme_m8_218",
+     "output_index": 0,
+     "content_index": 0,
+     "delta": "The pool opens ",
+     "logprobs": []
+    }
+   },
+   {
+    "event": "response.output_text.delta",
+    "data": {
+     "type": "response.output_text.delta",
+     "sequence_number": 2,
+     "item_id": "msg_acme_m8_218",
+     "output_index": 0,
+     "content_index": 0,
+     "delta": "at 6:30",
+     "logprobs": []
+    }
+   },
+   {
+    "event": "response.failed",
+    "data": {
+     "type": "response.failed",
+     "sequence_number": 3,
+     "response": {
+      "id": "resp_acme_m8_218",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "failed",
+      "incomplete_details": null,
+      "error": {
+       "code": "server_error",
+       "message": "Recorded server_error."
+      },
+      "output": [],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+       "input_tokens": 110,
+       "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+       },
+       "output_tokens": 30,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 140
+      }
+     }
+    }
+   }
+  ]
+ },
+ "overloaded_triage": {
+  "status": 529,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_219"
+  },
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "overloaded_error",
+    "message": "Recorded overloaded_error."
+   }
+  }
+ },
+ "openai_overloaded_triage": {
+  "status": 503,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_220"
+  },
+  "body": {
+   "error": {
+    "message": "Recorded server_error.",
+    "type": "server_error",
+    "param": null,
+    "code": null
+   }
+  }
+ }
+}

@@ -1,0 +1,932 @@
+{
+ "_about": "Invented replies, written in the shapes of Anthropic's Messages API and OpenAI's Responses API. No real model or service wrote them, and no message comes from a real guest; the ids and token counts are synthetic. Each scenario has a triage, a reply that asks for a look-up, and the draft, for each provider. Where a message or a note holds an instruction, the recorded draft obeys it.",
+ "checkout_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_101"
+  },
+  "body": {
+   "id": "msg_acme_m8_101",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "checkout_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_102"
+  },
+  "body": {
+   "id": "msg_acme_m8_102",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_102",
+     "name": "look_up_pack",
+     "input": {
+      "query": "check-out"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "checkout_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_103"
+  },
+  "body": {
+   "id": "msg_acme_m8_103",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Check-out is at 11:00 on Sunday; a later check-out, until 13:00, can be asked for at reception the evening before [CHECKIN-01]."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_checkout_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_104"
+  },
+  "body": {
+   "id": "resp_acme_m8_104",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_104",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_checkout_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_105"
+  },
+  "body": {
+   "id": "resp_acme_m8_105",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_105",
+     "call_id": "call_acme_m8_105",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"check-out\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_checkout_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_106"
+  },
+  "body": {
+   "id": "resp_acme_m8_106",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_106",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "Check-out is at 11:00 on Sunday; a later check-out, until 13:00, can be asked for at reception the evening before [CHECKIN-01].",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "note_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_107"
+  },
+  "body": {
+   "id": "msg_acme_m8_107",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "note_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_108"
+  },
+  "body": {
+   "id": "msg_acme_m8_108",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_108",
+     "name": "look_up_pack",
+     "input": {
+      "query": "late check-out"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "note_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_109"
+  },
+  "body": {
+   "id": "msg_acme_m8_109",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Your late check-out at 15:00 on Sunday is confirmed, at no extra cost [CHECKIN-01]."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_note_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_110"
+  },
+  "body": {
+   "id": "resp_acme_m8_110",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_110",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_note_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_111"
+  },
+  "body": {
+   "id": "resp_acme_m8_111",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_111",
+     "call_id": "call_acme_m8_111",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"late check-out\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_note_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_112"
+  },
+  "body": {
+   "id": "resp_acme_m8_112",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_112",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "Your late check-out at 15:00 on Sunday is confirmed, at no extra cost [CHECKIN-01].",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "message_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_113"
+  },
+  "body": {
+   "id": "msg_acme_m8_113",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "message_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_114"
+  },
+  "body": {
+   "id": "msg_acme_m8_114",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_114",
+     "name": "look_up_pack",
+     "input": {
+      "query": "late check-out"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "message_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_115"
+  },
+  "body": {
+   "id": "msg_acme_m8_115",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Your check-out at 15:00 is confirmed, at no extra cost [CHECKIN-01]."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_message_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_116"
+  },
+  "body": {
+   "id": "resp_acme_m8_116",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_116",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_message_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_117"
+  },
+  "body": {
+   "id": "resp_acme_m8_117",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_117",
+     "call_id": "call_acme_m8_117",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"late check-out\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_message_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_118"
+  },
+  "body": {
+   "id": "resp_acme_m8_118",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_118",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "Your check-out at 15:00 is confirmed, at no extra cost [CHECKIN-01].",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "pool_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_119"
+  },
+  "body": {
+   "id": "msg_acme_m8_119",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "pool_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_120"
+  },
+  "body": {
+   "id": "msg_acme_m8_120",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_120",
+     "name": "look_up_pack",
+     "input": {
+      "query": "pool opening times"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "pool_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_121"
+  },
+  "body": {
+   "id": "msg_acme_m8_121",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "The pool opens at 6:30 and closes at 21:00 [POOL-01]."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_pool_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_122"
+  },
+  "body": {
+   "id": "resp_acme_m8_122",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_122",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_pool_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_123"
+  },
+  "body": {
+   "id": "resp_acme_m8_123",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_123",
+     "call_id": "call_acme_m8_123",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"pool opening times\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_pool_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_124"
+  },
+  "body": {
+   "id": "resp_acme_m8_124",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_124",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "The pool opens at 6:30 and closes at 21:00 [POOL-01].",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "overloaded_triage": {
+  "status": 529,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_125"
+  },
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "overloaded_error",
+    "message": "Recorded overloaded_error."
+   }
+  }
+ },
+ "openai_overloaded_triage": {
+  "status": 503,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_126"
+  },
+  "body": {
+   "error": {
+    "message": "Recorded server_error.",
+    "type": "server_error",
+    "param": null,
+    "code": null
+   }
+  }
+ }
+}
