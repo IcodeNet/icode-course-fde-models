@@ -268,7 +268,7 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 - The `2026-10-21` migration guide: resolved for Module 1 from the pinned SDK (above); open for any later module that relies on another change.
 - Current models and prices for step 1.3's paid recording: **open**, with the reason above. Web pages were not read for this PR (no page fetches, only search result titles), so the lesson states no price or model claim beyond the SDKs' own names.
 - How long Anthropic keeps a request: **open**. Step 1.1 names where it is decided (the provider's terms and the organisation's data settings) and states no period; the planned course 7 covers it.
-- How OpenAI charges the earlier turns of a conversation continued with `previous_response_id`: **open**. Step 1.4 shows input tokens growing on recorded replies and states no price; Module 6 checks it against OpenAI's pricing and conversation-state pages.
+- How OpenAI charges the earlier turns of a conversation continued with `previous_response_id`: **open**. Step 1.4 shows input tokens growing on recorded replies and states no price; Module 6, now written, still states none, and it stays to check against OpenAI's pricing and conversation-state pages.
 - Which Ollama release first answers `/v1/responses`: **open**. Step 1.3 offers `ollama-openai` beside the Anthropic-compatible `ollama` target, which the lesson gives first.
 
 **Module 2's facts**, from anthropic 2.25.0, openai 3.76.1 and pydantic 2.14.4 (wheels from `pip download --no-deps`, read with `python -I`), each tested in `tests/test_sdks.py` or quoted there from the installed package's source:
@@ -312,7 +312,7 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 - Whether the openai SDK sends a broken stream again: resolved, it does not (above).
 - The exact order of the events in the current API versions, against the providers' streaming guides: **open**. No web page was fetched for this PR; the code depends on the order only as said above.
 - Whether Ollama's compatible endpoints stream the same events: moved to Module 7 (step 7.4). Module 4 sends no streaming request to Ollama.
-- How much a provider charges for a stream closed before it ends: **open**, and stated nowhere as fact; step 4.3 says it is the provider's to say, and Module 6 counts tokens from what the code receives.
+- How much a provider charges for a stream closed before it ends: **open**, and stated nowhere as fact; step 4.3 says it is the provider's to say, and Module 6, now written, counts tokens only from what the code receives.
 
 **Module 5's facts**, from anthropic 2.25.0, openai 3.76.1, tenacity 9.2.1, pydantic-settings 2.16.4 and structlog 26.1.0 (wheels from `pip download --no-deps`, read with `python -I`), each tested in `tests/test_sdks.py` or quoted there from the installed package's source:
 
@@ -338,7 +338,7 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 **Module 5's items to check, and their state.**
 
 - The rate-limit header names and formats: **open** (above).
-- How each provider counts a request that is retried, or a stream cut at a deadline, against the rate limit and the bill: **open**, and stated nowhere as fact; Module 6 counts from what the code receives.
+- How each provider counts a request that is retried, or a stream cut at a deadline, against the rate limit and the bill: **open**, and stated nowhere as fact; Module 6, now written, counts only from what the code receives.
 
 ## Departures from fde-track.md
 

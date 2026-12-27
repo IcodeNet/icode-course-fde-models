@@ -1388,8 +1388,6 @@ def test_a_cache_marker_lasts_five_minutes_or_an_hour():
             "    the `custom_id` field to match results to requests.",
         ),
         ("openai.types.batch_create_params", "Currently only `24h` is supported."),
-        ("openai.types.batch", "The ID of the file containing the outputs of successfully executed requests."),
-        ("openai.types.batch", "The ID of the file containing the outputs of requests with errors."),
         ("openai.types.batch_create_params", "must be uploaded with the purpose `batch`."),
     ],
 )
@@ -1426,3 +1424,16 @@ def test_an_openai_batch_runs_in_24_hours_on_the_responses_endpoint_from_a_batch
     assert typing.get_args(typing.get_args(hints["completion_window"])[0]) == ("24h",)
     assert "/v1/responses" in typing.get_args(typing.get_args(hints["endpoint"])[0])
     assert "batch" in typing.get_args(openai.types.FilePurpose)
+
+
+@pytest.mark.parametrize(
+    ("field", "text"),
+    [
+        ("output_file_id", "The ID of the file containing the outputs of successfully executed requests."),
+        ("error_file_id", "The ID of the file containing the outputs of requests with errors."),
+    ],
+)
+def test_each_openai_batch_file_field_says_what_its_file_holds(field, text):
+    # The description is the docstring right after the field, so each is checked against its own field.
+    source = inspect.getsource(importlib.import_module("openai.types.batch"))
+    assert f'    {field}: Optional[str] = None\n    """{text}"""' in source
