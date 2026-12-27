@@ -115,9 +115,9 @@ def openai_request(pack: Pack, text: str) -> dict[str, Any]:
 
     `input` is two messages: first a "developer" message with the pack (the instructions, a blank line, then the
     information), which never changes, and then a "user" message with the guest's `text`. The pack goes in `input`,
-    not in the top-level `instructions` field, which recent OpenAI models do not cache. `prompt_cache_key` is
-    CACHE_KEY for every guest. Also `model` (OPENAI_MODEL), `max_output_tokens` (MAX_TOKENS) and `store=False` (step
-    1.2).
+    first, so every request begins the same way (the course does not rely on the top-level `instructions` field).
+    `prompt_cache_key` is CACHE_KEY for every guest. Also `model` (OPENAI_MODEL), `max_output_tokens` (MAX_TOKENS)
+    and `store=False` (step 1.2).
     """
     return {
         "model": OPENAI_MODEL,

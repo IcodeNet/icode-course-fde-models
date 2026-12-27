@@ -80,5 +80,27 @@
         "cache_read_input_tokens": 0
       }
     }
+  },
+  "refused_reply": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "id": "msg_acme_recorded_04",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-sonnet-5-6",
+      "content": [],
+      "stop_reason": "refusal",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 5,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
   }
 }

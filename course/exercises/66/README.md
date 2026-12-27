@@ -10,7 +10,7 @@ Step 6.3 keeps every call inside a budget, and the budget runs out faster than i
 
 **Anthropic: you mark where the prefix ends.** A content block can carry `"cache_control": {"type": "ephemeral"}`, which the SDK describes as "a cache control breakpoint at this content block"; its `ttl` is `5m` or `1h`, `5m` by default (`CacheControlEphemeralParam`). `anthropic_request` sends the system prompt as two blocks, the instructions and then the information, and marks only the information block, the last part that is the same in every call. The guest's message comes after it, with no marker. The SDK also has a top-level `cache_control`, which "automatically applies a cache_control marker to the last cacheable block in the request": in a request whose last block is the guest's message, that marks the one part that changes every call.
 
-**OpenAI: automatic, and you keep the prefix steady.** In openai 3.76.1, `prompt_cache_options` says that "by default, OpenAI automatically chooses one implicit cache breakpoint", for `gpt-5.6` and later models, with a `ttl` of `30m` by default; explicit breakpoints are optional. So `openai_request` adds no marker. It keeps the prefix the same: the pack as the first message of `input`, with the role `developer`, and the guest's words as the `user` message after it. The pack does not go in the top-level `instructions` field: OpenAI's newer models, `gpt-6.2` among them, do not cache that field, so a pack sent there is paid in full on every call. That rule is the provider's, not the SDK's, and its caching guide is the place to check it for the model in use. And it sends one `prompt_cache_key` for every front-desk call, which the SDK describes as "used by OpenAI to cache responses for similar requests to optimize your cache hit rates"; a key per guest would spread one shared prefix over many.
+**OpenAI: automatic, and you keep the prefix steady.** In openai 3.76.1, `prompt_cache_options` says that "by default, OpenAI automatically chooses one implicit cache breakpoint", for `gpt-5.6` and later models, with a `ttl` of `30m` by default; explicit breakpoints are optional. So `openai_request` adds no marker. It keeps the prefix the same: the pack as the first message of `input`, with the role `developer`, and the guest's words as the `user` message after it. OpenAI's caching guide is reported (not checked for this course) to say that newer models do not cache the top-level `instructions` field. The course puts the pack at the start of `input`, which the implicit breakpoint covers either way, so the code does not depend on that report. And it sends one `prompt_cache_key` for every front-desk call, which the SDK describes as "used by OpenAI to cache responses for similar requests to optimize your cache hit rates"; a key per guest would spread one shared prefix over many.
 
 **Reading what happened.** Both replies say how their input met the cache, with the counts of step 6.2:
 
@@ -51,15 +51,15 @@ explanation: >-
 
 ```question
 id: openai-order
-prompt: For OpenAI, where does the pack go?
+prompt: For OpenAI, in what order does openai_request send the pack and the guest's words?
 options:
-  - In the top-level instructions field
-  - In a developer message at the start of input, before the guest's user message
-  - In prompt_cache_key
-answer: In a developer message at the start of input, before the guest's user message
+  - The guest's words first, so the model reads them first
+  - The pack first, then the guest's words, so every request begins the same way
+  - In any order, because OpenAI finds the shared part itself
+answer: The pack first, then the guest's words, so every request begins the same way
 explanation: >-
-  OpenAI chooses the breakpoint itself, so the code's part is the order: the same beginning every time, and the
-  changing part last. Newer models do not cache the instructions field, so the pack goes in input.
+  OpenAI chooses the breakpoint itself, but a cache is of a prefix: only a request that starts with the same text
+  can reuse it. The code's part is the order.
 ```
 
 ```question

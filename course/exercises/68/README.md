@@ -12,7 +12,7 @@ Steps 6.1 to 6.4 make each call cheaper and keep it inside a budget. Every one o
 
 **Results by custom id, never by position.** The results are a JSONL file, read with `client.messages.batches.results(batch_id)`, and the SDK says it plainly: "Results in the file are not guaranteed to be in the same order as requests. Use the `custom_id` field to match results to requests." The recordings return them out of order on purpose: matching by position would give one guest's answer to another guest's message. `anthropic_outcomes` and `openai_outcomes` key every outcome by `custom_id`.
 
-**Not every item succeeds.** Each Anthropic result is `succeeded` (with a `message`), `errored` (with an `error`), `canceled` or `expired` (`MessageBatchResult`). OpenAI writes two files: the batch's `output_file_id` is "the file containing the outputs of successfully executed requests" and its `error_file_id` "the file containing the outputs of requests with errors" (openai 3.76.1's `Batch`), so `openai_outcomes` reads both. Each line has a `response` with a `status_code` and a `body`, or an `error`. And a request that ran is not yet an answer: a reply cut off by its token limit (`stop_reason` `max_tokens`, or a Response whose `status` is `incomplete`) or a refusal is not one either (steps 1.1 and 2.3). Only a complete answer is `Done`; everything else is `NotDone` with its reason. Every message that was sent gets an outcome: one that is in neither file, or not in Anthropic's results, is `NotDone("no result")`, and when the polls run out, `overnight` marks every message `NotDone("the batch had not ended")` rather than letting the error end the night's job. Treating a failed item as done would drop a message from the night's check without a word.
+**Not every item succeeds.** Each Anthropic result is `succeeded` (with a `message`), `errored` (with an `error`), `canceled` or `expired` (`MessageBatchResult`). OpenAI writes two files: the batch's `output_file_id` is "the file containing the outputs of successfully executed requests" and its `error_file_id` "the file containing the outputs of requests with errors" (openai 3.76.1's `Batch`), so `openai_outcomes` reads both. Each line has a `response` with a `status_code` and a `body`, or an `error`. And a request that ran is not yet an answer: a reply cut off by its token limit (`stop_reason` `max_tokens`, or a Response whose `status` is `incomplete`) or a refusal is not one either (steps 1.1 and 2.3), and nor is a reply with no text, which step 3.1 calls "the reply holds no draft". Only a complete answer is `Done`; everything else is `NotDone` with its reason. Every message that was sent gets an outcome: one that is in neither file, or not in Anthropic's results, is `NotDone("no result")`, and when the polls run out, `overnight` marks every message `NotDone("the batch had not ended")` rather than letting the error end the night's job. Treating a failed item as done would drop a message from the night's check without a word.
 
 **What a batch is for, and what it is not.** A batch suits work nobody waits for: the nightly re-triage, the week's summaries, re-scoring old drafts. It is never for a guest's message: a guest cannot wait hours for a reply. A reply from a batch is billed like any other, by its `usage`, and anthropic 2.25.0's `Usage.service_tier` can say `batch`; how each provider prices a batch request against a single call is on its pricing page, and is not stated here. Step 6.2's ledger prices batch replies from the price list, like any other, with a line of their own if the price differs.
 
@@ -77,7 +77,7 @@ explanation: >-
 - `anthropic_outcomes(results)`, each result by its custom id, with failures and cut-off replies not done;
 - `openai_outcomes(submitted, output, errors)` and `openai_line(item)`, both of OpenAI's files read, and an outcome for every id sent.
 
-Press **Run tests**. Red at the start is normal.
+Press **Run tests**. Red at the start is normal. Two tests pass from the start, because they check given code: `test_the_overnight_job_polls_for_at_most_twelve_hours` checks the settings, and `test_the_openai_input_file_is_one_responses_request_per_line_with_its_custom_id` checks `openai_input_lines`.
 
 **Then run it.** In your second terminal, in the `course` folder:
 
@@ -87,7 +87,7 @@ cd .workshop/tracks/python/playgrounds/68   # this step's folder: 68 is step 6.5
 python main.py
 ```
 
-It sends the day's six messages as one batch, polls three times, and prints each message's outcome.
+It sends the day's eight messages as one batch, polls three times, and prints each message's outcome.
 
 ## Recap and next
 

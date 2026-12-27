@@ -94,6 +94,14 @@ class CutShort:
 
 
 @dataclass(frozen=True)
+class NoDraft:
+    """A reply that is not a draft at all, such as a refusal or a request for a tool (`stop_reason` other than
+    "end_turn" and "max_tokens"): paid for, and handed to a person with the reason."""
+
+    reason: str
+
+
+@dataclass(frozen=True)
 class Refused:
     """No call: the reason names the budget that stopped it. The message goes to a person."""
 
@@ -143,8 +151,9 @@ def left_for(spent: list[Spend], guest: str, day: date, budgets: Budgets) -> tup
 
 
 def affordable_tokens(left: Decimal, input_tokens: int, price: Price) -> int:
-    """How many output tokens `left` can pay for, once the input is paid: the input at the fresh input price (the
-    most it can cost), then whole output tokens, rounded down. Never below 0."""
+    """How many output tokens `left` can pay for, once the input is paid: the input at the higher of the fresh input
+    price and the cache-write price (input written to the cache can cost more than input read fresh, step 6.4), then
+    whole output tokens, rounded down. Never below 0."""
     raise NotImplementedError("Not implemented: affordable_tokens")
 
 
@@ -170,14 +179,16 @@ def draft_within(
     input_tokens: int,
     budgets: Budgets,
     prices: Prices,
-) -> str | CutShort | Refused:
+) -> str | CutShort | NoDraft | Refused:
     """A draft only when the budgets allow it, and its cost added to `spent` afterwards.
 
     Plan first with plan_call (`input_tokens` is step 6.1's count of the request). A Refused is returned as it is,
     and no request is sent. Otherwise send `messages.create` with the plan's model and max_tokens and one user message
-    with `text`, and append Spend(guest, day, spend_of(<reply>, <the model's price>)) to `spent`. Return the text, or
-    CutShort(<the text>) when the reply's `stop_reason` is "max_tokens": a shorter max_tokens can cut a reply off,
-    and it is paid for all the same.
+    with `text`, and append Spend(guest, day, spend_of(<reply>, <the price of the model the reply names>)) to
+    `spent`, as step 6.2 prices a reply by `reply.model`. Then, by the reply's `stop_reason`: "end_turn" returns the
+    text; "max_tokens" returns CutShort(<the text>), because a shorter max_tokens can cut a reply off; anything else
+    returns NoDraft("the reply is not a draft: <stop_reason>"), as step 1.1 never passes a refusal or a tool request
+    off as a reply. Every reply is paid for all the same.
     """
     raise NotImplementedError("Not implemented: draft_within")
 

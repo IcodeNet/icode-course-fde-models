@@ -11,7 +11,7 @@
       "type": "message_batch",
       "processing_status": "in_progress",
       "request_counts": {
-        "processing": 6,
+        "processing": 8,
         "succeeded": 0,
         "errored": 0,
         "canceled": 0,
@@ -36,7 +36,7 @@
       "type": "message_batch",
       "processing_status": "in_progress",
       "request_counts": {
-        "processing": 6,
+        "processing": 8,
         "succeeded": 0,
         "errored": 0,
         "canceled": 0,
@@ -62,7 +62,7 @@
       "processing_status": "ended",
       "request_counts": {
         "processing": 0,
-        "succeeded": 3,
+        "succeeded": 5,
         "errored": 1,
         "canceled": 0,
         "expired": 1
@@ -172,6 +172,55 @@
               }
             ],
             "stop_reason": "max_tokens",
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 40,
+              "output_tokens": 15,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            },
+            "service_tier": null
+          }
+        }
+      },
+      {
+        "custom_id": "msg-0007",
+        "result": {
+          "type": "succeeded",
+          "message": {
+            "id": "msg_acme_recorded_14",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [],
+            "stop_reason": "refusal",
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 40,
+              "output_tokens": 15,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            },
+            "service_tier": null
+          }
+        }
+      },
+      {
+        "custom_id": "msg-0008",
+        "result": {
+          "type": "succeeded",
+          "message": {
+            "id": "msg_acme_recorded_15",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "text",
+                "text": "  "
+              }
+            ],
+            "stop_reason": "end_turn",
             "stop_sequence": null,
             "usage": {
               "input_tokens": 40,
@@ -365,6 +414,55 @@
                   {
                     "type": "refusal",
                     "refusal": "Recorded refusal."
+                  }
+                ]
+              }
+            ],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 40,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 15,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 55
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "batch_req_acme_recorded_07",
+        "custom_id": "msg-0007",
+        "response": {
+          "status_code": 200,
+          "request_id": "req_acme_recorded_13",
+          "body": {
+            "id": "resp_acme_recorded_25",
+            "object": "response",
+            "created_at": 1800000001,
+            "model": "gpt-6.2-sol",
+            "status": "completed",
+            "incomplete_details": null,
+            "error": null,
+            "output": [
+              {
+                "type": "message",
+                "id": "msg_acme_recorded_25",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "",
+                    "annotations": []
                   }
                 ]
               }

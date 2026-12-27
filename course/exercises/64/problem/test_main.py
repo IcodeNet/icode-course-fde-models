@@ -1,8 +1,9 @@
 """Tests for step 6.3. The model is played by recorded replies (recorded.json), and the prices and budgets are
 invented: no network, no key, no cost.
 
-With the invented prices, Sonnet costs 6 credits per million input tokens and 30 per million output tokens, and Haiku
-2 and 10. A request of 100 input tokens therefore costs Sonnet 0.0006 credits before any output.
+With the invented prices, Sonnet costs 6 credits per million input tokens, 7.5 per million written to the cache and 30
+per million output tokens, and Haiku 2, 2.5 and 10. A plan prices the input at the higher of the first two, so a request
+of 100 input tokens is planned at 0.00075 credits for Sonnet before any output.
 """
 
 import json
@@ -20,6 +21,7 @@ from main import (
     Budgets,
     Call,
     CutShort,
+    NoDraft,
     Refused,
     Spend,
     affordable_tokens,
@@ -76,11 +78,11 @@ def test_what_is_left_is_never_below_zero():
 @pytest.mark.parametrize(
     ("left", "model", "tokens"),
     [
-        ("0.012", PRIMARY, 380),  # (0.012 - 0.0006) / 0.00003
-        ("0.005", PRIMARY, 146),  # (0.005 - 0.0006) / 0.00003 = 146.67, rounded down
-        ("0.002", PRIMARY, 46),
-        ("0.002", CHEAPER, 180),  # (0.002 - 0.0002) / 0.00001
-        ("0.0006", PRIMARY, 0),  # the input alone uses it all
+        ("0.012", PRIMARY, 375),  # (0.012 - 0.00075) / 0.00003
+        ("0.005", PRIMARY, 141),  # (0.005 - 0.00075) / 0.00003 = 141.67, rounded down
+        ("0.002", PRIMARY, 41),
+        ("0.002", CHEAPER, 175),  # (0.002 - 0.00025) / 0.00001
+        ("0.00075", PRIMARY, 0),  # the input alone uses it all
         ("0.0001", PRIMARY, 0),  # not even the input
     ],
 )
@@ -96,11 +98,11 @@ def test_a_full_budget_gets_the_better_model_and_the_full_reply():
 
 
 def test_a_tight_budget_first_shortens_the_reply():
-    assert plan_call(spent_by(GUEST, "0.025"), GUEST, TODAY, 100, BUDGETS, PRICES) == Call(PRIMARY, 146)
+    assert plan_call(spent_by(GUEST, "0.025"), GUEST, TODAY, 100, BUDGETS, PRICES) == Call(PRIMARY, 141)
 
 
 def test_a_tighter_budget_switches_to_the_cheaper_model():
-    assert plan_call(spent_by(GUEST, "0.028"), GUEST, TODAY, 100, BUDGETS, PRICES) == Call(CHEAPER, 180)
+    assert plan_call(spent_by(GUEST, "0.028"), GUEST, TODAY, 100, BUDGETS, PRICES) == Call(CHEAPER, 175)
 
 
 def test_a_budget_that_cannot_pay_for_a_useful_reply_refuses_and_says_which():
@@ -112,15 +114,15 @@ def test_a_budget_that_cannot_pay_for_a_useful_reply_refuses_and_says_which():
 
 
 def test_the_shortest_useful_reply_is_allowed_and_one_token_less_is_not():
-    # Haiku: 100 input tokens cost 0.0002, and LEAST_TOKENS output tokens 0.001.
-    exactly = Budgets(per_call=Decimal("0.0012"))
+    # Haiku: 100 input tokens are planned at 0.00025, and LEAST_TOKENS output tokens cost 0.001.
+    exactly = Budgets(per_call=Decimal("0.00125"))
     assert plan_call([], GUEST, TODAY, 100, exactly, PRICES) == Call(CHEAPER, LEAST_TOKENS)
-    short = Budgets(per_call=Decimal("0.00119"))
+    short = Budgets(per_call=Decimal("0.00124"))
     assert isinstance(plan_call([], GUEST, TODAY, 100, short, PRICES), Refused)
 
 
 def test_a_bigger_request_leaves_less_for_the_reply():
-    # 400 input tokens cost Sonnet 0.0024, leaving 86 output tokens, too few; Haiku pays for the full reply.
+    # 400 input tokens are planned at 0.003 for Sonnet, leaving 66 output tokens, too few; Haiku pays for it all.
     assert plan_call(spent_by(GUEST, "0.025"), GUEST, TODAY, 400, BUDGETS, PRICES) == Call(CHEAPER, MAX_TOKENS)
 
 
@@ -132,7 +134,7 @@ def test_a_call_the_budget_allows_sends_the_planned_model_and_max_tokens_and_rec
     spent = spent_by(GUEST, "0.025")
     assert draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES).startswith("Hello")  # type: ignore[union-attr]
     body = json.loads(sent[0].content)
-    assert (body["model"], body["max_tokens"]) == (PRIMARY, 146)
+    assert (body["model"], body["max_tokens"]) == (PRIMARY, 141)
     # 100 * 6 + 40 * 30 credits per million.
     assert spent[-1] == Spend(GUEST, TODAY, Decimal("0.0018"))
 
@@ -157,3 +159,20 @@ def test_a_shortened_reply_that_was_cut_off_says_so_and_is_still_paid_for():
     result = draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES)
     assert result == CutShort("Hello, breakfast on Sunday starts at 7:30, and the spa")
     assert spent[-1] == Spend(GUEST, TODAY, Decimal("0.00498"))  # 100 * 6 + 146 * 30 credits per million
+
+
+def test_a_reply_that_is_not_a_draft_is_never_passed_off_as_one_and_is_still_paid_for():
+    client, _ = recorded_client("refused_reply")
+    spent: list[Spend] = []
+    assert draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES) == NoDraft(
+        "the reply is not a draft: refusal"
+    )
+    assert spent == [Spend(GUEST, TODAY, Decimal("0.00075"))]  # 100 * 6 + 5 * 30 credits per million
+
+
+def test_a_reply_is_priced_by_the_model_it_names_not_the_one_planned():
+    client, sent = recorded_client("answered_by_haiku")
+    spent: list[Spend] = []
+    draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES)
+    assert json.loads(sent[0].content)["model"] == PRIMARY
+    assert spent[-1].cost == Decimal("0.0006")  # Haiku's prices, as the reply says Haiku answered

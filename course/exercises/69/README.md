@@ -27,7 +27,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 6.4 · Prompt caching
 
 - **The problem.** Every call pays again for the hotel's long instructions and information pack.
-- **Our approach.** The same prefix first and the guest's words last; one `cache_control` marker on the last shared block for Anthropic; for OpenAI the pack in a leading developer message, not the `instructions` field, and one `prompt_cache_key`; the cache counts read from `usage`.
+- **Our approach.** The same prefix first and the guest's words last; one `cache_control` marker on the last shared block for Anthropic; for OpenAI the pack first, in a leading developer message, and one `prompt_cache_key`; the cache counts read from `usage`.
 - **In production?** Yes, watched: a share of input read from the cache that falls is a reason to look, not proof of one cause. The shared prefix may have changed, longer guest messages may make the shared part a smaller share, or calls may come further apart than the cache's lifetime.
 
 ### 6.5 · Batches for work that can wait

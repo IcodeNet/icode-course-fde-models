@@ -82,7 +82,7 @@ def test_the_openai_request_puts_the_pack_first_in_a_developer_message_and_the_g
         {"role": "developer", "content": f"{PACK.instructions}\n\n{PACK.information}"},
         {"role": "user", "content": TEXT},
     ]
-    assert "instructions" not in request  # recent models do not cache the top-level instructions field
+    assert "instructions" not in request  # the pack is the start of input, not a separate field
     assert (request["model"], request["max_output_tokens"], request["store"]) == (OPENAI_MODEL, MAX_TOKENS, False)
 
 

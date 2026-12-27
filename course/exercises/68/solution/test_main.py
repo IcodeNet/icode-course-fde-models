@@ -96,8 +96,11 @@ def test_a_result_that_did_not_succeed_is_not_done_and_says_why():
     assert outcomes["msg-0004"] == NotDone("expired")
 
 
-def test_a_reply_that_succeeded_but_was_cut_off_is_not_done():
-    assert anthropic_outcomes(results())["msg-0005"] == NotDone("stopped: max_tokens")
+def test_a_reply_that_succeeded_but_was_cut_off_refused_or_empty_is_not_done():
+    outcomes = anthropic_outcomes(results())
+    assert outcomes["msg-0005"] == NotDone("stopped: max_tokens")
+    assert outcomes["msg-0007"] == NotDone("stopped: refusal")
+    assert outcomes["msg-0008"] == NotDone("the reply holds no draft")
 
 
 def test_every_message_of_the_day_gets_an_outcome_even_one_with_no_result():
@@ -138,7 +141,13 @@ def test_openai_lines_from_both_files_are_matched_by_custom_id_and_every_submitt
         "msg-0004": NotDone("error: batch_expired"),
         "msg-0005": NotDone("incomplete: max_output_tokens"),
         "msg-0006": NotDone("refused"),
+        "msg-0007": NotDone("the reply holds no draft"),
+        "msg-0008": NotDone("no result"),
     }
+
+
+def test_only_the_ids_that_were_sent_get_an_outcome():
+    assert list(openai_outcomes(IDS[:2], *openai_files())) == IDS[:2]
 
 
 def test_the_error_file_holds_the_failures_and_must_be_read_too():

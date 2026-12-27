@@ -15,6 +15,7 @@ import anthropic
 import httpx2
 import openai
 from anthropic.types.messages import MessageBatch, MessageBatchIndividualResponse
+from pydantic import ValidationError
 
 ANTHROPIC_MODEL = "claude-haiku-5-5"
 OPENAI_MODEL = "gpt-6.2-sol"
@@ -64,6 +65,8 @@ DAY = [
     GuestMessage("msg-0004", "Do you have a cot for a baby?"),
     GuestMessage("msg-0005", "Please tell me everything about the spa, the pool and the gym."),
     GuestMessage("msg-0006", "Thank you for a lovely stay."),
+    GuestMessage("msg-0007", "My neighbour in room 9 keeps me awake, what should I do?"),
+    GuestMessage("msg-0008", "Is the restaurant open on Monday?"),
 ]
 
 
@@ -163,7 +166,8 @@ def wait_until_ended(
 def anthropic_outcomes(results: Iterable[MessageBatchIndividualResponse]) -> dict[str, Outcome]:
     """Each result by its `custom_id`, whatever order the results come in.
 
-    - "succeeded" with `stop_reason` "end_turn": Done(<the message's text blocks joined>).
+    - "succeeded" with `stop_reason` "end_turn": Done(<the message's text blocks joined>), or NotDone("the reply
+      holds no draft") when that text is empty or only spaces (step 3.1's rule).
     - "succeeded" with any other `stop_reason`, such as "max_tokens": NotDone("stopped: <stop_reason>"), because the
       reply is cut off or not an answer (step 2.3).
     - "errored": NotDone("errored: <the error's type>"), the type read from `result.error.error.type`.
@@ -176,7 +180,7 @@ def anthropic_outcomes(results: Iterable[MessageBatchIndividualResponse]) -> dic
             outcomes[item.custom_id] = NotDone(f"stopped: {result.message.stop_reason}")
         elif result.type == "succeeded":
             text = "".join(block.text for block in result.message.content if block.type == "text")
-            outcomes[item.custom_id] = Done(text)
+            outcomes[item.custom_id] = Done(text) if text.strip() else NotDone("the reply holds no draft")
         elif result.type == "errored":
             outcomes[item.custom_id] = NotDone(f"errored: {result.error.error.type}")
         else:
@@ -193,7 +197,8 @@ def openai_outcomes(submitted: Iterable[str], output: str, errors: str) -> dict[
     - A line whose `response.status_code` is not 200: NotDone("status <status_code>").
     - Otherwise its `response.body` is a Response: "completed" with no refusal is Done(<its output_text>); a status
       other than "completed" is NotDone("<status>: <incomplete_details.reason>"), or NotDone("<status>") with no
-      reason; a refusal in its output is NotDone("refused").
+      reason; a refusal in its output is NotDone("refused"); a completed reply with no text is NotDone("the reply
+      holds no draft"); a body that is not a Response at all is NotDone("not a response").
     - A submitted id with no line in either file: NotDone("no result").
     """
     found: dict[str, Outcome] = {}
@@ -212,14 +217,17 @@ def openai_line(item: dict[str, Any]) -> Outcome:
         return NotDone(f"error: {item['error'].get('code')}")
     if item["response"]["status_code"] != 200:
         return NotDone(f"status {item['response']['status_code']}")
-    response = openai.types.responses.Response.model_validate(item["response"]["body"])
+    try:
+        response = openai.types.responses.Response.model_validate(item["response"]["body"])
+    except ValidationError:
+        return NotDone("not a response")
     if response.status != "completed":
         reason = response.incomplete_details.reason if response.incomplete_details else None
         return NotDone(f"{response.status}: {reason}" if reason else str(response.status))
     for part in response.output:
         if part.type == "message" and any(content.type == "refusal" for content in part.content):
             return NotDone("refused")
-    return Done(response.output_text)
+    return Done(response.output_text) if response.output_text.strip() else NotDone("the reply holds no draft")
 
 
 def overnight(

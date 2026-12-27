@@ -116,7 +116,7 @@ client = anthropic.Anthropic(
 
 ## Plant bugs
 
-For each mistake a lesson warns about, add a case to `PLANTED` in `tests/test_planted_bugs.py`: the step, the mistake in a few words, a line of the solution's `main.py`, and the buggy line. The test copies the solution, plants the bug and expects the step's own tests to fail. If they pass, the specification has a gap: add a test to the step.
+For each mistake a lesson warns about, add a case to `PLANTED` in `tests/test_planted_bugs.py`: the step, the mistake in a few words, a line of the solution's `main.py`, and the buggy line. The test copies the solution, plants the bug and expects the step's own tests to fail on a check of their own: an assertion, `pytest.fail` or `pytest.raises`. A bug that only makes the code crash does not count, because a crash proves nothing about the specification. If the tests pass, or only crash, the specification has a gap: add a test to the step.
 
 ## Add a recap
 

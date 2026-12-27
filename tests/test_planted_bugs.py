@@ -4,6 +4,7 @@ Every case copies a step's solution, plants one bug in its main.py, runs the ste
 them to fail. A planted bug that the tests do not catch is a gap in the specification.
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,35 @@ from pathlib import Path
 import pytest
 
 EXERCISES = Path(__file__).resolve().parents[1] / "course" / "exercises"
+# A line of pytest's report for a test that failed on its own check (an assert, pytest.fail or pytest.raises), not
+# on an exception from the code: "E   assert ...", "E   AssertionError: ..." or "E   Failed: ...".
+CAUGHT = re.compile(r"^E\s+(assert\b|AssertionError\b|Failed:)", re.MULTILINE)
+# Bugs written before that rule whose tests still catch them only by the exception the bug lets out. Each is a
+# follow-up: make its step's test check the outcome (pytest.raises or pytest.fail), then take it off this list. No
+# new bug may join it.
+ONLY_CRASH = {
+    ("02", "only an overloaded service is caught"),
+    ("02", "a refused connection is not caught"),
+    ("14", "an id that is not text is sent to synthetic_id"),
+    ("20", "the ValidationError that parse raises is not caught"),
+    ("22", "store is left to its default"),
+    ("22", "the ValidationError that parse raises is not caught"),
+    ("24", "a refusal from the Messages API is repaired as if it were a mistake"),
+    ("24", "a refusal from the Responses API is repaired as if it were a mistake"),
+    ("22", "only the first output item is read"),
+    ("20", "only the first content block is read for the triage"),
+    ("44", "pieces are read after the end"),
+    ("40", "the error event is not caught"),
+    ("40", "the request is not streamed"),
+    ("40", "tool JSON parsed per piece"),
+    ("46", "only the Anthropic SDK's connection error is caught"),
+    ("42", "an Anthropic error event is not caught by the reader"),
+    ("44", "an Anthropic error event is not caught by the reader"),
+    ("46", "an Anthropic error event is not caught by the reader"),
+    ("53", "a count that is not a number crashes"),
+    ("53", "a reset too far off for a datetime crashes the reader"),
+    ("56", "a failed fallback raises"),
+}
 
 # (step, what the bug is, text in the solution's main.py, the text that replaces it)
 PLANTED = [
@@ -1775,7 +1805,7 @@ PLANTED = [
     (
         "64",
         "the input not paid for first",
-        "    after_input = left - input_tokens * price.input / PER",
+        "    after_input = left - input_tokens * max(price.input, price.cache_write) / PER",
         "    after_input = left",
     ),
     (
@@ -1799,21 +1829,39 @@ PLANTED = [
     (
         "64",
         "the spend recorded at the planned model's worst case",
-        "    spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))",
-        "    spent.append(Spend(guest, day, left_for(spent, guest, day, budgets)[0]))",
+        "    spent.append(Spend(guest, day, spend_of(message, prices.of(message.model))))\n",
+        "    spent.append(Spend(guest, day, left_for(spent, guest, day, budgets)[0]))\n",
     ),
     (
         "64",
         "a cut-off reply passed off as a whole draft",
-        '    return CutShort(text) if message.stop_reason == "max_tokens" else text',
-        "    return text",
+        '    if message.stop_reason == "end_turn":',
+        '    if message.stop_reason in ("end_turn", "max_tokens"):',
     ),
     (
         "64",
         "a cut-off reply not paid for",
-        "    spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))\n",
+        "    spent.append(Spend(guest, day, spend_of(message, prices.of(message.model))))\n",
         '    if message.stop_reason != "max_tokens":\n'
-        "        spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))\n",
+        "        spent.append(Spend(guest, day, spend_of(message, prices.of(message.model))))\n",
+    ),
+    (
+        "64",
+        "the input planned at the fresh price, below a cache write's",
+        "max(price.input, price.cache_write)",
+        "price.input",
+    ),
+    (
+        "64",
+        "a refusal passed off as a draft",
+        '    return NoDraft(f"the reply is not a draft: {message.stop_reason}")',
+        "    return text",
+    ),
+    (
+        "64",
+        "a reply priced by the model planned, not the one that answered",
+        "spend_of(message, prices.of(message.model))",
+        "spend_of(message, prices.of(plan.model))",
     ),
     (
         "66",
@@ -1866,17 +1914,6 @@ PLANTED = [
         "the cost of writing the cache left out of the saving",
         "use.written * price.cache_write",
         "use.written * price.input",
-    ),
-    (
-        "66",
-        "the pack in the instructions field, which newer models do not cache",
-        '        "input": [\n'
-        '            {"role": "developer", "content":'
-        ' f"{pack.instructions}\\n\\n{pack.information}"},\n'
-        '            {"role": "user", "content": text},\n'
-        "        ],\n",
-        '        "instructions": f"{pack.instructions}\\n\\n{pack.information}",\n'
-        '        "input": [{"role": "user", "content": text}],\n',
     ),
     (
         "68",
@@ -1965,6 +2002,31 @@ PLANTED = [
         '        if part.type == "message" and any(content.type == "refusal" for content in part.content):',
         '        if part.type == "refusal":',
     ),
+    (
+        "68",
+        "an Anthropic refusal treated as done",
+        '        if result.type == "succeeded" and result.message.stop_reason != "end_turn":',
+        '        if result.type == "succeeded" and result.message.stop_reason not in ("end_turn", "refusal"):',
+    ),
+    (
+        "68",
+        "an empty Anthropic answer treated as done",
+        '            outcomes[item.custom_id] = Done(text) if text.strip() else NotDone("the reply holds no draft")',
+        "            outcomes[item.custom_id] = Done(text)",
+    ),
+    (
+        "68",
+        "an empty OpenAI answer treated as done",
+        '    return Done(response.output_text) if response.output_text.strip() else NotDone("the'
+        ' reply holds no draft")',
+        "    return Done(response.output_text)",
+    ),
+    (
+        "68",
+        "ids that were never sent returned too",
+        '    return {custom_id: found.get(custom_id, NotDone("no result")) for custom_id in submitted}',
+        '    return {**found, **{custom_id: found.get(custom_id, NotDone("no result")) for custom_id in submitted}}',
+    ),
 ]
 
 
@@ -1976,10 +2038,20 @@ def test_the_steps_tests_catch_the_planted_bug(step, bug, old, new, tmp_path):
     assert source.count(old) == 1, f"the text to replace is not in the solution once: {old!r}"
     (copy / "main.py").write_text(source.replace(old, new), encoding="utf-8")
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short"],
         cwd=copy,
         capture_output=True,
         text=True,
         timeout=180,
     )
     assert result.returncode == 1, f"{step}: the tests pass with the bug '{bug}':\n{result.stdout[-2000:]}"
+    # Caught means a test's own check failed: an assertion, or pytest.fail and pytest.raises. A test that only
+    # crashes on the bug proves nothing about the specification.
+    if (step, bug) not in ONLY_CRASH:
+        assert CAUGHT.search(result.stdout), f"{step}: the bug '{bug}' only crashes the tests:\n{result.stdout[-2000:]}"
+
+
+def test_the_list_of_bugs_caught_only_by_a_crash_names_planted_bugs_and_holds_none_from_module_6_on():
+    names = {(step, bug) for step, bug, _, _ in PLANTED}
+    assert ONLY_CRASH <= names
+    assert all(int(step) < 60 for step, _ in ONLY_CRASH)

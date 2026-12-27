@@ -8,9 +8,9 @@ Step 6.2 says what every reply cost, after it arrived. A ledger that only adds u
 
 **Three limits, the tightest wins.** `Budgets` holds three settings, in the invented credits of step 6.2: `per_call`, `per_guest_per_day` and `per_day`. `left_for` reads what has been spent (`Spend`, the ledger cut down to who, which day and how much) and takes the least of: one call's budget, what is left of this guest's budget today, and what is left of the hotel's today. It also names which limit that is, because "this guest has used their budget" and "the hotel has used today's" are different messages for the front desk.
 
-**`max_tokens` from the money left.** Before a request is sent, step 6.1's count says about how many input tokens it holds; the output is not known, but it cannot be longer than `max_tokens` (step 1.1). So an **estimate** of the most a call can cost is its counted input at the fresh input price plus `max_tokens` at the output price. `affordable_tokens` turns that round: pay for the input first, then as many whole output tokens as the rest pays for, rounded down, and that number is sent as `max_tokens`. It is an estimated cap, not a guarantee: what is billed is the reply's own `usage`, which step 6.2 prices, and it can differ a little from the count made before the call. A team keeps a margin below each budget for that, and the next plan always uses the real spend. Input read from the cache (step 6.4) costs less than the estimate assumes.
+**`max_tokens` from the money left.** Before a request is sent, step 6.1's count says about how many input tokens it holds; the output is not known, but it cannot be longer than `max_tokens` (step 1.1). So an **estimate** of the most a call can cost is its counted input at the higher of the fresh input price and the cache-write price (input written to the cache can cost more than input read fresh, as in the invented prices, 7.5 against 6), plus `max_tokens` at the output price. `affordable_tokens` turns that round: pay for the input first, then as many whole output tokens as the rest pays for, rounded down, and that number is sent as `max_tokens`. It is an estimated cap, not a guarantee: what is billed is the reply's own `usage`, which step 6.2 prices, and it can differ a little from the count made before the call. A team keeps a margin below each budget for that, and the next plan always uses the real spend. Input read fresh or from the cache (step 6.4) costs less than the estimate assumes.
 
-**A shorter reply can be cut off.** A reply that reaches `max_tokens` stops there, with `stop_reason` `max_tokens` (step 2.3 reads it). It is paid for, but it is not a whole answer, so `draft_within` records its cost and returns `CutShort` with what it says so far, for a person to finish; it never passes it off as a complete draft.
+**A shorter reply can be cut off.** A reply that reaches `max_tokens` stops there, with `stop_reason` `max_tokens` (step 2.3 reads it). It is paid for, but it is not a whole answer, so `draft_within` records its cost and returns `CutShort` with what it says so far, for a person to finish; it never passes it off as a complete draft. Any other ending, such as a refusal or a request for a tool, is not a draft at all, and returns `NoDraft` with the reason (step 1.1's rule); only `end_turn` gives a draft. Every reply is priced by the model it names (`reply.model`), as step 6.2 does, not by the one the plan asked for.
 
 **Shorten, switch, refuse.** `plan_call` tries, in order:
 
@@ -43,14 +43,15 @@ explanation: >-
 
 ```question
 id: max-tokens-from-budget
-prompt: 0.005 credits are left. Sonnet costs 6 credits per million input tokens and 30 per million output tokens, and the request has 100 input tokens. What max_tokens does affordable_tokens give?
+prompt: 0.005 credits are left. Sonnet costs 6 credits per million input tokens, 7.5 per million written to the cache and 30 per million output tokens, and the request has 100 input tokens. What max_tokens does affordable_tokens give?
 options:
   - "166"
-  - "146"
+  - "141"
   - "300"
-answer: "146"
+answer: "141"
 explanation: >-
-  The input costs 0.0006, leaving 0.0044, which pays for 146.67 output tokens at 0.00003 each, rounded down to 146.
+  The input is planned at the higher input price, 0.00075, leaving 0.00425, which pays for 141.67 output tokens at
+  0.00003 each, rounded down.
 ```
 
 ```question
@@ -80,7 +81,7 @@ explanation: >-
 
 ## Hands-on
 
-`main.py` holds the settings, `Price`, `Prices`, `Budgets`, `Spend`, `Call`, `CutShort`, `Refused`, `REASONS`, `load_prices`, `recorded_client` and `spend_of`, which prices a reply as step 6.2 does. Read `test_main.py` first, then write four functions:
+`main.py` holds the settings, `Price`, `Prices`, `Budgets`, `Spend`, `Call`, `CutShort`, `NoDraft`, `Refused`, `REASONS`, `load_prices`, `recorded_client` and `spend_of`, which prices a reply as step 6.2 does. Read `test_main.py` first, then write four functions:
 
 - `left_for(spent, guest, day, budgets)`, the tightest limit and its name;
 - `affordable_tokens(left, input_tokens, price)`, the output tokens that the money left pays for;
