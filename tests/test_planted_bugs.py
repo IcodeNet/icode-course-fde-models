@@ -1281,6 +1281,16 @@ PLANTED = [
         " 'unknown'}\", *tokens)",
         '                yield End(False, "response.failed", 0, 0)',
     ),
+    (
+        "44",
+        "the closing response swallows the error from a failed send",
+        "        try:\n            await super().__call__(scope, receive, send)\n        finally:",
+        "        try:\n"
+        "            await super().__call__(scope, receive, send)\n"
+        "        except OSError:\n"
+        "            pass\n"
+        "        finally:",
+    ),
 ]
 
 
