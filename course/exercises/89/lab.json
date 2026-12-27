@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Recap: what we learned",
-  "description": "What each Module 8 step solved and what changes in production; the module's further reading in one place. No hands-on.",
+  "description": "What each Module 8 step solved, from the brief to the handover, and what changes in production; the module's further reading in one place. No hands-on.",
   "runtime": "python",
   "entry": "notes.md",
   "isRecap": true,

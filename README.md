@@ -57,8 +57,13 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 7.5 | Recap | What Module 7 solved | | Written |
 | 8.1 | The brief and the contract | What the front desk asks for, and how anyone knows it is ready | A pack of passages with ids, a citation rule in code, and a release bar written as tests | Written |
 | 8.2 | Hand-over rules in code, then triage | The model never decides that a message is safe to answer | Rules before any call and again on the draft, and a triage on both providers that can only add a hand-over | Written |
-| 8.3 | Recap | What Module 8 solved so far | | Written |
-| | Capstone (advanced), continued | A pack look-up tool, untrusted text, the staff screen, limits, a regression set, delivery | | Planned |
+| 8.3 | Finding the answer with a tool | The pack out of the instructions; citations held to what the model read | A pack look-up tool in plain code, its result marked as data, citations checked against what it returned | Written |
+| 8.4 | Guest text and tool results are data, not instructions | Instructions hidden in a message, a booking note or a passage | Every source marked as data, instructions found in code, the hand-over decision kept in code | Written |
+| 8.5 | The draft streamed to the staff screen | A person approves, edits or rejects every draft; nothing is sent | Server-sent events, a draft offered only once it passes its checks, decisions logged without guest text | Written |
+| 8.6 | Limits in one place | The deadline, the fallback and the budgets, together, on the async clients | One settings class, each call sized at its own model's price inside one deadline, a ledger from usage | Written |
+| 8.7 | A regression set of recorded conversations | The whole assistant, on a hundred messages, after every change | 104 recorded conversations replayed on both providers, ten or more for each hand-over topic | Written |
+| 8.8 | Delivery and handover | The customer's team runs it after you | A pre-flight check, a CI workflow and a handover note the code keeps in step | Written |
+| 8.9 | Recap | What Module 8 solved | | Written |
 
 The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module.
 
