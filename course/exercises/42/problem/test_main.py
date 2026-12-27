@@ -33,6 +33,15 @@ def test_both_providers_give_the_same_screen_through_one_stream_type():
     assert [(end.finished, end.output_tokens) for end in ends] == [(True, 21), (True, 21)]
 
 
+def test_an_error_event_in_an_anthropic_stream_is_one_unfinished_end_with_the_counts_so_far():
+    pieces = list(pieces_from_messages(anthropic_events("anthropic_overloaded_midway")))
+    assert pieces == [
+        Delta("Hello Ada, "),
+        Delta("breakfast on Sunday "),
+        End(False, "error: overloaded_error", 180, 1),
+    ]
+
+
 def test_an_incomplete_stream_is_not_finished_and_names_its_reason():
     assert openai_stream("cut_off")[-1] == End(False, "incomplete: max_output_tokens", 170, 400)
 

@@ -67,10 +67,16 @@ def test_a_reply_cut_off_at_the_limit_is_not_saved():
 def test_a_failed_response_is_not_saved():
     result, screen, drafts, _ = with_openai("failed")
     assert (result, screen, drafts) == (
-        ForAPerson("the reply did not finish: response.failed"),
+        ForAPerson("the reply did not finish: failed: server_error"),
         ["Hello Ada, ", NOTICE],
         [],
     )
+
+
+def test_an_error_event_in_the_stream_is_not_saved_and_is_not_sent_again():
+    result, screen, drafts, sent = with_anthropic("overloaded_midway")
+    assert result == ForAPerson("the reply did not finish: error: overloaded_error")
+    assert (screen, drafts, len(sent)) == (["Hello Ada, ", "breakfast on Sunday ", NOTICE], [], 1)
 
 
 def test_a_finished_reply_of_only_spaces_is_not_saved():

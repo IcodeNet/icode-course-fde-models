@@ -129,6 +129,25 @@ def test_relay_closes_the_pieces_however_it_stops():
     assert asyncio.run(run()) == ["closed"]
 
 
+def test_an_error_event_reaches_the_screen_as_an_end_that_is_not_finished():
+    client, wire = recorded_anthropic("overloaded_midway")
+    lines = asyncio.run(collect(anthropic_pieces(client, SUNDAY), never))
+    assert parse("".join(lines))[-1] == (
+        "end",
+        {"finished": False, "stopped_because": "error: overloaded_error", "input_tokens": 180, "output_tokens": 1},
+    )
+    assert wire.closed
+
+
+def test_a_failed_openai_stream_keeps_its_code_and_its_tokens():
+    client, _ = recorded_openai("openai_failed")
+    lines = asyncio.run(collect(openai_pieces(client, SUNDAY), never))
+    assert parse("".join(lines))[-1] == (
+        "end",
+        {"finished": False, "stopped_because": "failed: server_error", "input_tokens": 170, "output_tokens": 5},
+    )
+
+
 # The service, called the way a browser would, through FastAPI.
 
 
@@ -151,6 +170,51 @@ def test_the_service_streams_the_draft_as_server_sent_events():
         ("delta", {"text": "breakfast starts at 7:30."}),
     ]
     assert wire.closed
+
+
+def test_when_sending_to_the_screen_fails_the_providers_stream_is_closed_at_once():
+    # The screen's connection fails while the service sends the second event: Starlette's own StreamingResponse would
+    # leave relay to be closed later; the service's response closes it before the error leaves the app.
+    async def run():
+        client, wire = recorded_anthropic("answered")
+        app = make_app(lambda text: anthropic_pieces(client, text))
+        messages = [{"type": "http.request", "body": json.dumps({"text": SUNDAY}).encode(), "more_body": False}]
+        bodies: list[bytes] = []
+
+        async def receive():
+            if messages:
+                return messages.pop(0)
+            await asyncio.Event().wait()
+
+        async def send(message):
+            if message["type"] == "http.response.body" and message.get("body"):
+                if bodies:
+                    raise OSError("the screen's connection is gone")
+                bodies.append(message["body"])
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": "/drafts/stream",
+            "raw_path": b"/drafts/stream",
+            "query_string": b"",
+            "headers": [(b"content-type", b"application/json"), (b"host", b"desk.acme.example")],
+            "client": ("127.0.0.1", 50000),
+            "server": ("desk.acme.example", 80),
+            "root_path": "",
+        }
+        try:
+            await app(scope, receive, send)
+        except OSError:
+            pass
+        return bodies, wire.closed, wire.read, wire.events
+
+    bodies, closed, read, events = asyncio.run(run())
+    assert bodies == [sse("delta", {"text": "Hello Ada, "}).encode()]
+    assert closed is True and read < events
 
 
 def test_the_service_refuses_a_request_that_is_not_a_draft_request_and_calls_no_model():

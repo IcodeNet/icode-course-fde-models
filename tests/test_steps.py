@@ -264,7 +264,8 @@ def check_stream(step, name, reply):
             if parsed.type == "message_start":
                 assert parsed.message.id.startswith("msg_acme_"), f"{step}: {name} uses a synthetic id"
     if "breaks_after" in reply:
-        assert 0 < reply["breaks_after"] < len(reply["events"]), f"{step}: {name}"
+        breaks_after = reply["breaks_after"]
+        assert type(breaks_after) is int and 0 < breaks_after < len(reply["events"]), f"{step}: {name}"
 
 
 @pytest.mark.parametrize(
@@ -275,6 +276,7 @@ def test_every_recorded_reply_has_the_shape_the_sdk_reads(step):
     # Each file says what it holds: invented replies, in the provider's shape, never a real model's words.
     assert "Invented" in recorded.pop("_about", ""), f"{step}: recorded.json has no _about note"
     for name, reply in recorded.items():
+        assert "headers" not in reply.get("request", {}), f"{step}: {name} keeps the request's headers"
         if "events" in reply:
             check_stream(step, name, reply)
             continue
@@ -291,4 +293,24 @@ def test_every_recorded_reply_has_the_shape_the_sdk_reads(step):
             if header in reply.get("headers", {}):
                 assert reply["headers"][header].startswith("req_acme_"), f"{step}: {name} {header}"
         assert not {"authorization", "x-api-key"} & {key.lower() for key in reply.get("headers", {})}
-        assert "headers" not in reply.get("request", {}), f"{step}: {name} keeps the request's headers"
+
+
+def stream_recording(**changes):
+    events = [
+        {"event": "ping", "data": {"type": "ping"}},
+        {"event": "ping", "data": {"type": "ping"}},
+        {"event": "ping", "data": {"type": "ping"}},
+    ]
+    return {"status": 200, "headers": {"content-type": "text/event-stream"}, "events": events, **changes}
+
+
+@pytest.mark.parametrize("breaks_after", [1.5, True, 0, 3, "1"])
+def test_a_stream_recording_breaks_after_a_whole_number_of_its_events(breaks_after):
+    with pytest.raises(AssertionError):
+        check_stream("test", "made", stream_recording(breaks_after=breaks_after))
+    check_stream("test", "made", stream_recording(breaks_after=2))
+
+
+def test_a_stream_recording_may_not_carry_a_credential_header():
+    with pytest.raises(AssertionError):
+        check_stream("test", "made", stream_recording(headers={"content-type": "text/event-stream", "x-api-key": "k"}))

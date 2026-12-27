@@ -983,3 +983,32 @@ def test_the_sdks_own_reader_keeps_each_input_count_separately_across_message_de
     with client.messages.stream(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}]) as stream:
         usage = stream.get_final_message().usage
     assert (usage.input_tokens, usage.cache_read_input_tokens, usage.output_tokens) == (12, 1800, 14)
+
+
+def test_starlettes_streaming_response_leaves_its_body_open_when_a_send_fails():
+    from starlette.responses import StreamingResponse
+
+    closed = []
+
+    async def body():
+        try:
+            yield b"one"
+            yield b"two"
+        finally:
+            closed.append(True)
+
+    async def run():
+        async def receive():
+            await asyncio.Event().wait()
+
+        async def send(message):
+            if message["type"] == "http.response.body" and message.get("body") == b"one":
+                raise OSError("the connection is gone")
+
+        response = StreamingResponse(body())
+        with pytest.raises(OSError):
+            await response({"type": "http", "asgi": {"version": "3.0"}}, receive, send)
+        return list(closed)
+
+    # Checked before anything else is awaited: the body is closed only later, when Python tidies up.
+    assert asyncio.run(run()) == []

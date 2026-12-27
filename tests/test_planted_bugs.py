@@ -1228,6 +1228,59 @@ PLANTED = [
         "                    inputs[name] = getattr(event.usage, name)\n",
         "                inputs[name] = getattr(event.usage, name) or 0\n",
     ),
+    (
+        "42",
+        "an Anthropic error event is not caught by the reader",
+        "    except anthropic.APIStatusError as error:\n"
+        "        # An error event in the stream: the SDK raises while it reads (step 4.1). One"
+        " End, the counts so far.\n"
+        '        yield End(False, f"error: {error_type(error)}", sum(inputs.values()),'
+        " output_tokens)\n"
+        "        return\n",
+        "    except KeyError:\n        return\n",
+    ),
+    (
+        "44",
+        "an Anthropic error event is not caught by the reader",
+        "        except anthropic.APIStatusError as error:\n"
+        "            # An error event in the stream: the SDK raises while it reads (step 4.1). One"
+        " End, the counts so far.\n"
+        '            yield End(False, f"error: {error_type(error)}", sum(inputs.values()),'
+        " output_tokens)\n"
+        "            return\n",
+        "        except KeyError:\n            return\n",
+    ),
+    (
+        "46",
+        "an Anthropic error event is not caught by the reader",
+        "    except anthropic.APIStatusError as error:\n"
+        "        # An error event in the stream: the SDK raises while it reads (step 4.1). One"
+        " End, the counts so far.\n"
+        '        yield End(False, f"error: {error_type(error)}", sum(inputs.values()),'
+        " output_tokens)\n"
+        "        return\n",
+        "    except KeyError:\n        return\n",
+    ),
+    (
+        "44",
+        "Starlette's own StreamingResponse leaves the body open when a send fails",
+        "        return ClosingStreamingResponse(\n",
+        "        return StreamingResponse(\n",
+    ),
+    (
+        "44",
+        "a failed OpenAI stream loses its code and tokens",
+        '                    yield End(False, f"failed: {response.error.code if response.error'
+        " else 'unknown'}\", *tokens)",
+        '                    yield End(False, "response.failed", 0, 0)',
+    ),
+    (
+        "46",
+        "a failed OpenAI stream loses its code",
+        '                yield End(False, f"failed: {response.error.code if response.error else'
+        " 'unknown'}\", *tokens)",
+        '                yield End(False, "response.failed", 0, 0)',
+    ),
 ]
 
 

@@ -18,11 +18,13 @@ This step reads a Responses API stream into **one stream type of our own**: a se
 | `response.failed` | "An event that is emitted when a response fails." | `End(False, "failed: <code>", tokens)` |
 | `error` | "Emitted when an error occurs." | `End(False, "error: <code>", 0, 0)` |
 
-The last three carry the response itself, with its `usage`, its `incomplete_details` and its `error`, as step 1.2 reads them. Every other event, such as `response.created` at the start, is ignored here.
+`response.completed`, `response.incomplete` and `response.failed` carry the response itself, with its `usage`, its `incomplete_details` and its `error`, as step 1.2 reads them. The `error` event carries no response: only its own `code`, so its `End` has no token counts. Every other event, such as `response.created` at the start, is ignored here.
 
 **The error event is not raised.** Step 4.1's Anthropic SDK raises on an error event. The OpenAI SDK passes a Responses API `error` event on like any other event (`tests/test_sdks.py` checks it), so a reader that waits for an exception, or reads only the three lifecycle events, would show half a draft and wait for an end that never comes. `pieces_from_responses` ends with `End(False, "error: ...")` instead.
 
 **Exactly one End, always last.** Each reader stops at its first End, and a stream that runs out with no final event at all still ends with `End(False, "the stream ended without a final event", 0, 0)`. So the code that shows a draft always learns how it ended, whichever provider sent it and however it went wrong. `show` puts each `Delta` on the screen and returns the `End`; it never reads past it.
+
+**The same for an Anthropic error event.** Step 4.1's SDK raises `APIStatusError` on an error event while the events are read. The given `pieces_from_messages` catches it and gives one `End` that is not finished, such as `error: overloaded_error`, with the token counts so far, so the Anthropic side keeps the same promise: exactly one `End`, always last, and nothing sent again.
 
 **What stays different.** `stopped_because` keeps each provider's own word (`end_turn` from Anthropic, `completed` from OpenAI), as `Reply` does in step 1.2; `finished` has one meaning for both. A failed stream is the case to watch: its text is on the screen, and the `End` must say `finished` is false, however much text arrived.
 
@@ -95,7 +97,7 @@ explanation: >-
 - `pieces_from_responses(events)`, each text delta as a `Delta`, then exactly one `End`;
 - `show(pieces, screen)`, the deltas on the screen, and the `End` returned.
 
-Press **Run tests**. Red at the start is normal.
+Press **Run tests**. Red at the start is normal. One test passes from the start: it checks the given `pieces_from_messages` on an Anthropic stream with an error event.
 
 **Then run it.** In your second terminal, in the `course` folder:
 

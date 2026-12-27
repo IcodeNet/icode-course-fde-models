@@ -336,5 +336,162 @@
         }
       }
     ]
+  },
+  "overloaded_midway": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream",
+      "request-id": "req_acme_recorded_03"
+    },
+    "events": [
+      {
+        "event": "message_start",
+        "data": {
+          "type": "message_start",
+          "message": {
+            "id": "msg_acme_recorded_03",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [],
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 180,
+              "output_tokens": 1,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            }
+          }
+        }
+      },
+      {
+        "event": "ping",
+        "data": {
+          "type": "ping"
+        }
+      },
+      {
+        "event": "content_block_start",
+        "data": {
+          "type": "content_block_start",
+          "index": 0,
+          "content_block": {
+            "type": "text",
+            "text": ""
+          }
+        }
+      },
+      {
+        "event": "content_block_delta",
+        "data": {
+          "type": "content_block_delta",
+          "index": 0,
+          "delta": {
+            "type": "text_delta",
+            "text": "Hello Ada, "
+          }
+        }
+      },
+      {
+        "event": "content_block_delta",
+        "data": {
+          "type": "content_block_delta",
+          "index": 0,
+          "delta": {
+            "type": "text_delta",
+            "text": "breakfast on Sunday "
+          }
+        }
+      },
+      {
+        "event": "error",
+        "data": {
+          "type": "error",
+          "error": {
+            "type": "overloaded_error",
+            "message": "Overloaded"
+          }
+        }
+      }
+    ]
+  },
+  "openai_failed": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream",
+      "x-request-id": "req_acme_recorded_12"
+    },
+    "events": [
+      {
+        "event": "response.created",
+        "data": {
+          "type": "response.created",
+          "sequence_number": 0,
+          "response": {
+            "id": "resp_acme_recorded_12",
+            "object": "response",
+            "created_at": 1800000013,
+            "model": "gpt-6.2-sol",
+            "status": "in_progress",
+            "incomplete_details": null,
+            "error": null,
+            "output": [],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false
+          }
+        }
+      },
+      {
+        "event": "response.output_text.delta",
+        "data": {
+          "type": "response.output_text.delta",
+          "sequence_number": 1,
+          "item_id": "msg_acme_recorded_12",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "Hello Ada, ",
+          "logprobs": []
+        }
+      },
+      {
+        "event": "response.failed",
+        "data": {
+          "type": "response.failed",
+          "sequence_number": 2,
+          "response": {
+            "id": "resp_acme_recorded_12",
+            "object": "response",
+            "created_at": 1800000013,
+            "model": "gpt-6.2-sol",
+            "status": "failed",
+            "incomplete_details": null,
+            "error": {
+              "code": "server_error",
+              "message": "Recorded failure."
+            },
+            "output": [],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 170,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 5,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 175
+            }
+          }
+        }
+      }
+    ]
   }
 }
