@@ -166,6 +166,17 @@ class Reply:
 
 
 @dataclass(frozen=True)
+class Paid:
+    """One response that came back, and so is paid for, whatever happens to the rest of its round: who answered, the
+    model it names, its request id and its tokens. Given."""
+
+    provider: Provider
+    model: str
+    request_id: str
+    tokens: Tokens
+
+
+@dataclass(frozen=True)
 class HandedOver:
     """A message for a person to answer, with nothing drafted, and why."""
 
@@ -243,11 +254,14 @@ def run_look_up(name: str, raw: object, look_up: LookUpFn) -> tuple[str, bool]:
 
 class AsyncDesk(Protocol):
     """Step 8.3's draft with a look-up round, on the async clients, with the reply's length decided by the caller.
-    Given."""
+    Each response that comes back is added to `paid` as soon as it arrives, before it is checked, so a round that
+    fails half-way still says what it cost. Given."""
 
     provider: Provider
 
-    async def draft_with_tool(self, model: str, turn: str, look_up: LookUpFn, max_tokens: int) -> Reply: ...
+    async def draft_with_tool(
+        self, model: str, turn: str, look_up: LookUpFn, max_tokens: int, paid: list[Paid]
+    ) -> Reply: ...
 
 
 class AnthropicDesk:
@@ -273,10 +287,13 @@ class AnthropicDesk:
                 model=model, max_tokens=max_tokens, system=system, messages=turns, tools=[tool], tool_choice=choice
             )
 
-    async def draft_with_tool(self, model: str, turn: str, look_up: LookUpFn, max_tokens: int) -> Reply:
+    async def draft_with_tool(
+        self, model: str, turn: str, look_up: LookUpFn, max_tokens: int, paid: list[Paid]
+    ) -> Reply:
         turns: list[MessageParam] = [{"role": "user", "content": turn}]
         message = await self.ask(model, turns, {"type": "auto"}, max_tokens)
         ids, tokens = [message._request_id or ""], anthropic_tokens(message.usage)
+        paid.append(Paid(self.provider, message.model, ids[-1], tokens))
         if message.stop_reason == "tool_use":
             results: list[ToolResultBlockParam] = []
             for block in message.content:
@@ -289,6 +306,7 @@ class AnthropicDesk:
             message = await self.ask(model, turns, {"type": "none"}, max_tokens)
             ids.append(message._request_id or "")
             tokens += anthropic_tokens(message.usage)
+            paid.append(Paid(self.provider, message.model, ids[-1], anthropic_tokens(message.usage)))
         check_stop(self.provider, message.stop_reason)
         text = "".join(block.text for block in message.content if block.type == "text")
         if not text.strip():
@@ -325,13 +343,16 @@ class OpenAIDesk:
                 tool_choice=choice,
                 prompt_cache_key=self.cache_key,
             )
-        check_response(self.provider, response)
         return response
 
-    async def draft_with_tool(self, model: str, turn: str, look_up: LookUpFn, max_tokens: int) -> Reply:
+    async def draft_with_tool(
+        self, model: str, turn: str, look_up: LookUpFn, max_tokens: int, paid: list[Paid]
+    ) -> Reply:
         turns: list[ResponseInputItemParam] = [{"role": "user", "content": turn}]
         response = await self.ask(model, turns, "auto", max_tokens)
         ids, tokens = [response._request_id or ""], openai_tokens(response.usage)
+        paid.append(Paid(self.provider, response.model, ids[-1], tokens))
+        check_response(self.provider, response)
         calls = [item for item in response.output if item.type == "function_call"]
         if calls:
             for call in calls:
@@ -344,6 +365,8 @@ class OpenAIDesk:
             response = await self.ask(model, turns, "none", max_tokens)
             ids.append(response._request_id or "")
             tokens += openai_tokens(response.usage)
+            paid.append(Paid(self.provider, response.model, ids[-1], openai_tokens(response.usage)))
+            check_response(self.provider, response)
         if not response.output_text.strip():
             raise DeskError("bad_reply", self.provider, "the reply holds no draft")
         return Reply(response.output_text, self.provider, response.model, tuple(ids), tokens)
@@ -417,6 +440,12 @@ def affordable_tokens(left: Decimal, limits: Limits, price: Price) -> int:
     return int((after_input / (ROUND * price.output / PER)).to_integral_value(rounding=ROUND_FLOOR))
 
 
+def planned_cost(tokens: int, limits: Limits, price: Price) -> Decimal:
+    """The most a round planned with `tokens` per reply can cost, as affordable_tokens plans it: the estimated input at
+    the higher of the fresh and cache-write prices, then ROUND replies of `tokens` each. Given."""
+    return (limits.input_tokens_estimate * max(price.input, price.cache_write) + ROUND * tokens * price.output) / PER
+
+
 def call_line(
     provider: str, model: str, seconds: float, reply: Reply | None = None, error: BaseException | None = None
 ) -> dict[str, object]:
@@ -443,13 +472,20 @@ async def draft_within(service: Service, guest: str, day: date, turn: str, look_
       price>); below limits.least_tokens is HandedOver(f"the {<left_for's limit>} budget cannot pay for a reply");
     - the time: below limits.least_seconds left is HandedOver("too little time is left for an answer").
 
+    Then, before the call, a hold: Spend(guest, day, planned_cost(<its max_tokens>, limits, <its price>), <its model>,
+    ()) is appended to service.ledger, so another draft running at the same time plans against the money this one
+    may spend. The call is draft_with_tool(..., <a list of your own for Paid>). When the call ends, whatever happens,
+    the hold is taken out of the ledger (that very entry, by `is`, not one equal to it), and when the list holds
+    any Paid, one Spend(guest, day, <the sum of cost(<its tokens>, <the price of its provider and its model>)>,
+    <the model of the last Paid>, <every Paid's request id, in order>) is appended: what was really spent, even
+    when the round failed half-way.
+
     The call runs inside `asyncio.timeout(<the time left>)`. Each call adds one call_line to service.log, whatever
     happens. A TimeoutError is HandedOver("the deadline passed"), with no fallback. A DeskError that is overloaded,
     from the primary, goes on to the fallback when there is one; any other DeskError is HandedOver(f"the model could
     not answer: {<kind>}"), or from the fallback HandedOver(f"neither model could answer: {<kind>}").
 
-    A reply is recorded in service.ledger as Spend(guest, day, cost(<its tokens>, <the price of the provider and the
-    model the reply names>), <that model>, <its request ids>), and returned.
+    A reply is returned, once its Spend is in the ledger.
     """
     limits = service.limits
     deadline = Deadline(service.clock, service.clock() + limits.deadline_seconds)
@@ -464,10 +500,13 @@ async def draft_within(service: Service, guest: str, day: date, turn: str, look_
         time_left = deadline.left()
         if time_left < limits.least_seconds:
             return HandedOver("too little time is left for an answer")
+        hold = Spend(guest, day, planned_cost(tokens, limits, service.prices.of(provider, model)), model, ())
+        service.ledger.append(hold)
+        paid: list[Paid] = []
         started = service.clock()
         try:
             async with asyncio.timeout(time_left):
-                reply = await service.desks[provider].draft_with_tool(model, turn, look_up, tokens)
+                reply = await service.desks[provider].draft_with_tool(model, turn, look_up, tokens, paid)
         except TimeoutError as error:
             service.log.append(call_line(provider, model, service.clock() - started, error=error))
             return HandedOver("the deadline passed")
@@ -477,9 +516,15 @@ async def draft_within(service: Service, guest: str, day: date, turn: str, look_
                 continue
             who = "neither model could" if number else "the model could not"
             return HandedOver(f"{who} answer: {error.kind}")
+        finally:
+            service.ledger[:] = [item for item in service.ledger if item is not hold]
+            if paid:
+                spent = sum(
+                    (cost(item.tokens, service.prices.of(item.provider, item.model)) for item in paid), Decimal(0)
+                )
+                ids = tuple(item.request_id for item in paid)
+                service.ledger.append(Spend(guest, day, spent, paid[-1].model, ids))
         service.log.append(call_line(provider, model, service.clock() - started, reply=reply))
-        spent = cost(reply.tokens, service.prices.of(reply.provider, reply.model))
-        service.ledger.append(Spend(guest, day, spent, reply.model, reply.request_ids))
         return reply
     return HandedOver("no model is set")
 

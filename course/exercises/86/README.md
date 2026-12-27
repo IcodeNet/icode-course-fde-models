@@ -2,7 +2,7 @@
 
 ## Concept
 
-Step 8.1's release bar holds eight messages. Every later step of this module added a rule, a check or a limit, and each was tested on the handful of messages its own step needed. Nothing yet shows that all of them still hold together, for the whole range of messages a front desk receives, after the next change to a word list, a check or an adapter. The Hotels 1 demo answers that with an evaluation set of invented messages, each with its expected outcome ([`eval/cases.jsonl`](https://github.com/IcodeNet/icode-hotel-guest-assistant/blob/main/eval/cases.jsonl)). This step builds the capstone's: 104 recorded conversations, replayed through the whole assistant on both providers, on every change.
+Step 8.1's release bar holds eight messages. Every later step of this module added a rule, a check or a limit, and each was tested on the handful of messages its own step needed. Nothing yet shows that all of them still hold together, for the whole range of messages a front desk receives, after the next change to a word list, a check or an adapter. The Hotels 1 demo answers that with an evaluation set of invented messages, each with its expected outcome ([`eval/cases.jsonl`](https://github.com/IcodeNet/icode-hotel-guest-assistant/blob/main/eval/cases.jsonl)). This step builds the capstone's: 104 recorded conversations, replayed through step 8.4's assistant (the hand-over rules, the triage, the look-up and the checks on untrusted text) on both providers, on every change. Step 8.5's staff screen and step 8.6's limits are tested in their own steps, not in this replay.
 
 ## Theory
 
@@ -16,7 +16,7 @@ Step 8.1's release bar holds eight messages. Every later step of this module add
 
 **What keeps the set honest.** `coverage_problems` says what stops the set from being the bar: fewer than 100 cases, an id used twice, fewer than ten cases for a hand-over topic, a drafted case that names no passage or one that is not in the pack, a hand-over case with no topic. A team that removes cases to make a failing run pass sees it there.
 
-**What a replay cannot show.** The conversations are recorded, so the replay tests the code around the model: rules, checks, adapters and limits. It cannot show whether a new prompt or a new model writes worse drafts, or misses a complaint that the triage used to find. Measuring that needs real replies on the same messages, scored against these expected outcomes, which is the work of course 5 of the track, [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
+**What a replay cannot show.** The conversations are recorded, so the replay tests the code around the model that step 8.4's assistant runs: rules, checks and adapters. It does not run step 8.5's stream or step 8.6's budgets and deadline. It cannot show whether a new prompt or a new model writes worse drafts, or misses a complaint that the triage used to find. Measuring that needs real replies on the same messages, scored against these expected outcomes, which is the work of course 5 of the track, [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
 
 ## Check questions
 
@@ -90,4 +90,4 @@ It counts the cases by topic, checks the set's coverage and replays every case o
 
 ## Recap and next
 
-104 recorded conversations, each with its expected outcome and reason, replayed through the whole assistant on both providers; a coverage check that keeps the set from shrinking; and a clear line between what a replay shows and what only real replies can. **Next:** step 8.8 hands the assistant over: a pre-flight check, the CI workflow that runs this set, and a handover note.
+104 recorded conversations, each with its expected outcome and reason, replayed through step 8.4's assistant on both providers; a coverage check that keeps the set from shrinking; and a clear line between what a replay shows and what only real replies can. **Next:** step 8.8 hands the assistant over: a pre-flight check, the CI workflow that runs this set, and a handover note.

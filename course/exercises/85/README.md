@@ -12,8 +12,9 @@ Steps 8.1 to 8.5 build an assistant that answers safely. None of them says how l
 
 1. **The budget, at this model's price.** `left_for` gives the tightest budget left (step 6.3); `affordable_tokens` pays the estimated input first, then the replies of the round. A look-up round is two requests (step 8.3), so the plan pays for two replies of `max_tokens` each. Below `least_tokens`, a person answers, and no call is made.
 2. **The time left.** One `Deadline` for the whole answer, made once (step 5.4). Below `least_seconds`, a person answers.
-3. **The call**, inside `asyncio.timeout(<the time left>)`, so a call that hangs is stopped at the deadline (step 5.4).
-4. **The outcome.** A reply is priced from its `usage`, by the model the reply names (steps 6.2 and 6.3), and written in the ledger with its request ids. An overloaded primary goes on to the fallback (step 5.5); a timeout, a refusal or any other error goes to a person. Each call writes one log line (step 5.6), with no guest text.
+3. **The hold.** The most this round can cost, `planned_cost`, goes into the ledger as a `Spend` with no request ids before the call, so another draft that runs at the same time plans against what is left after it. A service answers many guests at once, and each call awaits its provider: without the hold, two drafts could each see the same 0.01 credits left and each plan to spend most of it.
+4. **The call**, inside `asyncio.timeout(<the time left>)`, so a call that hangs is stopped at the deadline (step 5.4).
+5. **The outcome.** When the call ends, whatever happens, the hold comes out of the ledger, and what was really spent goes in: every response that came back, priced from its `usage` by the model it names (steps 6.2 and 6.3), with its request ids. The adapters add each response to a list as soon as it arrives, so a round whose look-up came back and whose second request then failed or timed out still records the first request's cost. An overloaded primary goes on to the fallback (step 5.5); a timeout, a refusal or any other error goes to a person. Each call writes one log line (step 5.6), with no guest text.
 
 **Why the fallback gets a plan of its own.** The first plan was made at the primary's price. The fallback is often another provider, and its price can be higher. With 0.0091 credits left, the primary may write two replies of 300 tokens, and the fallback, at its own price, two of 128. Reusing the primary's 300 would plan to spend 0.0146 credits, over the budget, on exactly the day the hotel is busiest. The same goes for the time: the fallback gets what is left of the deadline, not a deadline of its own, so a primary that took 7.5 of 8 seconds to fail leaves no time for a fallback.
 
@@ -74,9 +75,9 @@ explanation: >-
 
 ## Hands-on
 
-`main.py` holds `Limits`, the price list, the async adapters with the look-up round, the clock, the deadline, the ledger, `left_for`, `affordable_tokens` and `call_line`. Read `test_main.py` first, then write one function:
+`main.py` holds `Limits`, the price list, the async adapters with the look-up round, `Paid`, the clock, the deadline, the ledger, `left_for`, `affordable_tokens`, `planned_cost` and `call_line`. Read `test_main.py` first, then write one function:
 
-- `draft_within(service, guest, day, turn, look_up)`: the primary, then the fallback, each inside the budget at its own price, the time left and one log line.
+- `draft_within(service, guest, day, turn, look_up)`: the primary, then the fallback, each inside the budget at its own price, with its planned cost held while it runs, the time left, one log line and what was really spent.
 
 Press **Run tests**. Red at the start is normal.
 
@@ -93,4 +94,4 @@ The first run answers on the primary, then on the fallback after an overloaded p
 
 ## Recap and next
 
-Every limit in one settings class; each call sized at its own model's price, inside one deadline, with one log line; the real cost in the ledger. **Next:** step 8.7 replays 104 recorded conversations through the assistant, as the release bar asks.
+Every limit in one settings class; each call sized at its own model's price, its plan held in the ledger while it runs, inside one deadline, with one log line; the real cost in the ledger, even for a round that fails half-way. **Next:** step 8.7 replays 104 recorded conversations through the assistant, as the release bar asks.

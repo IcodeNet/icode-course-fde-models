@@ -2506,7 +2506,7 @@ PLANTED = [
     (
         "83",
         "an instruction in a passage of the pack not checked",
-        "        if instruction_in(passage.text):",
+        "        if instruction_in(passage.title) or instruction_in(passage.text):",
         "        if False:",
     ),
     (
@@ -2591,8 +2591,8 @@ PLANTED = [
     (
         "85",
         "a reply priced by the model planned, not the one that answered",
-        "        spent = cost(reply.tokens, service.prices.of(reply.provider, reply.model))",
-        "        spent = cost(reply.tokens, service.prices.of(provider, model))",
+        "(cost(item.tokens, service.prices.of(item.provider, item.model)) for item in paid)",
+        "(cost(item.tokens, service.prices.of(provider, model)) for item in paid)",
     ),
     (
         "85",
@@ -2695,7 +2695,7 @@ PLANTED = [
         "83",
         "the citations checked before the passages' instructions",
         "    for passage in returned.values():\n"
-        "        if instruction_in(passage.text):\n"
+        "        if instruction_in(passage.title) or instruction_in(passage.text):\n"
         '            return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")\n'
         "    outcome = accept_cited(draft.text, returned)\n"
         "    if isinstance(outcome, HandedOver):\n"
@@ -2704,8 +2704,20 @@ PLANTED = [
         "    if isinstance(outcome, HandedOver):\n"
         "        return outcome\n"
         "    for passage in returned.values():\n"
-        "        if instruction_in(passage.text):\n"
+        "        if instruction_in(passage.title) or instruction_in(passage.text):\n"
         '            return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")\n',
+    ),
+    (
+        "83",
+        "an instruction in a passage's title not checked",
+        "        if instruction_in(passage.title) or instruction_in(passage.text):",
+        "        if instruction_in(passage.text):",
+    ),
+    (
+        "84",
+        "two streams at the same moment take the same draft id",
+        "    with reviews.lock:\n        review = Review(",
+        "    if True:\n        review = Review(",
     ),
     (
         "84",
@@ -2718,14 +2730,57 @@ PLANTED = [
     (
         "84",
         "two decisions at the same moment both pass the pending check",
-        "    with reviews.lock:\n",
-        "    if True:\n",
+        "    with reviews.lock:\n        review = reviews.items.get(review_id)",
+        "    if True:\n        review = reviews.items.get(review_id)",
     ),
     (
         "87",
         "the handover note's sections compared as a set, not in order",
+        "    if headings(note) != SECTIONS:",
+        "    if set(headings(note)) != set(SECTIONS):",
+    ),
+    (
+        "87",
+        "a section heading used twice passes, because the sections are read into a dictionary",
+        "    if headings(note) != SECTIONS:",
         "    if list(found) != SECTIONS:",
-        "    if set(found) != set(SECTIONS):",
+    ),
+    (
+        "87",
+        "a setting with two rows passes when the last row is right",
+        '    problems += [f"{variable} is in the note more than once" for variable in uses if uses[variable] > 1]\n',
+        "",
+    ),
+    (
+        "85",
+        "no hold taken, so two drafts at once both spend what is left",
+        "        service.ledger.append(hold)\n",
+        "",
+    ),
+    (
+        "85",
+        "the hold left in the ledger after the call",
+        "            service.ledger[:] = [item for item in service.ledger if item is not hold]\n",
+        "",
+    ),
+    (
+        "85",
+        "only a whole round's cost recorded, so a round that fails half-way is free",
+        "            if paid:\n",
+        "            if len(paid) == 2:\n",
+    ),
+    (
+        "86",
+        "ids used twice reported in the order of their second use",
+        "    uses = Counter(case.id for case in cases)\n"
+        '    problems += [f"{case_id} is used twice" for case_id in uses if uses[case_id] > 1]\n',
+        "    seen: set[str] = set()\n"
+        "    for case in cases:\n"
+        "        if case.id in seen:\n"
+        '            line = f"{case.id} is used twice"\n'
+        "            if line not in problems:\n"
+        "                problems.append(line)\n"
+        "        seen.add(case.id)\n",
     ),
     (
         "86",

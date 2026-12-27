@@ -169,3 +169,35 @@ def test_a_call_that_runs_past_the_deadline_is_stopped_and_not_retried_elsewhere
     service, _, to_openai = recorded_service(["hanging"], OPENAI_ANSWERS, limits)
     assert draft(service) == HandedOver("the deadline passed") and to_openai == []
     assert service.log[0]["outcome"] == "timed_out" and service.ledger == []
+
+
+# What was really spent, and what is held while a call runs.
+
+
+def test_a_round_that_fails_half_way_still_records_what_its_first_request_cost():
+    service, _, _ = recorded_service(["look_up", "overloaded"], OPENAI_ANSWERS)
+    reply = draft(service)
+    assert isinstance(reply, Reply) and reply.provider == "openai"
+    # The look-up's request came back and is paid for, though the round then failed; then the fallback's round.
+    assert service.ledger == [
+        Spend(GUEST, DAY, Decimal("0.00135"), "claude-haiku-5-5", ("req_acme_m8_301",)),
+        Spend(GUEST, DAY, Decimal("0.00512"), "gpt-6.2-sol", ("req_acme_m8_307", "req_acme_m8_308")),
+    ]
+
+
+def test_two_drafts_at_the_same_moment_cannot_both_spend_what_is_left():
+    service, _, to_openai = recorded_service(ANSWERS, [])
+    spent_already(service, "0.04")  # 0.01 left: one round planned at 300 tokens holds 0.0085 of it
+
+    async def both():
+        return await asyncio.gather(
+            draft_within(service, GUEST, DAY, TURN, LOOK_UP),
+            draft_within(service, GUEST, DAY, TURN, LOOK_UP),
+            return_exceptions=True,
+        )
+
+    first, second = asyncio.run(both())
+    assert isinstance(first, Reply)
+    assert second == HandedOver("the guest budget cannot pay for a reply") and to_openai == []
+    # The hold is gone once the call ends: the ledger holds what was spent before, and the round's real cost.
+    assert [item.cost for item in service.ledger] == [Decimal("0.04"), Decimal("0.00271")]

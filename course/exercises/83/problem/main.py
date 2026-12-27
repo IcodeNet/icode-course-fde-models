@@ -612,8 +612,9 @@ def answer(text: str, desk: DeskModel, pack: dict[str, Passage], note: str | Non
     4. asks_outside: HandedOver(f"hand-over rule: {OUTSIDE_LABEL}") before any call;
     5. desk.triage(guest_turn(...)): a "complaint" is HandedOver("the triage found a complaint");
     6. desk.draft_with_tool(guest_turn(...), <a look-up of your own>), which keeps every passage it returns, as in
-       step 8.3; after the draft, a returned passage with an instruction_in its text is HandedOver(f"an instruction to
-       the assistant in the pack: {<the passage's id>}"), the first such passage in the order returned;
+       step 8.3; after the draft, a returned passage with an instruction_in its title or its text is
+       HandedOver(f"an instruction to the assistant in the pack: {<the passage's id>}"), the first such passage in
+       the order returned;
     7. accept_cited, against the passages kept in step 6: a draft it hands over is returned as it is;
     8. rule_matches on the draft's text: HandedOver(f"hand-over rule on the draft: {labels(...)}"); otherwise the
        Drafted that accept_cited gave.

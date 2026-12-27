@@ -8,6 +8,7 @@ invented. Nothing here calls a model. Run `python main.py check` before a releas
 import json
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -183,10 +184,19 @@ def sections(note: str) -> dict[str, str]:
     return found
 
 
+def headings(note: str) -> list[str]:
+    """The note's `## ` headings, every one, in order: a heading used twice is here twice, where sections keeps one.
+    Given."""
+    return [block.partition("\n")[0].strip() for block in note.split("\n## ")[1:]]
+
+
 def note_problems(note: str) -> list[str]:
     """Every way the handover note is out of step with the code, in this order:
 
-    - "the sections are not <SECTIONS, joined by ", ">" when its `## ` headings are not exactly SECTIONS, in order;
+    - "the sections are not <SECTIONS, joined by ", ">" when its headings(...) are not exactly SECTIONS, in order,
+      each once;
+    - for each variable of the "Configure it" table with more than one row, once, in the order first used:
+      f"{<variable>} is in the note more than once";
     - for each setting of setting_lines(), in its order, missing from "Configure it": f"{<variable>} is not in
       the note"; named with another default: f"{<variable>}: the note says {<the note's default>}, the code says
       {<the code's default>}". The table row is "| `<variable>` | `<default>` | <what it is> |";
@@ -195,9 +205,12 @@ def note_problems(note: str) -> list[str]:
     """
     problems: list[str] = []
     found = sections(note)
-    if list(found) != SECTIONS:
+    if headings(note) != SECTIONS:
         problems.append(f"the sections are not {', '.join(SECTIONS)}")
-    rows = dict(re.findall(rf"^\| `({PREFIX}[A-Z_]+)` \| `([^`]*)` \|", found.get("Configure it", ""), re.MULTILINE))
+    table = re.findall(rf"^\| `({PREFIX}[A-Z_]+)` \| `([^`]*)` \|", found.get("Configure it", ""), re.MULTILINE)
+    uses = Counter(variable for variable, _ in table)
+    problems += [f"{variable} is in the note more than once" for variable in uses if uses[variable] > 1]
+    rows = dict(table)
     code = setting_lines()
     for variable, default in code.items():
         if variable not in rows:

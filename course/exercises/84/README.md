@@ -24,7 +24,7 @@ Steps 8.1 to 8.4 return an outcome to a test: a draft, or a reason to hand the m
 - **edit**: the person's own text is approved, and the review says it was edited; the checks do not run on it again, because a person wrote it;
 - **reject**: nobody uses the draft.
 
-A draft is decided once: a second decision is refused with 409 Conflict, so two members of staff cannot both act on it. The routes run in Starlette's thread pool, so two decisions on one draft can arrive at the same moment; `decide` holds `reviews.lock` (given, a `threading.Lock`) from reading the draft to logging the decision, so only one of them can pass the "pending" check, and the other gets the 409. An edit with no text is refused with 422 Unprocessable Content, and an unknown id with 404 Not Found.
+A draft is decided once: a second decision is refused with 409 Conflict, so two members of staff cannot both act on it. The routes run in Starlette's thread pool, so two decisions on one draft can arrive at the same moment; `decide` holds `reviews.lock` (given, a `threading.Lock`) from reading the draft to logging the decision, so only one of them can pass the "pending" check, and the other gets the 409. Two streams can finish at the same moment too, so `relay` holds the same lock from taking a draft's id with `next_id` to storing the draft, and lets it go before the "ready" event: otherwise both could take `draft-0001`, and the second would overwrite the first. An edit with no text is refused with 422 Unprocessable Content, and an unknown id with 404 Not Found.
 
 **Approved is not sent.** No route sends anything to a guest, and the tests check that the service has none. "Approved" means a person may copy the reply into the hotel's own email or messaging system, as in the demo's human-approval rule ([README](https://github.com/IcodeNet/icode-hotel-guest-assistant#the-human-approval-rule)). The decision log keeps the id, the decision and the passage ids only, never the guest's words, the draft or the edit, as the demo's log does. The reviews live in memory here; a real service keeps them in its database, as course 1's capstone keeps its jobs.
 
@@ -83,7 +83,7 @@ explanation: >-
 
 `main.py` holds the whole assistant of step 8.4, the adapters with `stream_with_tool`, `before_model`, `after_draft`, `Review`, `Reviews` and the service. Read `test_main.py` first, then write two functions:
 
-- `relay(text, note, desk, pack, reviews)`: the events for one guest message;
+- `relay(text, note, desk, pack, reviews)`: the events for one guest message, with each draft stored under `reviews.lock`;
 - `decide(reviews, review_id, decision, edited)`: a person's decision, made under `reviews.lock` and logged with no guest text.
 
 Press **Run tests**. Red at the start is normal.

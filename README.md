@@ -65,7 +65,7 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 8.4 | Guest text and tool results are data, not instructions | Instructions hidden in a message, a booking note or a passage | Every source marked as data, instructions found in code, the hand-over decision kept in code | Written |
 | 8.5 | The draft streamed to the staff screen | A person approves, edits or rejects every draft; nothing is sent | Server-sent events, a draft offered only once it passes its checks, decisions logged without guest text | Written |
 | 8.6 | Limits in one place | The deadline, the fallback and the budgets, together, on the async clients | One settings class, each call sized at its own model's price inside one deadline, a ledger from usage | Written |
-| 8.7 | A regression set of recorded conversations | The whole assistant, on 104 messages, after every change | 104 recorded conversations replayed on both providers, ten or more for each hand-over topic | Written |
+| 8.7 | A regression set of recorded conversations | Step 8.4's assistant (rules, look-up and checks), on 104 messages, after every change | 104 recorded conversations replayed on both providers, ten or more for each hand-over topic | Written |
 | 8.8 | Delivery and handover | The customer's team runs it after you | A pre-flight check, a CI workflow and a handover note the code keeps in step | Written |
 | 8.9 | Recap | What Module 8 solved | | Written |
 

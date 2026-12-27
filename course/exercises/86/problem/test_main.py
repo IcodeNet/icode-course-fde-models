@@ -38,6 +38,12 @@ def test_the_set_is_the_release_bar_at_least_100_cases_and_ten_for_each_hand_ove
         assert sum(1 for item in CASES if item.topic == topic) >= MIN_PER_TOPIC, topic
 
 
+def test_ids_used_more_than_once_are_reported_in_the_order_each_was_first_used():
+    cases = [case(id="X0A"), case(id="X0B"), case(id="X0B"), case(id="X0A")]
+    duplicates = [line for line in coverage_problems(cases, PACK) if line.endswith("is used twice")]
+    assert duplicates == ["X0A is used twice", "X0B is used twice"]
+
+
 def test_a_topic_with_too_few_cases_is_reported():
     fewer = [item for item in CASES if item.id != "ME01"]
     assert f"medical: {MIN_PER_TOPIC - 1} cases, fewer than {MIN_PER_TOPIC}" in coverage_problems(fewer, PACK)

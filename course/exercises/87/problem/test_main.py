@@ -112,6 +112,17 @@ def test_the_five_sections_in_another_order_are_reported():
     assert note_problems(swapped) == [f"the sections are not {', '.join(SECTIONS)}"]
 
 
+def test_a_section_heading_used_twice_is_reported():
+    twice = NOTE_TEXT + "\n## Known limits\n\n- One more limit.\n"
+    assert note_problems(twice) == [f"the sections are not {', '.join(SECTIONS)}"]
+
+
+def test_a_setting_with_two_rows_is_reported_even_when_the_last_is_right():
+    row = "| `ACME_DESK_DEADLINE_SECONDS` | `8.0` |"
+    twice = NOTE_TEXT.replace(row, "| `ACME_DESK_DEADLINE_SECONDS` | `10.0` | A second row. |\n" + row)
+    assert note_problems(twice) == ["ACME_DESK_DEADLINE_SECONDS is in the note more than once"]
+
+
 def test_every_setting_has_a_row_and_none_is_left_out():
     assert len(setting_lines()) == len(Limits.model_fields) == 14
 

@@ -652,7 +652,7 @@ def after_draft(text: str, returned: dict[str, Passage]) -> Outcome:
     """Step 8.4's checks on a whole draft: an instruction in a passage it read, its citations against the passages
     returned, then the rules on its text. Given."""
     for passage in returned.values():
-        if instruction_in(passage.text):
+        if instruction_in(passage.title) or instruction_in(passage.text):
             return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")
     outcome = accept_cited(text, returned)
     if isinstance(outcome, HandedOver):
@@ -707,8 +707,8 @@ class ReviewError(Exception):
 class Reviews:
     """The drafts waiting on the screen, by id, and a decision log that holds no guest text and no draft text, as
     in the demo. In memory only, as in the demo: a real service keeps them in its database (course 1, Module 6).
-    The routes run in Starlette's thread pool, so two decisions can arrive at once: `lock` lets one at a time look at
-    a draft and change it."""
+    The routes run in Starlette's thread pool, so two streams or two decisions can run at once: `lock` lets one at a
+    time take an id and store a draft, or look at a draft and change it."""
 
     items: dict[str, Review] = field(default_factory=dict)
     log: list[dict[str, object]] = field(default_factory=list)
@@ -727,7 +727,9 @@ def relay(text: str, note: str | None, desk: DeskModel, pack: dict[str, Passage]
       event, {"text": <the piece>}, as it arrives;
     - when the stream ends, after_draft on the whole text. A HandedOver is a "handed_over" event, so the screen
       replaces what it showed. A Drafted becomes a Review with reviews.next_id(), its text and citations, and status
-      "pending", stored in reviews.items, then a "ready" event: {"id": <id>, "citations": [<ids>]};
+      "pending", stored in reviews.items, with reviews.lock held from taking the id to storing the draft, so two
+      streams cannot both take one id; then, with the lock let go, a "ready" event: {"id": <id>, "citations":
+      [<ids>]};
     - a DeskError, from the triage or in the middle of the stream, is "handed_over" with f"the model could not answer:
       {<its kind>}", and nothing is stored.
 

@@ -2,7 +2,7 @@
 
 ## Concept
 
-Step 8.7 leaves an assistant that keeps every rule on 104 recorded conversations, on your computer. A forward deployed engineer's work ends with the customer's team running it, changing it and trusting it after you have gone. Course 1's [step 6.8](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/67/README.md) delivers a service with three things: a pre-flight check, a CI workflow and a handover note. This step delivers the assistant the same way, with what is new for a model-backed service: settings that can make every call fail or overspend, a regression set that must stay the release bar, and a note whose table of settings must never drift from the code.
+Step 8.7 leaves an assistant that keeps every rule on 104 recorded conversations, on your computer. A forward deployed engineer's work ends with the customer's team running it, changing it and trusting it after you have gone. Course 1's [step 6.8](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/67/README.md) delivers a service with three things: a pre-flight check, a CI workflow and a handover note. This step delivers the assistant the same way, with what is new for a model-backed service: settings that can make every call fail or overspend, a regression set that must stay the release bar, and a note whose table of settings must never drift from the code. The steps of this module build the assistant's parts and test each one: step 8.4's assistant, step 8.5's staff screen and step 8.6's limits. Joining the screen and the limits into one service is left to you, and the handover note describes that service.
 
 ## Theory
 
