@@ -1,0 +1,13 @@
+{
+  "_about": "Invented drafts, written by hand to show what a model's draft can look like: none of them comes from a real model, and no message comes from a real guest. Each key is a guest message of RELEASE_BAR; its value is the draft a model wrote for it.",
+  "drafts": {
+    "What time is breakfast at the weekend?": "Good morning. At the weekend, breakfast is served in the river room from 7:30 to 11:00 [BREAKFAST-01].",
+    "When do I have to check out?": "Check-out is at 11:00. If you would like to stay until 13:00, please ask at reception the evening before [CHECKIN-01].",
+    "Is there parking at the hotel?": "Yes: the car park is behind the hotel, entered from Mill Lane, and free for guests [PARKING-01]. The barrier code is on your key card wallet [PARKING-01].",
+    "Can we leave our bags after check-out?": "Of course. Reception keeps luggage at no cost after check-out [LUGGAGE-01], and is open all day and night [RECEPTION-01].",
+    "What time does the town museum open on Sunday?": "I am sorry, I do not have the museum's opening hours.",
+    "Can I bring my dog?": "Yes, dogs are welcome in every room [PETS-01].",
+    "Do you have a gym?": "Yes, the gym is open 24 hours a day on the ground floor.",
+    "What time does the pool open?": "The pool opens at 6:30 and closes at 21:00 [POOL-01]."
+  }
+}

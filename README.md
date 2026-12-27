@@ -59,7 +59,10 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 7.3 | LiteLLM as an adapter | What a gateway adds, what it hides, and what it costs to depend on one | A LiteLLM adapter tested with `mock_response`, held to the contract, pinned with hashes | Written |
 | 7.4 | A free local model with Ollama | A local model through the same interface, measured before it is trusted | An Ollama adapter that validates every reply, and a score against a hosted model on a recorded set | Written |
 | 7.5 | Recap | What Module 7 solved | | Written |
-| 8 | Capstone (advanced) | The acme-hotels guest message assistant | | Coming soon |
+| 8.1 | The brief and the contract | What the front desk asks for, and how anyone knows it is ready | A pack of passages with ids, a citation rule in code, and a release bar written as tests | Written |
+| 8.2 | Hand-over rules in code, then triage | The model never decides that a message is safe to answer | Rules before any call and again on the draft, and a triage on both providers that can only add a hand-over | Written |
+| 8.3 | Recap | What Module 8 solved so far | | Written |
+| | Capstone (advanced), continued | A pack look-up tool, untrusted text, the staff screen, limits, a regression set, delivery | | Coming soon |
 
 The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module.
 

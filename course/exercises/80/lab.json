@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "The brief and the contract",
+  "description": "Write down what the Acme Riverside Hotel's front desk asks of its guest message assistant, load the hotel's information pack as passages with ids, and turn the release bar into tests: a draft that cites nothing, or cites a passage that is not in the pack, goes to a person. A citation that exists does not prove the passage supports the claim, so a member of staff approves every draft.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement cited, accept_draft and release_failures in main.py, then run the tests."
+}

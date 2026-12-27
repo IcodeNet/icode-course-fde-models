@@ -71,8 +71,11 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `74` | 7.3 | LiteLLM as an adapter |
 | `76` | 7.4 | A free local model with Ollama |
 | `79` | 7.5 | Recap: what we learned (Module 7) |
+| `80` | 8.1 | The brief and the contract |
+| `81` | 8.2 | Hand-over rules in code, then triage |
+| `89` | 8.3 | Recap: what we learned (Module 8) |
 
-The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `48`, `51`, `55`, `57`, `61`, `63`, `65`, `67`, `71`, `73`, `75`, `77` and `78` leave room for a step added to Modules 0 to 7 later. [The course plan](course-plan.md) gives the IDs of Module 8, which is coming soon; they are reserved here as each module is written.
+The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `48`, `51`, `55`, `57`, `61`, `63`, `65`, `67`, `71`, `73`, `75`, `77` and `78` leave room for a step added to Modules 0 to 7 later. Module 8's steps 8.1 and 8.2 and its recap are written, as the table shows; its other steps are coming soon, and [the course plan](course-plan.md) gives their IDs, which are reserved here as each step is written.
 
 ## Plan the course
 

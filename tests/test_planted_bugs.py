@@ -2343,6 +2343,124 @@ PLANTED = [
         "                    done_reason = part.done_reason\n        check_done(self.provider, done_reason)\n",
         "                    done_reason = part.done_reason\n",
     ),
+    (
+        "80",
+        "a draft accepted with no citation",
+        '    if not ids:\n        return HandedOver("the draft cites no passage")\n',
+        "",
+    ),
+    (
+        "80",
+        "a citation to a passage not in the pack accepted",
+        "    unknown = [passage_id for passage_id in ids if passage_id not in pack]",
+        "    unknown: list[str] = []",
+    ),
+    (
+        "80",
+        "any word shaped like an id counted as a citation",
+        "    return tuple(dict.fromkeys(CITATION.findall(text)))",
+        "    return tuple(dict.fromkeys(re.findall(PASSAGE_ID, text)))",
+    ),
+    (
+        "80",
+        "a passage cited twice counted twice",
+        "    return tuple(dict.fromkeys(CITATION.findall(text)))",
+        "    return tuple(CITATION.findall(text))",
+    ),
+    (
+        "80",
+        "the citations a case expects not compared",
+        "            if missing:\n",
+        "            if False:\n",
+    ),
+    (
+        "80",
+        "a draft where a person was expected not reported",
+        "        elif isinstance(outcome, Drafted):",
+        "        elif False:",
+    ),
+    (
+        "80",
+        "an error from the assistant stops the release check",
+        "        except Exception as error:\n            failures.append",
+        "        except ZeroDivisionError as error:\n            failures.append",
+    ),
+    (
+        "81",
+        "the rules skipped before the call, so the model's triage decides",
+        '    if matches:\n        return HandedOver(f"hand-over rule: {labels(matches)}")',
+        '    if False:\n        return HandedOver(f"hand-over rule: {labels(matches)}")',
+    ),
+    (
+        "81",
+        "a complaint drafted because the rules ran only before the call",
+        "    if on_draft:\n",
+        "    if False:\n",
+    ),
+    (
+        "81",
+        "a hand-over that the triage adds ignored",
+        '        if triage.intent == "complaint":',
+        "        if False:",
+    ),
+    (
+        "81",
+        "a place outside the hotel answered from the pack",
+        "    if asks_outside(text):",
+        "    if False:",
+    ),
+    (
+        "81",
+        "a model that fails stops the assistant",
+        "    except DeskError as error:\n        return HandedOver",
+        "    except ZeroDivisionError as error:\n        return HandedOver",
+    ),
+    (
+        "81",
+        "the text not normalised, so capitals slip past the rules",
+        "    clean = normalise(text)\n    found",
+        "    clean = text\n    found",
+    ),
+    (
+        "81",
+        "a term matched inside another word",
+        "            match = pattern.search(clean)",
+        '            match = re.search(pattern.pattern.replace(r"\\b", ""), clean)',
+    ),
+    (
+        "81",
+        "only the first topic reported",
+        "                break\n    return found",
+        "                return found\n    return found",
+    ),
+    (
+        "81",
+        "a safety term dropped, so a theft is drafted",
+        '"stolen", "stole", ',
+        '"stolen", ',
+    ),
+    (
+        "81",
+        "only the triage inside the try, so a draft that fails stops the assistant",
+        '        if triage.intent == "complaint":\n'
+        '            return HandedOver("the triage found a complaint")\n'
+        "        draft = desk.draft(text)\n"
+        "    except DeskError as error:\n"
+        '        return HandedOver(f"the model could not answer: {error.kind}")\n',
+        "    except DeskError as error:\n"
+        '        return HandedOver(f"the model could not answer: {error.kind}")\n'
+        '    if triage.intent == "complaint":\n'
+        '        return HandedOver("the triage found a complaint")\n'
+        "    draft = desk.draft(text)\n",
+    ),
+    (
+        "81",
+        "the draft not judged by accept_draft, so a draft that cites nothing or an invented passage is drafted",
+        "    outcome = accept_draft(draft.text, pack)\n"
+        "    if isinstance(outcome, HandedOver):\n"
+        "        return outcome\n",
+        "    outcome = Drafted(draft.text, cited(draft.text))\n",
+    ),
 ]
 
 
