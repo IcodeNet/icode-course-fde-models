@@ -205,3 +205,24 @@ def test_the_contract_plays_each_rule_on_a_fresh_desk():
     assert sorted(played) == sorted(RULES.values())
     client, _ = recorded_openai("openai_drafted")
     assert OpenAIDesk(client, "gpt-6.2-sol").draft(TEXT).provider == "openai"
+
+
+def test_a_factory_that_fails_to_build_the_desk_breaks_every_rule_and_the_check_does_not_crash():
+    def make(name):
+        raise RuntimeError("no such adapter")
+
+    try:
+        failures = contract_failures(make)
+    except RuntimeError:
+        pytest.fail("the contract stopped when the desk could not be built")
+    assert failures == list(RULES)
+
+
+class EmptyDraftAccepted(OpenAIDesk):
+    def draft(self, text):
+        response = self.client.responses.create(model=self.model, input=text, store=False)
+        return Draft(response.output_text or "(nothing)", self.provider, self.model)
+
+
+def test_a_desk_that_passes_an_empty_reply_off_as_a_draft_is_reported():
+    assert "an empty reply is a bad reply" in contract_failures(openai_as(EmptyDraftAccepted))

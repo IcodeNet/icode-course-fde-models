@@ -335,5 +335,23 @@
       "prompt_eval_count": 120,
       "eval_count": 20
     }
+  },
+  "empty_draft": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "  "
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
   }
 }

@@ -51,7 +51,7 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 6.5 | Batches for work that can wait | Work nobody waits for, in one batch within a day | The overnight re-triage, polled with a limit and read back by custom id | Written |
 | 6.6 | Recap | What Module 6 solved | | Written |
 | 7.1 | An interface of our own | One `Protocol` in the hotel's words, an adapter per SDK, the provider chosen in settings | Two adapters that return only the hotel's types and raise only its own error | Written |
-| 7.2 | Contract tests: every adapter passes the same tests | The interface's promises written once and checked for every adapter | A contract of nine rules, tested itself with adapters broken on purpose | Written |
+| 7.2 | Contract tests: every adapter passes the same tests | The interface's promises written once and checked for every adapter | A contract of ten rules, tested itself with adapters broken on purpose | Written |
 | 7.3 | LiteLLM as an adapter | What a gateway adds, what it hides, and what it costs to depend on one | A LiteLLM adapter tested with `mock_response`, held to the contract, pinned with hashes | Written |
 | 7.4 | A free local model with Ollama | A local model through the same interface, measured before it is trusted | An Ollama adapter that validates every reply, and a score against a hosted model on a recorded set | Written |
 | 7.5 | Recap | What Module 7 solved | | Written |
@@ -93,6 +93,8 @@ npm start        # opens the workshop at http://127.0.0.1:5173
 ```
 
 Run every `npm` command in the `course` folder. `npm run setup` installs the exact package versions from `requirements.lock` into a virtual environment, a private folder of Python packages, so nothing is installed system-wide.
+
+**Updating a checkout you set up before?** Run `npm run setup` again after you pull: Module 7 adds LiteLLM and the Ollama client, and `npm run doctor` reports them missing until setup has run. `requirements.lock` holds a hash for every file, but pip checks hashes only for what it installs: a package already in `course/.venv` is kept as it is. For a fresh check of every file, delete `course/.venv` and run `npm run setup`. And leave `LITELLM_LOCAL_MODEL_COST_MAP` unset, or set to `True`: the course sets it to `True` only when it is not set already, and a value of `False` in your environment would let LiteLLM fetch its price list from the internet when it is imported.
 
 Pick a lesson, edit **Your code**, then choose **Run tests**. Your work is saved in `course/.workshop/`, which git ignores. **Reset your code to the starter** brings the starter back and keeps a backup.
 

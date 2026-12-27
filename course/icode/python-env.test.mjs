@@ -32,6 +32,10 @@ describe("python-env", () => {
     for (const tool of TOOLS) expect(lock).toMatch(new RegExp(`^${tool}==\\d`, "m"));
   });
 
+  it("checks Module 7's clients, so an older set-up is told to run setup again", () => {
+    expect(Object.keys(LIBRARIES)).toEqual(expect.arrayContaining(["litellm", "ollama"]));
+  });
+
   it("checks only libraries that requirements.lock pins", () => {
     const lock = readFileSync(new URL("../../requirements.lock", import.meta.url), "utf8");
     for (const name of Object.keys(LIBRARIES)) expect(lock).toMatch(new RegExp(`^${name}==\\d`, "m"));

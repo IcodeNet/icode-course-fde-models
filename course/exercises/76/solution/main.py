@@ -94,6 +94,7 @@ RULES = {
     "a cut-off reply is a bad reply": "cut_off",
     "a reply that is not a triage is a bad reply": "not_a_triage",
     "a stream that fails raises our error": "stream_fails",
+    "an empty reply is a bad reply": "empty",
 }
 
 
@@ -166,13 +167,17 @@ class OllamaDesk:
 
     def draft(self, text: str) -> Draft:
         """`client.chat` with the model, the messages and the same options, inside ollama_errors, judged by
-        check_done. Return Draft(<the message's content>, "ollama", <the model>)."""
+        check_done. Return Draft(<the message's content>, "ollama", <the model>), or DeskError("bad_reply", ...) when
+        that content is empty or only spaces."""
         with ollama_errors(self.provider):
             response = self.client.chat(
                 model=self.model, messages=self.messages(text), options={"num_predict": MAX_TOKENS}
             )
         check_done(self.provider, response.done_reason)
-        return Draft(response.message.content or "", self.provider, self.model)
+        text = response.message.content or ""
+        if not text.strip():
+            raise DeskError("bad_reply", self.provider, "the reply holds no draft")
+        return Draft(text, self.provider, self.model)
 
     def stream(self, text: str) -> Iterator[str]:
         """The reply's text as it arrives, from `client.chat(..., stream=True)`, then check_done. Given."""
@@ -200,6 +205,7 @@ SCENARIOS = {
     "cut_off": "cut_off",
     "not_a_triage": "not_a_triage",
     "stream_fails": "stream_fails",
+    "empty": "empty_draft",
 }
 
 
@@ -297,8 +303,8 @@ def raises_kind(call: Callable[[], object], kind: Kind | None) -> bool:
 
 def kept(rule: str, make: Make) -> bool:
     """Step 7.2's contract, unchanged: whether a desk keeps one rule of RULES. Given."""
-    desk = make(RULES[rule])
     try:
+        desk = make(RULES[rule])
         if rule == "triage returns a Triage":
             triage = desk.triage(TEXT)
             return type(triage) is Triage and triage == SORTED
@@ -320,6 +326,7 @@ def kept(rule: str, make: Make) -> bool:
         "a wrong key is rejected": "rejected",
         "a refusal is refused": "refused",
         "a cut-off reply is a bad reply": "bad_reply",
+        "an empty reply is a bad reply": "bad_reply",
     }
     if rule in kinds:
         return raises_kind(lambda: desk.draft(TEXT), kinds[rule])

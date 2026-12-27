@@ -124,9 +124,24 @@ def mapped_errors(provider: str) -> Iterator[None]:
     except (anthropic.APIConnectionError, openai.APIConnectionError) as error:
         raise DeskError("unavailable", provider, type(error).__name__) from error
     except (anthropic.APIStatusError, openai.APIStatusError) as error:
-        raise DeskError(kind_of_status(error.status_code), provider, f"status {error.status_code}") from error
+        raise DeskError(kind_of_error(error), provider, f"status {error.status_code}") from error
     except ValidationError as error:
         raise DeskError("bad_reply", provider, "not a triage") from error
+
+
+# The error types inside a stream that say the service is busy or failed, not that the request was wrong (the
+# Anthropic SDK raises an error event with the stream's own status, 200, so the status alone cannot tell).
+BUSY_TYPES = frozenset({"overloaded_error", "api_error", "rate_limit_error", "timeout_error"})
+
+
+def kind_of_error(error: anthropic.APIStatusError | openai.APIStatusError) -> Kind:
+    """kind_of_status, except for an error event inside a stream (a status below 400), judged by its type."""
+    if error.status_code < 400:
+        body = error.body
+        inner = body.get("error") if isinstance(body, dict) else None
+        error_type = inner.get("type") if isinstance(inner, dict) else None
+        return "unavailable" if error_type in BUSY_TYPES else "rejected"
+    return kind_of_status(error.status_code)
 
 
 class AnthropicDesk:
@@ -138,9 +153,10 @@ class AnthropicDesk:
         self.client, self.model = client, model
 
     def triage(self, text: str) -> Triage:
-        """`messages.parse` with Triage as the `output_format` (step 2.1), inside mapped_errors. A `stop_reason` of
-        "refusal" raises DeskError("refused", ...), any other but "end_turn" DeskError("bad_reply", ...), and so does a
-        reply with no `parsed_output`. Return the Triage itself, never the message."""
+        """`messages.create` with Triage's schema as the `output_config` format (`anthropic.transform_schema`, the
+        schema step 2.1's `messages.parse` sends), inside mapped_errors. Judge `stop_reason` first, with check_stop,
+        because a refusal can arrive as text that is not a triage; then read the text blocks with
+        `Triage.model_validate_json`, also inside mapped_errors. Return the Triage itself, never the message."""
         raise NotImplementedError("Not implemented: triage")
 
     def draft(self, text: str) -> Draft:
@@ -165,6 +181,13 @@ class AnthropicDesk:
                 elif event.type == "message_delta":
                     stop_reason = event.delta.stop_reason
         check_stop(self.provider, stop_reason)
+
+
+def whole_draft(text: str, provider: str, model: str) -> Draft:
+    """A Draft, or DeskError("bad_reply", ...) when its text is empty or only spaces (step 3.1's rule). Given."""
+    if not text.strip():
+        raise DeskError("bad_reply", provider, "the reply holds no draft")
+    return Draft(text, provider, model)
 
 
 def check_stop(provider: str, stop_reason: str | None) -> None:
@@ -205,11 +228,14 @@ class OpenAIDesk:
                 store=False,
                 stream=True,
             )
-            end = None
+            end: str | None = None
             for event in events:
                 if event.type == "response.output_text.delta":
                     yield event.delta
-                elif event.type in ("response.completed", "response.incomplete", "response.failed", "error"):
+                elif event.type == "response.completed":
+                    end = event.type
+                    check_response(self.provider, event.response)
+                elif event.type in ("response.incomplete", "response.failed", "error"):
                     end = event.type
         if end != "response.completed":
             raise DeskError("bad_reply", self.provider, f"stream ended with {end}")

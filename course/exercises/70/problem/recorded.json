@@ -834,5 +834,235 @@
         }
       }
     ]
+  },
+  "text_refusal": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_30"
+    },
+    "body": {
+      "id": "msg_acme_recorded_30",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "I can't help with that request."
+        }
+      ],
+      "stop_reason": "refusal",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 120,
+        "output_tokens": 20,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "empty_draft": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_31"
+    },
+    "body": {
+      "id": "msg_acme_recorded_31",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "  "
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 120,
+        "output_tokens": 20,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "openai_empty": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_32"
+    },
+    "body": {
+      "id": "resp_acme_recorded_32",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_32",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 110,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 130
+      }
+    }
+  },
+  "openai_streamed_refusal": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream",
+      "x-request-id": "req_acme_recorded_33"
+    },
+    "events": [
+      {
+        "event": "response.created",
+        "data": {
+          "type": "response.created",
+          "sequence_number": 0,
+          "response": {
+            "id": "resp_acme_recorded_11",
+            "object": "response",
+            "created_at": 1800000011,
+            "model": "gpt-6.2-sol",
+            "status": "in_progress",
+            "incomplete_details": null,
+            "error": null,
+            "output": [],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false
+          }
+        }
+      },
+      {
+        "event": "response.output_text.delta",
+        "data": {
+          "type": "response.output_text.delta",
+          "sequence_number": 1,
+          "item_id": "msg_acme_recorded_11",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "Hello Ada, ",
+          "logprobs": []
+        }
+      },
+      {
+        "event": "response.output_text.delta",
+        "data": {
+          "type": "response.output_text.delta",
+          "sequence_number": 2,
+          "item_id": "msg_acme_recorded_11",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "breakfast on Sunday ",
+          "logprobs": []
+        }
+      },
+      {
+        "event": "response.output_text.delta",
+        "data": {
+          "type": "response.output_text.delta",
+          "sequence_number": 3,
+          "item_id": "msg_acme_recorded_11",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "starts at 7:30 ",
+          "logprobs": []
+        }
+      },
+      {
+        "event": "response.output_text.delta",
+        "data": {
+          "type": "response.output_text.delta",
+          "sequence_number": 4,
+          "item_id": "msg_acme_recorded_11",
+          "output_index": 0,
+          "content_index": 0,
+          "delta": "in the river room.",
+          "logprobs": []
+        }
+      },
+      {
+        "event": "response.completed",
+        "data": {
+          "type": "response.completed",
+          "sequence_number": 5,
+          "response": {
+            "id": "resp_acme_recorded_33",
+            "object": "response",
+            "created_at": 1800000011,
+            "model": "gpt-6.2-sol",
+            "status": "completed",
+            "incomplete_details": null,
+            "error": null,
+            "output": [
+              {
+                "type": "message",
+                "id": "msg_acme_recorded_33",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Hello Ada, breakfast on Sunday starts at 7:30 in the river room.",
+                    "annotations": []
+                  },
+                  {
+                    "type": "refusal",
+                    "refusal": "Recorded refusal."
+                  }
+                ]
+              }
+            ],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 170,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 21,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 191
+            }
+          }
+        }
+      }
+    ]
   }
 }

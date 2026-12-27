@@ -86,7 +86,7 @@ def test_ollama_not_running_is_unavailable():
 
 def test_the_contract_shows_the_one_promise_a_local_model_cannot_keep():
     assert contract_failures(ollama_scenario) == ["a refusal is refused"]
-    assert len(RULES) == 9
+    assert len(RULES) == 10
 
 
 # Measuring it on the recorded set.

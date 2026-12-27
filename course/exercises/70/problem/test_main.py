@@ -135,3 +135,40 @@ def test_the_settings_come_from_the_environment(monkeypatch):
     claude, _ = recorded_anthropic("drafted")
     gpt, _ = recorded_openai("openai_drafted")
     assert make_desk(Settings(), claude, gpt).draft(TEXT) == Draft(REPLY, "openai", "gpt-6.2-sol")
+
+
+@pytest.mark.parametrize("method", ["triage", "draft"])
+def test_a_refusal_written_as_text_is_refused_before_its_text_is_read(method):
+    desk, _ = anthropic_desk("text_refusal")
+    with pytest.raises(DeskError) as raised:
+        getattr(desk, method)(TEXT)
+    assert raised.value.kind == "refused"
+
+
+@pytest.mark.parametrize(("make", "name"), [(anthropic_desk, "empty_draft"), (openai_desk, "openai_empty")])
+def test_a_draft_with_no_text_is_a_bad_reply(make, name):
+    desk, _ = make(name)
+    with pytest.raises(DeskError) as raised:
+        desk.draft(TEXT)
+    assert raised.value.kind == "bad_reply"
+
+
+@pytest.mark.parametrize(
+    ("make", "name", "kind"),
+    [
+        (anthropic_desk, "anthropic_overloaded_midway", "unavailable"),
+        (openai_desk, "openai_streamed_refusal", "refused"),
+    ],
+)
+def test_a_stream_that_fails_or_refuses_says_which(make, name, kind):
+    desk, _ = make(name)
+    with pytest.raises(DeskError) as raised:
+        list(desk.stream(TEXT))
+    assert raised.value.kind == kind
+
+
+def test_the_triage_asks_for_the_schema_the_sdk_would_send():
+    desk, sent = anthropic_desk("triaged")
+    desk.triage(TEXT)
+    sent_format = json.loads(sent[0].content)["output_config"]["format"]
+    assert sent_format == {"type": "json_schema", "schema": anthropic.transform_schema(Triage)}

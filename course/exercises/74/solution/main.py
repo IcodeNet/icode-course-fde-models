@@ -94,6 +94,7 @@ RULES = {
     "a cut-off reply is a bad reply": "cut_off",
     "a reply that is not a triage is a bad reply": "not_a_triage",
     "a stream that fails raises our error": "stream_fails",
+    "an empty reply is a bad reply": "empty",
 }
 
 
@@ -167,7 +168,8 @@ class LiteLLMDesk:
 
     def draft(self, text: str) -> Draft:
         """`litellm.completion` with model_id, the messages and MAX_TOKENS, inside litellm_errors, judged by
-        check_finish. Return Draft(<the first choice's content>, <the provider>, <the model>)."""
+        check_finish. Return Draft(<the first choice's content>, <the provider>, <the model>), or DeskError("bad_reply",
+        ...) when that content is empty or only spaces."""
         with litellm_errors(self.provider):
             response = litellm.completion(
                 model=model_id(self.provider, self.model),
@@ -177,7 +179,10 @@ class LiteLLMDesk:
             )
         choice = response.choices[0]
         check_finish(self.provider, choice.finish_reason)
-        return Draft(choice.message.content or "", self.provider, self.model)
+        text = choice.message.content or ""
+        if not text.strip():
+            raise DeskError("bad_reply", self.provider, "the reply holds no draft")
+        return Draft(text, self.provider, self.model)
 
     def stream(self, text: str) -> Iterator[str]:
         """The reply's text as it arrives, from `litellm.completion(..., stream=True)`, then check_finish. Given."""
@@ -225,6 +230,7 @@ SCENARIOS: dict[str, Any] = {
     "cut_off": finished("Hello, I am sorry about", "length"),
     "not_a_triage": '{"intent": "car park", "urgent": "yes"}',
     "stream_fails": "Exception: mock_streaming_error",
+    "empty": finished("", "stop"),
 }
 
 
@@ -247,8 +253,8 @@ def raises_kind(call: Callable[[], object], kind: Kind | None) -> bool:
 
 def kept(rule: str, make: Make) -> bool:
     """Step 7.2's contract, unchanged: whether a desk keeps one rule of RULES. Given."""
-    desk = make(RULES[rule])
     try:
+        desk = make(RULES[rule])
         if rule == "triage returns a Triage":
             triage = desk.triage(TEXT)
             return type(triage) is Triage and triage == SORTED
@@ -270,6 +276,7 @@ def kept(rule: str, make: Make) -> bool:
         "a wrong key is rejected": "rejected",
         "a refusal is refused": "refused",
         "a cut-off reply is a bad reply": "bad_reply",
+        "an empty reply is a bad reply": "bad_reply",
     }
     if rule in kinds:
         return raises_kind(lambda: desk.draft(TEXT), kinds[rule])

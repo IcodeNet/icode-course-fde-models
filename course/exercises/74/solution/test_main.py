@@ -1,11 +1,16 @@
 """Tests for step 7.3. Every LiteLLM call passes mock_response, so LiteLLM builds the reply itself: no network, no
 key, no cost."""
 
-import litellm
-import openai
-import pytest
+import os
 
-from main import (
+# Before LiteLLM is imported, as main.py does, so that importing it here fetches nothing from the internet.
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
+import litellm  # noqa: E402
+import openai  # noqa: E402
+import pytest  # noqa: E402
+
+from main import (  # noqa: E402
     REPLY,
     SORTED,
     TEXT,

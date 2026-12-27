@@ -2030,7 +2030,7 @@ PLANTED = [
     (
         "70",
         "a provider type leaks out: the draft is the SDK's message",
-        "        return Draft(\n"
+        "        return whole_draft(\n"
         '            "".join(block.text for block in message.content if block.type == "text"),'
         " self.provider, self.model\n"
         "        )",
@@ -2052,9 +2052,11 @@ PLANTED = [
     ),
     (
         "70",
-        "a refusal or a cut-off triage not checked",
-        "        check_stop(self.provider, message.stop_reason)\n        if message.parsed_output is None:",
-        "        if message.parsed_output is None:",
+        "a refusal or a cut-off triage not checked before its text is read",
+        "        check_stop(self.provider, message.stop_reason)\n"
+        "        with mapped_errors(self.provider):\n"
+        "            return Triage",
+        "        with mapped_errors(self.provider):\n            return Triage",
     ),
     (
         "70",
@@ -2069,6 +2071,24 @@ PLANTED = [
         "the model written in code, not taken from the settings",
         "    return OpenAIDesk(openai_client, settings.model)",
         '    return OpenAIDesk(openai_client, "gpt-6.2-sol-mini")',
+    ),
+    (
+        "70",
+        "an overload inside a stream called a rejected request",
+        '        return "unavailable" if error_type in BUSY_TYPES else "rejected"',
+        '        return "rejected"',
+    ),
+    (
+        "70",
+        "a refusal on a completed stream missed",
+        "                    check_response(self.provider, event.response)\n",
+        "",
+    ),
+    (
+        "70",
+        "an empty draft accepted",
+        "    if not text.strip():\n        raise DeskError(",
+        "    if False:\n        raise DeskError(",
     ),
     (
         "72",
@@ -2111,6 +2131,12 @@ PLANTED = [
         "",
     ),
     (
+        "72",
+        "a factory that cannot build the desk stops the contract",
+        "    try:\n        desk = make(RULES[rule])\n",
+        "    desk = make(RULES[rule])\n    try:\n",
+    ),
+    (
         "74",
         "a provider prefix missing",
         '    return f"{provider}/{model}"',
@@ -2145,14 +2171,22 @@ PLANTED = [
         "a cut-off draft accepted",
         "        choice = response.choices[0]\n"
         "        check_finish(self.provider, choice.finish_reason)\n"
-        "        return Draft(",
-        "        choice = response.choices[0]\n        return Draft(",
+        '        text = choice.message.content or ""',
+        '        choice = response.choices[0]\n        text = choice.message.content or ""',
     ),
     (
         "74",
         "a triage trusted without validation",
         '            return Triage.model_validate_json(choice.message.content or "")',
         '            return Triage.model_construct(**json.loads(choice.message.content or "{}"))',
+    ),
+    (
+        "74",
+        "an empty draft accepted",
+        "        if not text.strip():\n"
+        '            raise DeskError("bad_reply", self.provider, "the reply holds no draft")\n'
+        "        return Draft(text, self.provider, self.model)",
+        "        return Draft(text, self.provider, self.model)",
     ),
     (
         "76",
@@ -2169,8 +2203,8 @@ PLANTED = [
     (
         "76",
         "a cut-off draft accepted",
-        "        check_done(self.provider, response.done_reason)\n        return Draft(",
-        "        return Draft(",
+        '        check_done(self.provider, response.done_reason)\n        text = response.message.content or ""',
+        '        text = response.message.content or ""',
     ),
     (
         "76",
@@ -2183,6 +2217,14 @@ PLANTED = [
         "a wrong triage counted as agreed",
         "        if triage == case.expected:",
         "        if triage is not None:",
+    ),
+    (
+        "76",
+        "an empty draft accepted",
+        "        if not text.strip():\n"
+        '            raise DeskError("bad_reply", self.provider, "the reply holds no draft")\n'
+        "        return Draft(text, self.provider, self.model)",
+        "        return Draft(text, self.provider, self.model)",
     ),
 ]
 

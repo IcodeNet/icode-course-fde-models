@@ -26,6 +26,9 @@ export const LIBRARIES = {
   httpx2: "httpx2",
   pydantic: "pydantic",
   packaging: "packaging",
+  // Module 7's clients. A checkout set up before Module 7 lacks them until `npm run setup` runs again.
+  litellm: "litellm",
+  ollama: "ollama",
 };
 // Ollama is optional: no test needs it. It runs a free model on this computer for a learner who wants to try a real
 // one, and `npm run local-model` prepares it. 11434 is Ollama's own default port.
@@ -104,6 +107,8 @@ function setup() {
 }
 
 const IMPORT_CHECK = [
+  // LiteLLM fetches a price list from the internet when it is imported, unless told to keep to its own copy.
+  "import os; os.environ.setdefault('LITELLM_LOCAL_MODEL_COST_MAP', 'True')",
   `import importlib.metadata as m, pytest, mypy, ${Object.values(LIBRARIES).join(", ")}`,
   `print(' '.join(f'{n}={m.version(n)}' for n in ${JSON.stringify(["pytest", ...TOOLS, ...Object.keys(LIBRARIES)]).replaceAll('"', "'")}))`,
 ].join("; ");
