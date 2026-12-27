@@ -123,8 +123,10 @@ def ollama_errors(provider: str) -> Iterator[None]:
     a stream; a stream that cannot connect, a timeout, or a connection that breaks halfway through a reply raise
     httpx's own errors, all kinds of `httpx.TransportError`. Both mean Ollama could not be reached or did not answer:
     "unavailable". A reply that arrives but is not JSON (a body, or a line of a stream) makes the client raise
-    `json.JSONDecodeError`: "bad_reply". It raises `ollama.ResponseError`, with the HTTP status, when it answers with
-    an error (and a status of -1 for an error inside a stream).
+    `json.JSONDecodeError`: "bad_reply". A reply that is JSON of the wrong shape (a `content` that is a number, say)
+    makes the client's own Pydantic models raise `pydantic.ValidationError`: "bad_reply" too. It raises
+    `ollama.ResponseError`, with the HTTP status, when it answers with an error (and a status of -1 for an error
+    inside a stream).
     """
     try:
         yield
@@ -132,6 +134,8 @@ def ollama_errors(provider: str) -> Iterator[None]:
         raise DeskError("unavailable", provider, type(error).__name__) from error
     except json.JSONDecodeError as error:
         raise DeskError("bad_reply", provider, "the reply is not JSON") from error
+    except ValidationError as error:
+        raise DeskError("bad_reply", provider, "the reply is not in Ollama's shape") from error
     except ollama.ResponseError as error:
         raise DeskError(kind_of_status(error.status_code), provider, f"status {error.status_code}") from error
 

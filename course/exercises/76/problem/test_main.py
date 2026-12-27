@@ -161,3 +161,60 @@ def test_a_reply_that_is_not_json_is_a_bad_reply_and_does_not_stop_a_count(metho
     assert raised.kind == "bad_reply"
     if method == "triage":
         assert score(desk, [Case(TEXT, SORTED)]) == Score(agreed=0, wrong=0, failed=1)
+
+
+@pytest.mark.parametrize("method", ["triage", "draft", "stream"])
+def test_a_reply_of_the_wrong_shape_is_a_bad_reply_and_does_not_stop_a_count(method):
+    import httpx
+    import ollama
+
+    # JSON, but `content` is a number: the client's own models refuse it before the adapter reads a word.
+    line = {"model": MODEL, "created_at": "2027-01-15T07:30:00Z", "message": {"role": "assistant", "content": 5}}
+
+    def misshapen(request):
+        if method == "stream":
+            return httpx.Response(200, content=(json.dumps({**line, "done": False}) + "\n").encode())
+        return httpx.Response(200, json={**line, "done": True, "done_reason": "stop"})
+
+    desk = OllamaDesk(ollama.Client(host=OLLAMA_URL, transport=httpx.MockTransport(misshapen)))
+    try:
+        result = getattr(desk, method)(TEXT)
+        if method == "stream":
+            list(result)
+    except Exception as error:
+        raised = error
+    else:
+        pytest.fail("no error raised")
+    assert isinstance(raised, DeskError), f"{type(raised).__name__} left the adapter"
+    assert raised.kind == "bad_reply"
+    if method == "triage":
+        assert score(desk, [Case(TEXT, SORTED)]) == Score(agreed=0, wrong=0, failed=1)
+
+
+def test_a_stream_cut_off_by_the_token_limit_is_a_bad_reply():
+    import httpx
+    import ollama
+
+    def cut_off(request):
+        lines = [
+            {
+                "model": MODEL,
+                "created_at": "2027-01-15T07:30:00Z",
+                "message": {"role": "assistant", "content": "Hello, "},
+            },
+            {
+                "model": MODEL,
+                "created_at": "2027-01-15T07:30:01Z",
+                "message": {"role": "assistant", "content": ""},
+                "done": True,
+                "done_reason": "length",
+            },
+        ]
+        return httpx.Response(200, content="".join(json.dumps({"done": False, **i}) + "\n" for i in lines).encode())
+
+    desk = OllamaDesk(ollama.Client(host=OLLAMA_URL, transport=httpx.MockTransport(cut_off)))
+    pieces = []
+    with pytest.raises(DeskError) as raised:
+        for piece in desk.stream(TEXT):
+            pieces.append(piece)
+    assert raised.value.kind == "bad_reply" and pieces == ["Hello, "]

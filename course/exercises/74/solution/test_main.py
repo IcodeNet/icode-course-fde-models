@@ -177,3 +177,13 @@ def test_a_stream_chunk_with_no_choice_is_skipped(monkeypatch):
     except IndexError:
         pytest.fail("a chunk with no choice broke the stream")
     assert pieces == ["Hello"]
+
+
+def test_an_openai_error_with_no_status_is_unavailable():
+    import httpx2
+
+    error = openai.APIError("no status", httpx2.Request("POST", "https://example.invalid/v1/chat"), body=None)
+    assert not hasattr(error, "status_code")
+    with pytest.raises(DeskError) as raised, litellm_errors("anthropic"):
+        raise error
+    assert raised.value.kind == "unavailable" and raised.value.__cause__ is error
