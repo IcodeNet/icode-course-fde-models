@@ -81,10 +81,15 @@ def test_both_desks_stream_plain_text():
 def test_a_provider_error_becomes_our_error_for_both_triage_and_draft(make, name, kind):
     for method in ("triage", "draft"):
         desk, _ = make(name)
-        with pytest.raises(DeskError) as raised:
+        try:
             getattr(desk, method)(TEXT)
-        assert raised.value.kind == kind and raised.value.provider == desk.provider
-        assert not isinstance(raised.value, (anthropic.APIError, openai.APIError))
+        except Exception as error:
+            raised = error
+        else:
+            pytest.fail("no error raised")
+        assert isinstance(raised, DeskError), f"{type(raised).__name__} left the adapter"
+        assert raised.kind == kind and raised.provider == desk.provider
+        assert not isinstance(raised, (anthropic.APIError, openai.APIError))
 
 
 @pytest.mark.parametrize(

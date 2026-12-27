@@ -41,7 +41,7 @@ def test_a_triage_asks_for_the_schema_and_returns_our_triage():
     assert type(triage) is Triage and triage == SORTED
     body = json.loads(sent[0].content)
     assert str(sent[0].url) == f"{OLLAMA_URL}/api/chat"
-    assert (body["model"], body["format"]) == (MODEL, Triage.model_json_schema())
+    assert (body["model"], body.get("format")) == (MODEL, Triage.model_json_schema())
     assert body["messages"][-1] == {"role": "user", "content": TEXT}
 
 
@@ -101,7 +101,10 @@ def test_score_counts_agreed_wrong_and_failed_once_each():
 def test_a_failed_triage_does_not_stop_the_count():
     cases = [Case(TEXT, SORTED)] * 3
     client, _ = recorded_ollama("not_a_triage", "busy", "triaged")
-    result = score(OllamaDesk(client), cases)
+    try:
+        result = score(OllamaDesk(client), cases)
+    except DeskError:
+        pytest.fail("a failed triage stopped the count")
     assert (result.failed, result.agreed, result.total) == (2, 1, 3)
 
 

@@ -50,7 +50,11 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 6.4 | Prompt caching | The part every call shares, read from the cache | One cache marker on the hotel's pack, a steady prefix and one cache key | Written |
 | 6.5 | Batches for work that can wait | Work nobody waits for, in one batch within a day | The overnight re-triage, polled with a limit and read back by custom id | Written |
 | 6.6 | Recap | What Module 6 solved | | Written |
-| 7 | Switching providers | An interface of our own, LiteLLM and Ollama, and tests that every provider passes | | Planned |
+| 7.1 | An interface of our own | One `Protocol` in the hotel's words, an adapter per SDK, the provider chosen in settings | Two adapters that return only the hotel's types and raise only its own error | Written |
+| 7.2 | Contract tests: every adapter passes the same tests | The interface's promises written once and checked for every adapter | A contract of nine rules, tested itself with adapters broken on purpose | Written |
+| 7.3 | LiteLLM as an adapter | What a gateway adds, what it hides, and what it costs to depend on one | A LiteLLM adapter tested with `mock_response`, held to the contract, pinned with hashes | Written |
+| 7.4 | A free local model with Ollama | A local model through the same interface, measured before it is trusted | An Ollama adapter that validates every reply, and a score against a hosted model on a recorded set | Written |
+| 7.5 | Recap | What Module 7 solved | | Written |
 | 8 | Capstone (advanced) | The acme-hotels guest message assistant | | Planned |
 
 The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module.

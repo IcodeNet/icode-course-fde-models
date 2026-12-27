@@ -154,19 +154,19 @@ Retries and fallbacks keep the assistant answering; every answer costs money. Th
 
 What each provider charges for a cache write, a cache read and a batch request, and whether each has a shortest prefix it will cache, are **open**: the module states no price and no minimum, the tests use invented prices, and the lessons send the learner to each provider's pricing and caching pages. Whether OpenAI caches without being asked is answered by the pinned SDK (below). That newer OpenAI models, `gpt-6.2` among them, do not cache the Responses API's top-level `instructions` field is not in the SDK: it is reported in web search results only (titles of OpenAI's caching guide, a blog post and several projects' issues), and is **to check**; step 6.4 states it as unconfirmed, and its code puts the pack at the start of `input`, which does not depend on it. That a token count made before a call can differ from the billed `usage` is stated as a hedge, not a figure. The shape of an OpenAI batch output line (`custom_id`, `response` with `status_code`, `request_id` and `body`, or `error`) is not typed in openai 3.76.1: the recording follows the shape OpenAI's batch guide gives, which was not read for this module's PR, and is **to check** against that guide.
 
-### Module 7 · Switching providers
+### Module 7 · Switching providers (written)
 
 Modules 1 to 6 have two providers in every step. This module puts one interface of our own in front of them, so the hotel can change provider, or run on a free local model, without changing its code.
 
 | Step | ID | Title | Goal | Libraries | Planted bugs |
 |---|---|---|---|---|---|
-| 7.1 | `70` | An interface of our own | A `Protocol` for "sort a message, draft a reply, stream it", with an Anthropic adapter and an OpenAI adapter; the provider chosen in settings | anthropic, openai, pydantic | Provider types leaking out of the adapter |
-| 7.2 | `72` | Contract tests: every adapter passes the same tests | One parametrised suite run against every adapter, on recorded replies | pytest | An adapter that passes only its own tests |
-| 7.3 | `74` | LiteLLM as an adapter | `litellm.completion` and `litellm.responses` with a provider prefix, tested with `mock_response`; what a gateway adds and what it hides; why it is pinned exactly | litellm | A provider prefix missing; errors not mapped to ours |
-| 7.4 | `76` | A free local model with Ollama | The Ollama Python client, and the same SDK code pointed at Ollama's compatible endpoints; what a small local model does worse, measured on the step's recorded set | ollama | A local model trusted to keep a schema without validation |
+| 7.1 | `70` | An interface of our own | A `Protocol` for "sort a message, draft a reply, stream it" in the hotel's types (step 2.1's `Triage`, a `Draft`, plain text), an Anthropic adapter and an OpenAI adapter that return only those types and raise only `DeskError` with a kind (`unavailable`, `rejected`, `refused`, `bad_reply`); the provider chosen in settings | anthropic, openai, pydantic, pydantic-settings | Provider types leaking out of the adapter; an SDK error escaping; a refusal or cut-off triage not checked; the provider in the settings ignored; the model written in code |
+| 7.2 | `72` | Contract tests: every adapter passes the same tests | The interface's promises written once as nine rules, played in the same scenarios for every adapter on recorded replies; the contract tested itself with adapters broken on purpose | pytest | An adapter that passes only its own tests; any exception counted as ours; the kind not compared; a desk's exception stopping the contract; a rule left out; non-plain text accepted |
+| 7.3 | `74` | LiteLLM as an adapter | `litellm.completion` with a provider prefix, tested with `mock_response`; LiteLLM's OpenAI-shaped errors mapped to ours; what a gateway adds and what it hides; why it is pinned exactly, with hashes; held to the same contract | litellm | A provider prefix missing; errors not mapped to ours; a content-policy refusal called rejected; a cut-off draft accepted; a triage trusted without validation |
+| 7.4 | `76` | A free local model with Ollama | The Ollama Python client behind the interface (step 1.3 already points the SDKs at Ollama's compatible endpoints); the schema asked for and then validated; the contract kept but for the refusal a local model cannot signal, stated in a test; a local and a hosted model scored on an invented recorded set | ollama | A local model trusted to keep a schema without validation; the schema never asked for; a cut-off draft accepted; a failed triage stopping the count; a wrong triage counted as agreed |
 | 7.5 | `79` | Recap: what we learned | | | |
 
-**LiteLLM is pinned exactly and installed only from the lock.** It is a known supply-chain target: compromised releases of it have been published on PyPI ([InfoQ](https://www.infoq.com/news/2026/03/litellm-supply-chain-attack/); which versions, and whether any later release is affected, are **to check** before step 7.3 is written). Its wheel is large (about 180 MB, with boto3, tokenizers and huggingface-hub among its requirements, from [its PyPI metadata](https://pypi.org/project/litellm/1.115.1/)), so it joins `requirements.lock` only when Module 7 is written. Whether to install it with hashes (`--require-hashes`) is a decision for that PR.
+**LiteLLM is pinned exactly, with a hash for every file, and installed only from the lock.** `requirements.lock` is compiled with `--generate-hashes`, so `npm run setup`'s `pip install -r requirements.lock` checks the hash of every file of every package. LiteLLM is a known supply-chain target: compromised releases were published on PyPI twice in 2026. What was found, by web search only, with no page read: an advisory titled for 1.82.7 and 1.82.8 (March), and reports titled for 1.107.0 (October), among them LiteLLM's own incident page. PyPI lists no 1.82.7 or 1.82.8 and holds no files for 1.107.0. No result named 1.113.7, the pinned release (18 Dec 2026, after both incidents, and a week old when chosen over 1.115.1 of 25 Dec). That 1.113.7 is clear of both is therefore **to check** against the advisory databases (OSV, the GitHub advisory, Snyk); the absence of a report is not a check. Its wheel is over 50 MB, with boto3, tokenizers, huggingface-hub and aiohttp among its requirements; the course's environment is about 470 MB with it.
 
 ### Module 8 · Capstone (advanced): the acme-hotels guest message assistant
 
@@ -230,7 +230,7 @@ Pinned exactly in `pyproject.toml` and `requirements.lock`, as course 1 does. Th
 | uvicorn | 0.58.0 | when a step runs the service on a port | course 1's pins |
 | pydantic-settings | 2.16.4 | Module 5 | course 1's pins |
 | structlog | 26.1.0 | Module 5 | course 1's pins |
-| litellm | 1.115.1 (25 Dec 2026) | Module 7 | [PyPI](https://pypi.org/project/litellm/1.115.1/) |
+| litellm | 1.113.7 (18 Dec 2026) | Module 7 | [PyPI](https://pypi.org/project/litellm/1.113.7/) |
 | ollama | 0.6.5 (3 Dec 2026) | Module 7 | [PyPI](https://pypi.org/project/ollama/0.6.5/), [repository](https://github.com/ollama/ollama-python) |
 
 ## Items to check gate their module
@@ -339,6 +339,19 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 
 - The rate-limit header names and formats: **open** (above).
 - How each provider counts a request that is retried, or a stream cut at a deadline, against the rate limit and the bill: **open**, and stated nowhere as fact; Module 6, now written, counts only from what the code receives.
+
+**Module 7's facts**, from litellm 1.113.7 and ollama 0.6.5 (wheels from `pip download --no-deps`, read with `python -I`), each tested in `tests/test_sdks.py` or quoted there from the installed package's source:
+
+- Every LiteLLM error used is a kind of the OpenAI SDK's (`RateLimitError`, `ServiceUnavailableError`, `InternalServerError`, `AuthenticationError`, `ContentPolicyViolationError` and `ContextWindowExceededError` are `openai.APIStatusError`s; `ContentPolicyViolationError` is a `BadRequestError`; `APIConnectionError` is `openai.APIConnectionError`).
+- `mock_response` builds the reply, or raises the named error, without a call ("Generate a mock completion response for testing or debugging purposes"); a model LiteLLM does not know needs its provider prefix, or it raises "LLM Provider NOT provided"; `litellm.responses` takes `mock_response` too.
+- LiteLLM refreshes its price list "at import on a background thread", and `LITELLM_LOCAL_MODEL_COST_MAP=True` turns that off.
+- The Ollama client is built on httpx (not httpx2), reads `OLLAMA_HOST` and `OLLAMA_API_KEY`, raises the built-in `ConnectionError` when Ollama is not running, and takes a JSON schema as `chat`'s `format`.
+
+**Module 7's items to check, and their state.**
+
+- That litellm 1.113.7 is clear of the March and October 2026 compromises: **to check** (above).
+- Which versions the March incident affected: from an advisory's title only (1.82.7 and 1.82.8), **to check**.
+- That Ollama's model gives no refusal signal: stated from the client's types (a `done_reason`, no refusal field), not from Ollama's documentation, which was not read.
 
 ## Departures from fde-track.md
 

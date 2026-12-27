@@ -2027,6 +2027,163 @@ PLANTED = [
         '    return {custom_id: found.get(custom_id, NotDone("no result")) for custom_id in submitted}',
         '    return {**found, **{custom_id: found.get(custom_id, NotDone("no result")) for custom_id in submitted}}',
     ),
+    (
+        "70",
+        "a provider type leaks out: the draft is the SDK's message",
+        "        return Draft(\n"
+        '            "".join(block.text for block in message.content if block.type == "text"),'
+        " self.provider, self.model\n"
+        "        )",
+        "        return message  # type: ignore[return-value]",
+    ),
+    (
+        "70",
+        "an SDK error escapes the adapter",
+        "        with mapped_errors(self.provider):\n"
+        "            response = self.client.responses.create(\n"
+        "                model=self.model, instructions=SYSTEM, input=text,"
+        " max_output_tokens=MAX_TOKENS, store=False\n"
+        "            )",
+        "        if True:\n"
+        "            response = self.client.responses.create(\n"
+        "                model=self.model, instructions=SYSTEM, input=text,"
+        " max_output_tokens=MAX_TOKENS, store=False\n"
+        "            )",
+    ),
+    (
+        "70",
+        "a refusal or a cut-off triage not checked",
+        "        check_stop(self.provider, message.stop_reason)\n        if message.parsed_output is None:",
+        "        if message.parsed_output is None:",
+    ),
+    (
+        "70",
+        "the provider in the settings ignored",
+        "        return AnthropicDesk(anthropic_client, settings.model)\n"
+        "    return OpenAIDesk(openai_client, settings.model)",
+        "        return AnthropicDesk(anthropic_client, settings.model)\n"
+        "    return AnthropicDesk(anthropic_client, settings.model)",
+    ),
+    (
+        "70",
+        "the model written in code, not taken from the settings",
+        "    return OpenAIDesk(openai_client, settings.model)",
+        '    return OpenAIDesk(openai_client, "gpt-6.2-sol-mini")',
+    ),
+    (
+        "72",
+        "an adapter that passes only its own tests",
+        '    if any(part.type == "refusal" for item in response.output if item.type == "message"'
+        " for part in item.content):\n"
+        '        raise DeskError("refused", provider, "refusal")',
+        '    if any(part.type == "refusal" for item in response.output if item.type == "message"'
+        " for part in item.content):\n"
+        '        raise DeskError("bad_reply", provider, "refusal")',
+    ),
+    (
+        "72",
+        "any exception counted as our error",
+        "    except Exception:\n        return False\n    return False",
+        "    except Exception:\n        return True\n    return False",
+    ),
+    (
+        "72",
+        "the error's kind not compared",
+        "        return kind is None or error.kind == kind",
+        "        return True",
+    ),
+    (
+        "72",
+        "a desk's exception stops the contract",
+        "    except Exception:\n        return False\n    kinds",
+        "    except ZeroDivisionError:\n        return False\n    kinds",
+    ),
+    (
+        "72",
+        "a rule left out of the contract",
+        "    return [rule for rule in RULES if not kept(rule, make)]",
+        "    return [rule for rule in list(RULES)[:-1] if not kept(rule, make)]",
+    ),
+    (
+        "72",
+        "a draft whose text is not plain text accepted",
+        "                and type(draft.text) is str\n",
+        "",
+    ),
+    (
+        "74",
+        "a provider prefix missing",
+        '    return f"{provider}/{model}"',
+        "    return model",
+    ),
+    (
+        "74",
+        "errors not mapped to ours",
+        "        with litellm_errors(self.provider):\n"
+        "            response = litellm.completion(\n"
+        "                model=model_id(self.provider, self.model),\n"
+        "                messages=self.messages(text),\n"
+        "                max_tokens=MAX_TOKENS,\n"
+        "                **self.extra,\n"
+        "            )",
+        "        if True:\n"
+        "            response = litellm.completion(\n"
+        "                model=model_id(self.provider, self.model),\n"
+        "                messages=self.messages(text),\n"
+        "                max_tokens=MAX_TOKENS,\n"
+        "                **self.extra,\n"
+        "            )",
+    ),
+    (
+        "74",
+        "a content-policy refusal called a rejected request",
+        '        raise DeskError("refused", provider, type(error).__name__) from error',
+        '        raise DeskError("rejected", provider, type(error).__name__) from error',
+    ),
+    (
+        "74",
+        "a cut-off draft accepted",
+        "        choice = response.choices[0]\n"
+        "        check_finish(self.provider, choice.finish_reason)\n"
+        "        return Draft(",
+        "        choice = response.choices[0]\n        return Draft(",
+    ),
+    (
+        "74",
+        "a triage trusted without validation",
+        '            return Triage.model_validate_json(choice.message.content or "")',
+        '            return Triage.model_construct(**json.loads(choice.message.content or "{}"))',
+    ),
+    (
+        "76",
+        "a local model trusted to keep a schema without validation",
+        '            return Triage.model_validate_json(response.message.content or "")',
+        '            return Triage.model_construct(**json.loads(response.message.content or "{}"))',
+    ),
+    (
+        "76",
+        "the schema never asked for",
+        "                format=Triage.model_json_schema(),\n",
+        "",
+    ),
+    (
+        "76",
+        "a cut-off draft accepted",
+        "        check_done(self.provider, response.done_reason)\n        return Draft(",
+        "        return Draft(",
+    ),
+    (
+        "76",
+        "a failed triage stops the count",
+        "        except DeskError:\n            failed += 1",
+        "        except ZeroDivisionError:\n            failed += 1",
+    ),
+    (
+        "76",
+        "a wrong triage counted as agreed",
+        "        if triage == case.expected:",
+        "        if triage is not None:",
+    ),
 ]
 
 

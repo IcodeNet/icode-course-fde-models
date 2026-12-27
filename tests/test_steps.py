@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import anthropic
+import ollama
 import openai
 import pydantic
 import pytest
@@ -280,6 +281,10 @@ BODIES = {
 
 
 def check_body(step, name, body):
+    if "done" in body and "message" in body:
+        # An Ollama /api/chat reply, read by the Ollama client's own type.
+        ollama.ChatResponse.model_validate(body)
+        return
     if set(body) == {"input_tokens"}:
         anthropic.types.MessageTokensCount.model_validate(body, strict=False)
         return
@@ -295,6 +300,12 @@ def check_lines(step, name, lines):
     """A recorded JSONL file: Anthropic batch results, read with the SDK's type, or OpenAI batch output lines, whose
     shape the pinned SDK does not type, so only their ids and any Response body are checked."""
     for line in lines:
+        if "done" in line:
+            ollama.ChatResponse.model_validate(line)
+            continue
+        if set(line) == {"error"}:
+            assert isinstance(line["error"], str), f"{step}: {name}"
+            continue
         if "result" in line:
             item = anthropic.types.messages.MessageBatchIndividualResponse.model_validate(line, strict=False)
             if item.result.type == "succeeded":
@@ -324,8 +335,9 @@ def test_every_recorded_reply_has_the_shape_the_sdk_reads(step):
         elif reply["status"] == 200:
             check_body(step, name, reply["body"])
         else:
-            body = reply["body"]
-            assert body["error"].get("type") or body["error"].get("code"), f"{step}: {name}"
+            error = reply["body"]["error"]
+            # Ollama's error body is {"error": "<words>"}; the providers' give an object with a type or a code.
+            assert (isinstance(error, str) and error) or error.get("type") or error.get("code"), f"{step}: {name}"
         for header in ("request-id", "x-request-id"):
             if header in reply.get("headers", {}):
                 assert reply["headers"][header].startswith("req_acme_"), f"{step}: {name} {header}"

@@ -33,6 +33,8 @@ dependencies = [
 # tests run from its own folder, through Icode Workshop.
 testpaths = ["tests"]
 addopts = "-q"
+# LiteLLM builds Pydantic models of its own as it is imported, and Pydantic warns about some of them.
+filterwarnings = ["ignore::UserWarning:pydantic._internal._generate_schema"]
 
 [tool.ruff]
 line-length = 120

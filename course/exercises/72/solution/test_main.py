@@ -162,7 +162,11 @@ def test_each_mistake_is_caught_by_the_rules_it_breaks(make, broken):
 
 
 def test_a_desk_that_raises_anything_else_breaks_every_rule_and_the_check_does_not_crash():
-    assert contract_failures(anthropic_as(Explodes)) == list(RULES)
+    try:
+        failures = contract_failures(anthropic_as(Explodes))
+    except RuntimeError:
+        pytest.fail("the contract stopped on the desk's exception instead of reporting it")
+    assert failures == list(RULES)
 
 
 # raises_kind on its own.
