@@ -55,7 +55,7 @@ answer: >-
   that needs a real model and a measurement.
 explanation: >-
   The two are different tests. Measuring how well a model and prompt answer is the work of the prompt engineering course
-  and the planned course 5 on eval gates; this course makes the code around the call correct.
+  and course 5, Eval gates and production monitoring; this course makes the code around the call correct.
 ```
 
 ## Further reading
@@ -64,5 +64,6 @@ explanation: >-
 - [httpx2](https://github.com/pydantic/httpx2), the HTTP library under both SDKs, with its `MockTransport`
 - [packaging: version handling](https://packaging.pypa.io/en/stable/version.html), how `Version` orders releases and pre-releases
 - [Pydantic: strict mode](https://pydantic.dev/docs/validation/latest/concepts/strict_mode/), why `"yes"` is not read as `True`
+- [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) and [course 5, Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals), where answers are measured
 
 **Next:** Module 1 makes the same request with both SDKs, the Messages API and the Responses API, and records real replies for the tests.

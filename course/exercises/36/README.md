@@ -36,7 +36,7 @@ Three things this rule does not allow, whatever the conversation says:
 - **The model saying it is done.** The draft says the request was passed on, because that is what happened. A draft that says otherwise is still only a draft: nothing is sent to the guest automatically, and in the capstone a person will approve, edit or reject every draft (step 8.5).
 - **A proposal for another guest's booking.** It is refused before it reaches the queue, as a read of it is in step 3.3.
 
-**Where this stops.** One bounded loop, with read tools and one queued change, is as far as this module goes. Agents that plan over many tools, and MCP servers that offer a customer's systems as tools, are the work of [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) and the planned course 3, MCP servers and agent skills for customer systems; both keep these two rules: caps in code, and changes approved by a person.
+**Where this stops.** One bounded loop, with read tools and one queued change, is as far as this module goes. Agents that plan over many tools, and MCP servers that offer a customer's systems as tools, are the work of [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) and [course 3, MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents); both keep these two rules: caps in code, and changes approved by a person.
 
 ## Check questions
 

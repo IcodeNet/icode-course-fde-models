@@ -20,7 +20,7 @@ Modules 1 to 7 each solve one part of calling a model: the request, the shape of
 
 **The release bar, written as tests.** `RELEASE_BAR` lists invented guest messages, each with the outcome it must have: a draft that cites at least the passages named, or a person. `release_failures(answer, cases)` runs an assistant over every case and returns one line for each case it gets wrong. An error from the assistant is one more failure, and the check goes on, as step 7.2's contract does. The test that matters most is the one that stays: `release_failures(recorded_assistant(pack), RELEASE_BAR) == []`. Every later step of this module puts more of the assistant in front of that same check, and a later step of this module grows the bar to about a hundred recorded conversations.
 
-**What the bar cannot show.** The drafts here are invented, so the bar tests the code's rules, not a model's answers. Whether a real model's drafts are good enough is measured on real replies, which course 5, eval gates and production monitoring (planned), turns into gates.
+**What the bar cannot show.** The drafts here are invented, so the bar tests the code's rules, not a model's answers. Whether a real model's drafts are good enough is measured on real replies, which course 5, [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals), turns into gates.
 
 ## Check questions
 

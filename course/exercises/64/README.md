@@ -50,7 +50,7 @@ options:
   - "300"
 answer: "141"
 explanation: >-
-  The input is planned at the higher input price, 0.00075, leaving 0.00425, which pays for 141.67 output tokens at
+  The input is budgeted at the higher input price, 0.00075, leaving 0.00425, which pays for 141.67 output tokens at
   0.00003 each, rounded down.
 ```
 
