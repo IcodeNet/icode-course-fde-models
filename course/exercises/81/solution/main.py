@@ -523,6 +523,9 @@ SCENARIOS = {
     "refund": "I would like my money back for the second night.",
     "noise": "The room next door kept us awake all night.",
     "short": "The staff at the desk were short with me this morning.",
+    "gym": "Do you have a gym?",
+    "dog": "Can I bring my dog?",
+    "dog_extra": "Is there anything extra for a dog?",
 }
 
 

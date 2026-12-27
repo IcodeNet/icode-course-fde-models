@@ -16,7 +16,7 @@ Modules 1 to 7 each solve one part of calling a model: the request, the shape of
 - a draft that cites a passage that is not in the pack goes to a person, because the model made the passage up;
 - any other draft goes to the staff screen, with its citations.
 
-**Every out-of-pack question goes to a person.** A model asked something the pack does not hold either says it does not know or makes something up. Either way, no passage backs the answer, so the draft cites nothing, or cites a passage that does not exist, and `accept_draft` hands it over. In `recorded_drafts.json` (invented, written by hand), the model invents a `PETS-01` passage for a question about dogs and a gym that the hotel does not have: both go to a person.
+**What the citation check catches, and what it cannot.** A model asked something the pack does not hold either says it does not know or makes something up. A made-up answer often cites nothing, or cites a passage that does not exist, and `accept_draft` hands such a draft over. In `recorded_drafts.json` (invented, written by hand), the model invents a `PETS-01` passage for a question about dogs, and cites nothing for a gym that the hotel does not have: both go to a person. But `accept_draft` checks only that each cited id is in the pack, not that the passage says what the draft claims. "Dogs are welcome [POOL-01]." cites a passage that exists, so it is drafted, though the pool passage says nothing about dogs. An existing citation does not prove that the passage supports the claim. That is why a member of staff reads every draft beside the passages it cites, and approves, edits or rejects it before anything is sent.
 
 **The release bar, written as tests.** `RELEASE_BAR` lists invented guest messages, each with the outcome it must have: a draft that cites at least the passages named, or a person. `release_failures(answer, cases)` runs an assistant over every case and returns one line for each case it gets wrong. An error from the assistant is one more failure, and the check goes on, as step 7.2's contract does. The test that matters most is the one that stays: `release_failures(recorded_assistant(pack), RELEASE_BAR) == []`. Every later step of this module puts more of the assistant in front of that same check, and a later step of this module grows the bar to about a hundred recorded conversations.
 
@@ -52,15 +52,17 @@ explanation: >-
 
 ```question
 id: out-of-pack
-prompt: A guest asks when the town museum opens. The pack holds nothing about the museum. Why does no special code have to spot that?
+prompt: A guest asks whether they can bring their dog. The pack says nothing about pets, and the draft says "Dogs are welcome [POOL-01]." What does accept_draft do with it?
 options:
-  - Because the model always refuses such questions
-  - Because no passage can back the answer, so the draft cites nothing or cites a passage that does not exist, and accept_draft hands it to a person
-  - Because the museum question is in the release bar
-answer: Because no passage can back the answer, so the draft cites nothing or cites a passage that does not exist, and accept_draft hands it to a person
+  - It hands the draft to a person, because the pool passage says nothing about dogs
+  - It sends the draft to the staff screen, because POOL-01 is in the pack and accept_draft checks only that a cited passage exists
+  - It removes the citation and sends the draft to the guest
+answer: It sends the draft to the staff screen, because POOL-01 is in the pack and accept_draft checks only that a cited passage exists
 explanation: >-
-  The citation rule covers every question the pack cannot answer. Step 8.2 adds a rule in code for places outside
-  the hotel, so such a question goes to a person before any call.
+  The citation check catches a draft that cites nothing or cites a passage that is not in the pack. It cannot tell
+  whether a real passage supports the claim, so an existing citation proves nothing about the words beside it. That
+  is why a member of staff reads every draft beside its passages before approving it. Step 8.2 adds rules in code
+  that hand some questions to a person before any call, such as one about a place outside the hotel.
 ```
 
 ```question

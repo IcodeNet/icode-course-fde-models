@@ -26,7 +26,7 @@ A `DeskError` from either call, the triage or the draft, of any kind, goes to a 
 
 **Both providers, one interface.** `recorded_desk(provider, scenario)` builds step 7.1's `AnthropicDesk` or `OpenAIDesk` on invented recorded replies, a triage and then a draft. `answer` takes a `DeskModel` and never asks which provider it has, so every test of `answer` runs on both. The model sees the whole pack in its instructions here (`SYSTEM`); a later step of this module gives it a look-up tool instead.
 
-**What the tests count.** Each recorded desk records the requests it received. A refund or a question about the town museum must leave that list empty: "before any call" is checked, not assumed. A complaint the triage finds must leave exactly one request, the triage, so no draft is ever asked for. A draft call that fails leaves two, and a person still answers.
+**What the tests count.** Each recorded desk records the requests it received. A refund or a question about the town museum must leave that list empty: "before any call" is checked, not assumed. A complaint the triage finds must leave exactly one request, the triage, so no draft is ever asked for. A draft call that fails leaves two, and a person still answers. So does a draft that cites nothing, or cites a passage the model made up: `answer` must judge it with `accept_draft`. A draft that cites a made-up passage and also names a payment is handed over for its citation, because the citations are checked first.
 
 ## Check questions
 

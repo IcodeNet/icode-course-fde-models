@@ -2453,6 +2453,14 @@ PLANTED = [
         '        return HandedOver("the triage found a complaint")\n'
         "    draft = desk.draft(text)\n",
     ),
+    (
+        "81",
+        "the draft not judged by accept_draft, so a draft that cites nothing or an invented passage is drafted",
+        "    outcome = accept_draft(draft.text, pack)\n"
+        "    if isinstance(outcome, HandedOver):\n"
+        "        return outcome\n",
+        "    outcome = Drafted(draft.text, cited(draft.text))\n",
+    ),
 ]
 
 
