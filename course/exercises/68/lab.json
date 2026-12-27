@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Batches for work that can wait",
+  "description": "Send the overnight re-triage of the day's guest messages as one batch with each message's own id, poll it with a limit, and read the results of both providers' batch APIs back by custom id from every file they write, never by position, with every failed, cut-off or missing item kept for a person, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement anthropic_requests, wait_until_ended, anthropic_outcomes, openai_outcomes and openai_line in main.py, then run the tests."
+}

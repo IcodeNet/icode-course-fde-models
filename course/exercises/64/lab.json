@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Budgets per call, per guest and per day",
+  "description": "Check three budgets before each call, take max_tokens from the money left as an estimated cap, then shorten the reply, switch to a cheaper model or refuse, record the real cost afterwards and hand a reply cut off at its limit to a person, with invented prices and budgets, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement left_for, affordable_tokens, plan_call and draft_within in main.py, then run the tests."
+}

@@ -268,6 +268,45 @@ def check_stream(step, name, reply):
         assert type(breaks_after) is int and 0 < breaks_after < len(reply["events"]), f"{step}: {name}"
 
 
+# A successful reply's body, by the field that says what it is, with the SDK type that reads it and the start of its
+# synthetic id. A token count from the Messages API has no such field: it is only {"input_tokens": n}.
+BODIES = {
+    ("object", "response"): (openai.types.responses.Response, "resp_acme_"),
+    ("object", "response.input_tokens"): (openai.types.responses.InputTokenCountResponse, None),
+    ("type", "message"): (anthropic.types.Message, "msg_acme_"),
+    ("type", "model"): (anthropic.types.ModelInfo, None),
+    ("type", "message_batch"): (anthropic.types.messages.MessageBatch, "msgbatch_acme_"),
+}
+
+
+def check_body(step, name, body):
+    if set(body) == {"input_tokens"}:
+        anthropic.types.MessageTokensCount.model_validate(body, strict=False)
+        return
+    kinds = [kind for kind in BODIES if body.get(kind[0]) == kind[1]]
+    assert len(kinds) == 1, f"{step}: {name} is not a reply this check knows"
+    model, prefix = BODIES[kinds[0]]
+    model.model_validate(body, strict=False)
+    if prefix:
+        assert body["id"].startswith(prefix), f"{step}: {name} uses a synthetic id"
+
+
+def check_lines(step, name, lines):
+    """A recorded JSONL file: Anthropic batch results, read with the SDK's type, or OpenAI batch output lines, whose
+    shape the pinned SDK does not type, so only their ids and any Response body are checked."""
+    for line in lines:
+        if "result" in line:
+            item = anthropic.types.messages.MessageBatchIndividualResponse.model_validate(line, strict=False)
+            if item.result.type == "succeeded":
+                assert item.result.message.id.startswith("msg_acme_"), f"{step}: {name}"
+            continue
+        assert line["id"].startswith("batch_req_acme_") and line["custom_id"], f"{step}: {name}"
+        response = line.get("response")
+        if response and response["status_code"] == 200:
+            check_body(step, name, response["body"])
+            assert response["request_id"].startswith("req_acme_"), f"{step}: {name}"
+
+
 @pytest.mark.parametrize(
     "step", [step for step in HANDS_ON if (EXERCISES / step / "problem" / "recorded.json").exists()]
 )
@@ -280,14 +319,12 @@ def test_every_recorded_reply_has_the_shape_the_sdk_reads(step):
         if "events" in reply:
             check_stream(step, name, reply)
             continue
-        body = reply["body"]
-        if reply["status"] == 200 and body.get("object") == "response":
-            openai.types.responses.Response.model_validate(body, strict=False)
-            assert body["id"].startswith("resp_acme_"), f"{step}: {name} uses a synthetic id"
+        if "lines" in reply:
+            check_lines(step, name, reply["lines"])
         elif reply["status"] == 200:
-            anthropic.types.Message.model_validate(body, strict=False)
-            assert body["id"].startswith("msg_acme_"), f"{step}: {name} uses a synthetic id"
+            check_body(step, name, reply["body"])
         else:
+            body = reply["body"]
             assert body["error"].get("type") or body["error"].get("code"), f"{step}: {name}"
         for header in ("request-id", "x-request-id"):
             if header in reply.get("headers", {}):

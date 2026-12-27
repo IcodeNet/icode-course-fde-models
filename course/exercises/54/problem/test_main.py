@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass
 
 import anthropic
+import httpx2
 import pytest
 
 from main import (
@@ -20,6 +21,7 @@ from main import (
     attempt_timeout,
     recorded_client,
     wait_before_retry,
+    worth_retrying,
 )
 
 SCALED = Policy().scaled(SCALE)
@@ -136,3 +138,9 @@ def test_attempt_timeout_refuses_too_little_time(left):
 @pytest.mark.parametrize(("left", "wait"), [(5.0, 1.0), (1.0, 1.0), (0.3, 0.3), (0.0, 0.0), (-2.0, 0.0)])
 def test_wait_before_retry_is_the_wait_or_the_time_left(left, wait):
     assert wait_before_retry(at(left), Policy()) == pytest.approx(wait)
+
+
+@pytest.mark.parametrize("status", [500, 502, 503, 504, 529])
+def test_the_given_rule_retries_every_server_error(status):
+    response = httpx2.Response(status, request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages"))
+    assert worth_retrying(anthropic.InternalServerError("Recorded.", response=response, body=None))
