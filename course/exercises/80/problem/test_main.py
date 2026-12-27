@@ -121,3 +121,14 @@ def test_the_pack_loads_with_ids_titles_and_text(tmp_path):
         broken.write_text(text, encoding="utf-8")
         with pytest.raises(ValueError):
             load_pack(broken)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["## POOL-01 | Pool\n\n## PARKING-01 | Car park\nFree.\n", "## PARKING-01 | Car park\nFree.\n## POOL-01 | Pool\n"],
+)
+def test_a_passage_with_no_text_stops_the_pack_loading(tmp_path, text):
+    broken = tmp_path / "pack.md"
+    broken.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="passage POOL-01 has no text"):
+        load_pack(broken)

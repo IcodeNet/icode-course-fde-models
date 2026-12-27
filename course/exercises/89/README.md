@@ -15,10 +15,10 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 8.2 · Hand-over rules in code, then triage
 
 - **The problem.** A well-cited draft can still be the wrong answer: a refund, a complaint or a medical need is for a person to decide.
-- **Our approach.** Word lists for each sensitive topic, matched on normalised text with word boundaries, run before any call and again on the draft; a rule for places outside the hotel that needs no list of places; the model's triage behind the rules, on both providers through step 7.1's interface, able to add a hand-over and never to remove one.
+- **Our approach.** Word lists for each sensitive topic, matched on normalised text with word boundaries, run before any call and again on a draft that cites the pack; a rule for places outside the hotel that needs no list of places; the model's triage behind the rules, on both providers through step 7.1's interface, able to add a hand-over and never to remove one.
 - **In production?** Yes, with the hotel's own team owning the word lists, and a test for every term they change.
 
-**In the rest of the module.** Its other steps are planned, in [the course plan](https://github.com/IcodeNet/icode-course-fde-models/blob/main/docs/course-plan.md#module-8--capstone-advanced-the-acme-hotels-guest-message-assistant): a pack look-up tool with citations checked against what it returned, guest text and tool results kept as data, the draft streamed to the staff screen for approval, the limits of Modules 5 and 6 in one place, a regression set of about a hundred recorded conversations, and the delivery and handover.
+**In the rest of the module.** Its other steps are set out in [the course plan](https://github.com/IcodeNet/icode-course-fde-models/blob/main/docs/course-plan.md#module-8--capstone-advanced-the-acme-hotels-guest-message-assistant): a pack look-up tool with citations checked against what it returned, guest text and tool results kept as data, the draft streamed to the staff screen for approval, the limits of Modules 5 and 6 in one place, a regression set of about a hundred recorded conversations, and the delivery and handover.
 
 ## Check questions
 
@@ -55,11 +55,11 @@ answer: >-
   The assistant's code takes a DeskModel and catches DeskError, so the same answer function, and the same tests, run
   on Anthropic and on OpenAI without a line that names either.
 explanation: >-
-  Module 8 is where the interface pays for itself: every capstone test runs on both providers.
+  Module 8 is where the interface pays for itself: every test of step 8.2's `answer` runs on both providers. Step 8.1's tests call no provider at all: they check the citation rule and the release bar on invented drafts.
 ```
 
 ## Further reading
 
 - The [Hotels 1 demo](https://github.com/IcodeNet/icode-hotel-guest-assistant), whose rules this capstone keeps: its `README.md` for the pipeline and `hotel_assistant/rules.py` for the hand-over terms.
-- Step 3.3 of this course, on tool input and tool results as untrusted data, which a planned step of this module applies to the whole assistant.
+- Step 3.3 of this course, on tool input and tool results as untrusted data, which a later step of this module applies to the whole assistant.
 - [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python), course 1, whose capstone service this module builds on.

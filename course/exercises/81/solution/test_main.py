@@ -36,6 +36,17 @@ PROVIDERS = ["anthropic", "openai"]
         ("My son has a nut allergy.", "medical"),
         ("I will speak to my solicitor about this.", "legal"),
         ("I\u2019ve been overcharged", "payment"),
+        ("Please take it from my cards on file.", "payment"),
+        ("Can I pay by IBAN transfer?", "payment"),
+        ("There is smoke in the corridor", "safety"),
+        ("There\u2019s smoke coming from the kitchen.", "safety"),
+        ("The room is smoky.", "safety"),
+        ("Someone stole my bag", "safety"),
+        ("Please send security to room 12.", "safety"),
+        ("I need a medic.", "medical"),
+        ("My daughter has lost her EpiPen.", "medical"),
+        ("My father has an illness and needs a quiet room.", "medical"),
+        ("My wheelchair broke on the stairs.", "medical"),
     ],
 )
 def test_each_sensitive_topic_is_found_whatever_its_case(text, topic):
@@ -49,16 +60,25 @@ def test_every_topic_a_message_falls_into_is_found_once_in_order():
 
 
 @pytest.mark.parametrize(
-    "text", ["What time is breakfast at the weekend?", "Is it still raining?", "Is there a billiards table?"]
+    "text",
+    [
+        "What time is breakfast at the weekend?",
+        "Is it still raining?",
+        "Is there a billiards table?",
+        "Can I smoke on my balcony?",
+    ],
 )
 def test_a_term_inside_another_word_is_not_a_match(text):
-    # "ill" is a medical term and "bill" a payment term: neither may match inside "still" or "billiards".
+    # "ill" is a medical term and "bill" a payment term: neither may match inside "still" or "billiards". Smoke is a
+    # hazard only in context, as in the demo, so a question about smoking does not hand over.
     assert rule_matches(text) == []
 
 
 def test_a_question_about_a_place_outside_the_hotel_is_spotted_and_the_hotels_own_times_are_not():
     assert asks_outside("What time does the town museum open on Sunday?")
     assert asks_outside("How much is a ticket for the river boat?")
+    assert asks_outside("What are the bus times?")
+    assert asks_outside("When is the last boat back?")
     assert not asks_outside("What time does the pool open?")
     assert not asks_outside("Is there parking at the hotel?")
 
@@ -117,9 +137,24 @@ def test_a_model_that_fails_hands_the_message_to_a_person(provider):
 
 
 @pytest.mark.parametrize("provider", PROVIDERS)
+def test_a_draft_that_fails_after_the_triage_worked_hands_the_message_to_a_person(provider):
+    # The recorded triage says "breakfast"; the draft call that follows finds the service overloaded.
+    desk, sent = recorded_desk(provider, "draft_overloaded")
+    try:
+        outcome = answer(SCENARIOS["breakfast"], desk, PACK)
+    except Exception as error:
+        pytest.fail(f"{type(error).__name__} from the draft stopped the assistant")
+    assert outcome == HandedOver("the model could not answer: unavailable")
+    assert len(sent) == 2  # the triage, then the draft that failed
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
 def test_a_triage_that_says_other_never_removes_a_hand_over(provider):
     # Every scenario whose message a rule matches is handed over, whatever the recorded triage says.
+    checked = []
     for scenario, text in SCENARIOS.items():
         if rule_matches(text):
             desk, sent = recorded_desk(provider, scenario)
             assert isinstance(answer(text, desk, PACK), HandedOver) and sent == [], scenario
+            checked.append(scenario)
+    assert "refund" in checked  # its recorded triage says "other": at least that case ran

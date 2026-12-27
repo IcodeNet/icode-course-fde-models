@@ -2433,6 +2433,26 @@ PLANTED = [
         "                break\n    return found",
         "                return found\n    return found",
     ),
+    (
+        "81",
+        "a safety term dropped, so a theft is drafted",
+        '"stolen", "stole", ',
+        '"stolen", ',
+    ),
+    (
+        "81",
+        "only the triage inside the try, so a draft that fails stops the assistant",
+        '        if triage.intent == "complaint":\n'
+        '            return HandedOver("the triage found a complaint")\n'
+        "        draft = desk.draft(text)\n"
+        "    except DeskError as error:\n"
+        '        return HandedOver(f"the model could not answer: {error.kind}")\n',
+        "    except DeskError as error:\n"
+        '        return HandedOver(f"the model could not answer: {error.kind}")\n'
+        '    if triage.intent == "complaint":\n'
+        '        return HandedOver("the triage found a complaint")\n'
+        "    draft = desk.draft(text)\n",
+    ),
 ]
 
 
