@@ -2,7 +2,7 @@
 
 ## Concept
 
-Steps 2.1 and 2.2 put a schema in the request, and both left the same gap. Both SDKs' `parse` validate the reply's text before they return, so a reply cut off at the limit, or a refusal in words, raises `ValidationError`, and the code never learns why the reply failed. A person reading "the reply is not a triage" cannot tell a refusal from a reply that ran out of tokens, and the code cannot tell a failure worth one more request from one that will fail the same way again.
+Steps 2.1 and 2.2 put a schema in the request, and both leave the same gap. Both SDKs' `parse` validate the reply's text before they return, so a reply cut off in its JSON raises `ValidationError` with either SDK, and so does an Anthropic refusal written in words; the code never learns why the reply failed. (An OpenAI refusal is a `refusal` part, which `parse` does not validate: it returns with `output_parsed` set to `None`, and only an explicit check, as in step 2.2, tells it from a reply with no answer.) A person reading "the reply is not a triage" cannot tell a refusal from a reply that ran out of tokens, and the code cannot tell a failure worth one more request from one that will fail the same way again.
 
 This step reads why first, then validates. For each provider, the code reads the stop reason or the status, and only then the text. A reply that finished but broke the schema gets **one repair**: the same request once more, with a note that names what was wrong. Everything else goes to a person straight away, and a repair that fails goes to a person too. There is never a loop.
 

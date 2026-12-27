@@ -2,7 +2,7 @@
 
 ## Concept
 
-Step 2.1 sent a Pydantic class as a schema with the Anthropic SDK, and found that the SDK changes a schema on the way: it closes every object to extra fields, and moves what it treats as unsupported into the description. It also left a question open: would the same class mean the same thing to another provider? This step sends step 2.1's `Triage` through OpenAI's Responses API, with the OpenAI SDK's `responses.parse`. The SDK sends it as a **strict** schema, and changes it in other ways. A class written by step 2.1's rules comes through unchanged; a class with a default does not. You write a check that refuses such a class before it is ever sent.
+Step 2.1 sends a Pydantic class as a schema with the Anthropic SDK, and finds that the SDK changes a schema on the way: it closes every object to extra fields, and moves what it treats as unsupported into the description. It leaves a question open: would the same class mean the same thing to another provider? This step sends step 2.1's `Triage` through OpenAI's Responses API, with the OpenAI SDK's `responses.parse`. The SDK sends it as a **strict** schema, and changes it in other ways. A class written by step 2.1's rules comes through unchanged; a class with a default does not. You write a check that refuses such a class before it is ever sent.
 
 ## Theory
 

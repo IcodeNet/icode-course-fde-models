@@ -512,6 +512,18 @@ PLANTED = [
         "    parsed = message.parsed_output\n",
         "    parsed = message.content[0].parsed_output  # type: ignore[union-attr]\n",
     ),
+    (
+        "26",
+        "the room validator discards a room it accepts",
+        '            raise ValueError("not one of the hotel\'s rooms")\n        return room\n',
+        '            raise ValueError("not one of the hotel\'s rooms")\n        return None\n',
+    ),
+    (
+        "26",
+        "the date validator discards a day it accepts",
+        '            raise ValueError("in the past")\n        return day\n',
+        '            raise ValueError("in the past")\n        return None\n',
+    ),
 ]
 
 

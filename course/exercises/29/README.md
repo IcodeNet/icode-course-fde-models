@@ -20,7 +20,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 ### 2.3 · When the shape still fails
 
-- **The problem.** A refusal, a reply cut off at the limit and a reply that broke the schema all raised the same error inside `parse`, and nothing said which was worth one more request.
+- **The problem.** With both SDKs, a reply cut off in its JSON, or one that broke the schema, raises `ValidationError` inside `parse`, and so does an Anthropic refusal written in words; an OpenAI refusal returns normally with `output_parsed` set to `None`, and only an explicit check tells it from a reply with no answer. Nothing says which failure is worth one more request.
 - **Our approach.** `create` with the same schema, the stop reason or the status read first, and then the text validated. A finished reply that broke the schema, or a `schema_enforcement_failed`, gets one repair with the reason; a refusal, `max_tokens`, `pause_turn` and an incomplete response go to a person at once; no message costs more than two requests.
 - **In production?** Yes, with numbers: teams count repairs and hand-overs per reason, so a prompt or schema change that doubles the repairs shows up before the bill does (Module 5's log line, Module 6's ledger).
 

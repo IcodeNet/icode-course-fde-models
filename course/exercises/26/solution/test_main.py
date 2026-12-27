@@ -13,9 +13,9 @@ TEXT = "Can I add a night to my booking?"
 
 
 def expected(**fields: object) -> Triage:
-    # A Triage built in code runs the validators too, so it needs the facts: these are the ones each test reads with.
-    facts = fields.pop("facts", TONIGHT)
-    return Triage.model_validate(fields, context=facts)
+    # The literal values a test expects, built without running the validators, so a validator that changes or drops
+    # a value it accepts cannot make both sides of a comparison wrong in the same way.
+    return Triage.model_construct(**fields)  # type: ignore[arg-type]
 
 
 def read(name: str, facts: HotelFacts = TONIGHT) -> Triage | ForAPerson:
@@ -39,7 +39,7 @@ def test_a_room_the_hotel_does_not_have_goes_to_a_person(name):
 def test_the_rooms_come_from_the_facts_passed_in_not_from_a_list_in_the_code():
     with_a_new_wing = HotelFacts(rooms=ROOMS | {"999"}, today=TONIGHT.today)
     assert read("no_such_room", with_a_new_wing) == expected(
-        intent="complaint", urgent=True, room_number="999", stay_date=None, facts=with_a_new_wing
+        intent="complaint", urgent=True, room_number="999", stay_date=None
     )
     without_214 = HotelFacts(rooms=ROOMS - {"214"}, today=TONIGHT.today)
     assert read("real_room", without_214) == ForAPerson("the reply is not a triage: room_number")
@@ -69,7 +69,7 @@ def test_today_comes_from_the_facts_not_from_the_computers_clock():
     assert read("future_date", later) == ForAPerson("the reply is not a triage: stay_date")
     earlier = HotelFacts(rooms=ROOMS, today=date(2027, 1, 1))
     assert read("past_date", earlier) == expected(
-        intent="booking", urgent=False, room_number=None, stay_date=date(2027, 1, 10), facts=earlier
+        intent="booking", urgent=False, room_number=None, stay_date=date(2027, 1, 10)
     )
 
 

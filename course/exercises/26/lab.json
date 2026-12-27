@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Rules the schema cannot hold",
-  "description": "Check what no JSON schema can say about a reply from a model, with Pydantic validators and the synthetic Acme Riverside Hotel's own facts passed in as the validation context: a room the hotel has, and a date that is not in the past by the hotel's today, never by the computer's clock, played by recorded replies.",
+  "description": "Check what this step's schema does not say about a reply from a model, with Pydantic validators and the synthetic Acme Riverside Hotel's own facts passed in as the validation context: a room the hotel has, and a date that is not in the past by the hotel's today, never by the computer's clock, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
   "task": "Implement Triage.room_exists, Triage.not_past and read_triage in main.py, then run the tests."

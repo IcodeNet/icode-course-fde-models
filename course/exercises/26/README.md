@@ -2,13 +2,13 @@
 
 ## Concept
 
-Steps 2.1 to 2.3 made the reply keep to a shape: an intent from the list, a boolean, a room as text or `null`. A reply can keep to all of that and still be wrong. The guest writes about room 215, and the second floor ends at 214. The model reads "the night of 10 January" as a booking for a day that has already gone. A schema says what type a value has; it cannot say which rooms the hotel has, or what day it is today. Only the hotel knows that.
+Steps 2.1 to 2.3 make the reply keep to a shape: an intent from the list, a boolean, a room as text or `null`. A reply can keep to all of that and still be wrong. The guest writes about room 215, and the second floor ends at 214. The model reads "the night of 10 January" as a booking for a day that has already gone. This step's schema says what type each value has, and nothing about which rooms the hotel has or what day it is today. Only the hotel knows those facts, and they change: a room closes for repairs, and today moves on.
 
 This step checks those rules in code, with **Pydantic validators** that take the hotel's own facts as an argument. Course 1's [step 2.2](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/22/README.md) teaches validators and safe validation errors; this step uses them for a model's reply, where the rule is simple: the facts come from the hotel's code, never from the reply.
 
 ## Theory
 
-**What the schema says, and what it cannot.** `Triage` has a new field, `stay_date`, the day the guest asks about, or `None`. Its schema says that `room_number` is text or `null`, and that `stay_date` is a string in the `date` format or `null` (the tests read both). Nothing in it says "one of these 34 rooms" or "not before today". Even a rule that a schema can write, such as a minimum and a maximum for a number of nights (`Field(ge=1, le=30)`), does not reach the model as a rule: step 2.1 showed that anthropic 2.25.0 moves such keywords into the field's description, where the model *might* follow them. A rule that matters is checked in code.
+**What the schema says, and what it cannot.** `Triage` has a new field, `stay_date`, the day the guest asks about, or `None`. Its schema says that `room_number` is text or `null`, and that `stay_date` is a string in the `date` format or `null` (the tests read both). Nothing in it says "one of these 34 rooms" or "not before today". A schema could list the rooms, as an `enum` built from the hotel's list for each request, and the SDK keeps an `enum` (step 2.1's intents are one). This step keeps the facts out of the schema and checks them in code instead: the check is needed anyway, because a reply from an endpoint that does not enforce the schema, or a recording, can break it; the hotel's list stays out of every request; and JSON Schema's standard keywords compare numbers and lengths, not dates, so "not before today" has no schema form at all. Even a rule that a schema can write, such as a minimum and a maximum for a number of nights (`Field(ge=1, le=30)`), does not reach the model as a rule: step 2.1 showed that anthropic 2.25.0 moves such keywords into the field's description, where the model *might* follow them. A rule that matters is checked in code.
 
 **Facts passed in, as the validation context.** Pydantic lets the caller pass any object as the `context` of a validation, and every validator receives it in `info.context` ([Pydantic: validation context](https://docs.pydantic.dev/latest/concepts/validators/#validation-context)):
 
@@ -31,15 +31,16 @@ Triage.model_validate_json(text, context=HotelFacts(rooms=ROOMS, today=date(2027
 
 ```question
 id: what-schema-cannot
-prompt: Which of these can a JSON schema in the request hold the model to?
+prompt: Which of these does this step's Triage schema hold the model to?
 options:
   - The room is one of the hotel's 34 rooms
   - The room is text or null
   - The date is not before today
 answer: The room is text or null
 explanation: >-
-  A schema describes types and shapes. Which rooms exist and what day it is are the hotel's facts, which change and
-  which the model does not have, so a validator checks them with the facts passed in.
+  This step's schema says only that the room is text or null and the date is a date or null. A schema could list the
+  rooms in an enum built from the hotel's list, but this one does not, and no standard keyword compares a date with
+  today; the validators check both with the facts passed in at the time of the call.
 ```
 
 ```question
@@ -101,7 +102,7 @@ explanation: >-
 - `Triage.not_past`, the date checked against `facts.today`;
 - `read_triage(message, facts)`, `stop_reason` first, then the text validated with the facts as the context.
 
-Press **Run tests**. Red at the start is normal. Three tests pass from the start: they read the schema through the given `schema_of`, and show what it can and cannot say.
+Press **Run tests**. Red at the start is normal. Three tests pass from the start: they read the schema through the given `schema_of`, and show what it says and what it leaves to the validators.
 
 **Then run it.** In your second terminal, in the `course` folder:
 
