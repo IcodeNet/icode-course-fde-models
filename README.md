@@ -37,7 +37,13 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 4.3 | A stream through a FastAPI service | The async clients, server-sent events to the front desk's screen, and a screen that goes away | A relay that closes the model's stream at once when the screen disconnects | Written |
 | 4.4 | A stream that breaks | A connection lost halfway: what the screen shows, and what is saved | A draft saved only when it is finished, with a notice on the screen otherwise | Written |
 | 4.5 | Recap | What Module 4 solved | | Written |
-| 5 | Failures | The SDKs' retries and timeouts, which errors to retry, pacing by the rate-limit headers, a deadline, a fallback and one log line per call | | Planned |
+| 5.1 | What the SDKs already do | Two retries, a ten-minute read timeout, and waits a reply asks for | A guest-facing copy of the client with `with_options`, and the wait a reply asks for | Written |
+| 5.2 | Which errors to retry | Each status by name; only failures that could succeed unchanged | One layer of retries with tenacity, the SDK's off | Written |
+| 5.3 | Pacing calls with the rate-limit headers | Requests and tokens left, and when they reset | A wait before a call that would meet a 429 | Written |
+| 5.4 | One deadline for the whole answer | Timeouts per attempt add up; the guest feels the total | Each attempt limited in all to the time left, waits included | Written |
+| 5.5 | A fallback model or provider | A second model only when it helps, chosen in settings | A fallback on an overload only, with an answer that says who wrote it | Written |
+| 5.6 | One log line per model call | The facts a team needs, and none of the guest's words | One structlog line per call, retries and all | Written |
+| 5.7 | Recap | What Module 5 solved | | Written |
 | 6 | Tokens and money | Counting, a cost ledger, budgets, prompt caching and batches | | Planned |
 | 7 | Switching providers | An interface of our own, LiteLLM and Ollama, and tests that every provider passes | | Planned |
 | 8 | Capstone (advanced) | The acme-hotels guest message assistant | | Planned |

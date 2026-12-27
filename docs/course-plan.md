@@ -1,6 +1,6 @@
 # Course plan: Calling frontier models in production
 
-Course 2 of the forward deployed AI engineer track, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop). It follows the shape of the worked examples in [AGENTS.md](../AGENTS.md#plan-a-course-from-these-examples) and the course 1 plan, [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python/blob/main/docs/course-plan.md). Modules 0 to 4 are written; Modules 5 to 8 follow this plan.
+Course 2 of the forward deployed AI engineer track, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop). It follows the shape of the worked examples in [AGENTS.md](../AGENTS.md#plan-a-course-from-these-examples) and the course 1 plan, [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python/blob/main/docs/course-plan.md). Modules 0 to 5 are written; Modules 6 to 8 follow this plan.
 
 Every example follows the Acme Riverside Hotel, part of acme-hotels, the invented hotel group of course 1. Every guest, booking, message and price is made up.
 
@@ -123,21 +123,21 @@ A twenty-second reply looks broken to the person waiting. This module shows the 
 
 The event names are taken from the pinned SDKs' types. Their exact order in the current API version is **open**: the recordings use the order the SDKs' own readers handle, and the code depends on it only for the stop reason in `message_delta` and the final event of a Responses API stream (see Module 4's items to check).
 
-### Module 5 · Failures: retries, timeouts, a deadline and a fallback
+### Module 5 · Failures: retries, timeouts, a deadline and a fallback (written)
 
 Step 0.2 showed the SDK retrying three times before we knew. Course 1's [step 4.4](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/46/README.md) teaches retries; this module decides who retries a model call, and how long a guest waits in all.
 
 | Step | ID | Title | Goal | Libraries | Planted bugs |
 |---|---|---|---|---|---|
-| 5.1 | `50` | What the SDKs already do | Both SDKs' defaults: 2 retries, a 5-second connect timeout and a 600-second read timeout (checked in `tests/test_sdks.py`); `max_retries`, `timeout` and `with_options` per call; the `retry-after-ms`, `retry-after` and `x-should-retry` headers the Anthropic SDK honours | anthropic, openai | A 600-second read timeout left on a guest-facing call |
-| 5.2 | `52` | Which errors to retry | Each status by name and meaning. Worth retrying: 408 Request Timeout, 409 Conflict, 429 Too Many Requests (a rate limit), 500 Internal Server Error, 529 Overloaded (Anthropic's own: the service is busy) and connection errors. Never worth retrying: 400 Bad Request, 401 Unauthorized (a wrong key), 403 Forbidden (a key without permission), 404 Not Found (a model or path that does not exist) and 413 Content Too Large (a request over the size limit). The SDK's error classes; one layer of retries, never two | anthropic, openai, tenacity | 401 retried; retries in both layers |
-| 5.3 | `53` | Pacing calls with the rate-limit headers | Reading `anthropic-ratelimit-*` and `x-ratelimit-*` (requests and tokens left, and when they reset) from each reply, and pacing calls with course 1's [step 4.3](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/44/README.md) limiter before a 429 arrives | anthropic, openai | Headers read and ignored; a token limit treated as a request limit |
-| 5.4 | `54` | One deadline for the whole answer | A deadline across retries, streaming and tool calls, with course 1's patterns; a timeout per attempt from the time left | tenacity | Each retry gets the full timeout again |
-| 5.5 | `56` | A fallback model or provider | On 529 or a deadline, a smaller model or the other provider, chosen in settings; the reply says which answered | anthropic, openai | A fallback on 400, which fails the same way |
-| 5.6 | `58` | One log line per model call | One structured log line for every call, built on course 1's [step 5.5](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/58/README.md): the model, the provider's request id, input, output and cached tokens, latency, retries and the outcome, and no guest text; tracing across a whole conversation is course 5's (planned) | structlog | The guest's message in the log line; a retry counted as a new call |
+| 5.1 | `50` | What the SDKs already do | Both SDKs' defaults: 2 retries, a 5-second connect timeout and a 600-second read timeout (checked in `tests/test_sdks.py`); `max_retries`, `timeout` and `with_options` per call; the `retry-after-ms`, `retry-after` and `x-should-retry` headers, which the Anthropic SDK honours however long the wait, and the OpenAI SDK only up to two minutes | anthropic, openai | A 600-second read timeout left on a guest-facing call; the default retries left on; the connect timeout set to the read timeout; the client changed instead of copied; `retry-after-ms` read as seconds, or after `retry-after`; a value that is not a number ending the search; a wait of `inf` or below 0 kept |
+| 5.2 | `52` | Which errors to retry | Each status by name and meaning. Worth retrying: 408 Request Timeout, 409 Conflict, 429 Too Many Requests (a rate limit), every status of 500 or more, as both SDKs decide (500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout, 529 Overloaded, Anthropic's own: the service is busy) and connection errors. Never worth retrying: 400 Bad Request, 401 Unauthorized (a wrong key), 403 Forbidden (a key without permission), 404 Not Found (a model or path that does not exist) and 413 Content Too Large (a request over the size limit). The SDK's error classes; one layer of retries with tenacity, never two, which reads no `retry-after` or `x-should-retry` once the SDK's retries are off | anthropic, openai, tenacity | 401 retried; every status retried; only 500 and 529 retried among the 5xx; retries in both layers; a connection error not retried; only one SDK's errors understood; tenacity's `RetryError` raised instead of the error; retries for ever; errors of our own retried |
+| 5.3 | `53` | Pacing calls with the rate-limit headers | Reading requests and tokens left, and when they reset, from each reply, with the header names as settings, and waiting before a call that would meet a 429 (course 1's [step 4.3](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/44/README.md) limiter is the place to feed them) | anthropic, openai | Headers read and ignored; a token limit treated as a request limit (two ways); the first wait taken instead of the later; a negative wait; an unreported limit counted as none left; the names written in the code; a count that is not a number crashing the reader |
+| 5.4 | `54` | One deadline for the whole answer | A deadline across retries, with each attempt limited in all by `asyncio.timeout` to the time left on `AsyncAnthropic`, because an httpx2 timeout limits each phase, not the whole reply (`tests/test_sdks.py`); the same time sent to the SDK, its retries off; each wait capped at the time left; too little time left ends the answer; real time scaled down in the tests (streams and tool rounds take their time from the same deadline, in the capstone) | anthropic, tenacity | Each retry gets the full timeout again; an attempt started with too little time left; the deadline retried; the SDK retrying inside each attempt; the timeout computed once; no cap on attempts; only the SDK's timeout, so a slow body runs past the deadline; the wait not capped at the time left; a negative wait |
+| 5.5 | `56` | A fallback model or provider | On 529 only, a smaller model or the other provider, chosen in settings with pydantic-settings; the reply says which answered. No fallback on a plain 500 (step 5.2 retries it), on a 429 (the course's choice: the hotel's own limit) or after `DeadlineExceeded`, which leaves the fallback no time; a team that wants one keeps time for it | anthropic, openai, pydantic-settings | A fallback on 400, which fails the same way; a fallback on any error, on every server error, or on a rate limit; a fallback after the deadline ran out; the answer not saying the fallback wrote it; the fallback written in the code; a failed fallback raised |
+| 5.6 | `58` | One log line per model call | One structured log line for every call, built on course 1's [step 5.5](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/58/README.md): the model, the provider's request id, input, output and cached tokens, latency, retries and the outcome, an error's class, status and fixed error code but never its message (both SDKs build it from the reply's body, which can quote the request), and no guest text; tracing across a whole conversation is course 5's (planned) | structlog, tenacity | The guest's message in the log line; a retry counted as a new call; retries counted as attempts; the latency of the last attempt only; cached tokens left out; no line when a call fails; the failure swallowed; the request id missing; the error's message in the line; the status missing; a failure logged as information |
 | 5.7 | `59` | Recap: what we learned | | | |
 
-The exact names of the rate-limit headers each provider sends today are **to check** against their rate-limit pages when the module is written; the tests use recorded headers.
+The exact names and formats of the rate-limit headers each provider sends today are **open**: the pinned SDKs do not read them (`tests/test_sdks.py`), and no rate-limit page was read for Module 5's PR. Step 5.3 keeps them as settings and says so; the tests use invented recorded headers.
 
 ### Module 6 · Tokens and money
 
@@ -225,7 +225,7 @@ Pinned exactly in `pyproject.toml` and `requirements.lock`, as course 1 does. Th
 | pydantic | 2.14.4 | Module 0 | [PyPI](https://pypi.org/project/pydantic/2.14.4/) |
 | packaging | 26.4 | Module 0 | [PyPI](https://pypi.org/project/packaging/26.4/) |
 | pytest, uv, ruff, mypy | 9.2.0, 0.14.0, 0.17.8, 2.5.0 | Module 0, as course 1 | course 1's [pyproject.toml](https://github.com/IcodeNet/icode-course-fde-python/blob/main/pyproject.toml) |
-| tenacity | 9.2.1 | Module 5 | [PyPI](https://pypi.org/project/tenacity/9.2.1/) |
+| tenacity | 9.2.1 | Module 5 (installed) | [PyPI](https://pypi.org/project/tenacity/9.2.1/) |
 | fastapi | 0.168.5 (with starlette 1.11.2 from the lock) | Module 4 | course 1's pins |
 | uvicorn | 0.58.0 | when a step runs the service on a port | course 1's pins |
 | pydantic-settings | 2.16.4 | Module 5 | course 1's pins |
@@ -313,6 +313,22 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 - The exact order of the events in the current API versions, against the providers' streaming guides: **open**. No web page was fetched for this PR; the code depends on the order only as said above.
 - Whether Ollama's compatible endpoints stream the same events: moved to Module 7 (step 7.4). Module 4 sends no streaming request to Ollama.
 - How much a provider charges for a stream closed before it ends: **open**, and stated nowhere as fact; step 4.3 says it is the provider's to say, and Module 6 counts tokens from what the code receives.
+
+**Module 5's facts**, from anthropic 2.25.0, openai 3.76.1, tenacity 9.2.1, pydantic-settings 2.16.4 and structlog 26.1.0 (wheels from `pip download --no-deps`, read with `python -I`), each tested in `tests/test_sdks.py` or quoted there from the installed package's source:
+
+- Both SDKs' defaults (2 retries; 5 seconds to connect, 600 to read; waits from 0.5 to 8 seconds); `with_options` returns a copy, and each request carries its timeout in `request.extensions["timeout"]`; a read timeout becomes `APITimeoutError`.
+- The Anthropic SDK reads `retry-after-ms` before `retry-after`, and waits as long as either asks ("If the API asks us to wait a certain amount of time, just do what it says"); the OpenAI SDK does not retry when the wait asked for is longer than `MAX_RETRY_AFTER_DELAY = 2 * 60`; `x-should-retry` `false` stops both SDKs retrying a 500, and `true` makes the Anthropic SDK retry a 400.
+- The Anthropic error classes for 403, 404, 408, 409, 413, 503 and 504, and `OverloadedError`, `ServiceUnavailableError` and `GatewayTimeoutError` as kinds of `InternalServerError`.
+- Both SDKs retry 408, 409, 429 and every status of 500 or more, and never 400, 401, 403, 404 or 413; the Anthropic SDK uses a parsed wait only when it is more than 0.
+- Both SDKs build an error's message from the reply's body (`_make_status_error_from_response`), so `str(error)` can repeat what the body quotes.
+- An httpx2 timeout limits each phase of a request, not the whole reply: a body sent in pieces, each within the timeout, runs past it; `asyncio.timeout` around a call of `AsyncAnthropic` limits the whole reply (both shown with a server on this computer).
+- Neither SDK names any rate-limit header (`ratelimit-`), so step 5.3's names are settings.
+- tenacity's `reraise=True` raises the last error, not `RetryError`, and its jitter formula; pydantic-settings reads prefixed environment variables; structlog's `capture_logs`.
+
+**Module 5's items to check, and their state.**
+
+- The rate-limit header names and formats: **open** (above).
+- How each provider counts a request that is retried, or a stream cut at a deadline, against the rate limit and the bill: **open**, and stated nowhere as fact; Module 6 counts from what the code receives.
 
 ## Departures from fde-track.md
 

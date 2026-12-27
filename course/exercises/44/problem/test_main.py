@@ -4,6 +4,7 @@ import asyncio
 import json
 
 import httpx
+import pytest
 
 from main import (
     End,
@@ -206,10 +207,8 @@ def test_when_sending_to_the_screen_fails_the_providers_stream_is_closed_at_once
             "server": ("desk.acme.example", 80),
             "root_path": "",
         }
-        try:
+        with pytest.raises(OSError):
             await app(scope, receive, send)
-        except OSError:
-            pass
         return bodies, wire.closed, wire.read, wire.events
 
     bodies, closed, read, events = asyncio.run(run())

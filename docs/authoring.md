@@ -53,8 +53,15 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `44` | 4.3 | A stream through a FastAPI service |
 | `46` | 4.4 | A stream that breaks |
 | `49` | 4.5 | Recap: what we learned (Module 4) |
+| `50` | 5.1 | What the SDKs already do |
+| `52` | 5.2 | Which errors to retry |
+| `53` | 5.3 | Pacing calls with the rate-limit headers |
+| `54` | 5.4 | One deadline for the whole answer |
+| `56` | 5.5 | A fallback model or provider |
+| `58` | 5.6 | One log line per model call |
+| `59` | 5.7 | Recap: what we learned (Module 5) |
 
-The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47` and `48` leave room for a step added to Modules 0 to 4 later. [The course plan](course-plan.md) gives the planned IDs of Modules 5 to 8; they are reserved here as each module is written.
+The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `48`, `51`, `55` and `57` leave room for a step added to Modules 0 to 5 later. [The course plan](course-plan.md) gives the planned IDs of Modules 6 to 8; they are reserved here as each module is written.
 
 ## Plan the course
 

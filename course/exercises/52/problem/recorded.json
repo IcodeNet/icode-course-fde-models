@@ -1,0 +1,270 @@
+{
+  "_about": "Invented replies, written by hand in the shapes of Anthropic's Messages API and OpenAI's Responses API. No real model or service wrote them; the ids, headers and token counts are synthetic. The errors carry retry-after-ms 1 so that any wait of the SDK's own takes a millisecond.",
+  "answered": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msg_acme_recorded_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "bad_request": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "invalid_request_error",
+        "message": "Recorded invalid_request_error."
+      }
+    }
+  },
+  "unauthorized": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_03",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "authentication_error",
+        "message": "Recorded authentication_error."
+      }
+    }
+  },
+  "forbidden": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_04",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "permission_error",
+        "message": "Recorded permission_error."
+      }
+    }
+  },
+  "not_found": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_05",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "not_found_error",
+        "message": "Recorded not_found_error."
+      }
+    }
+  },
+  "request_timeout": {
+    "status": 408,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_06",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "timeout_error",
+        "message": "Recorded timeout_error."
+      }
+    }
+  },
+  "conflict": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_07",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "conflict_error",
+        "message": "Recorded conflict_error."
+      }
+    }
+  },
+  "too_large": {
+    "status": 413,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_08",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "request_too_large",
+        "message": "Recorded request_too_large."
+      }
+    }
+  },
+  "rate_limited": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_09",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "rate_limit_error",
+        "message": "Recorded rate_limit_error."
+      }
+    }
+  },
+  "server_error": {
+    "status": 500,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded api_error."
+      }
+    }
+  },
+  "bad_gateway": {
+    "status": 502,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10b",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded 502."
+      }
+    }
+  },
+  "unavailable": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10c",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded 503."
+      }
+    }
+  },
+  "gateway_timeout": {
+    "status": 504,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10d",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded 504."
+      }
+    }
+  },
+  "overloaded": {
+    "status": 529,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_11",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "overloaded_error",
+        "message": "Recorded overloaded_error."
+      }
+    }
+  },
+  "openai_unauthorized": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_21"
+    },
+    "body": {
+      "error": {
+        "message": "Recorded invalid_api_key.",
+        "type": "invalid_api_key",
+        "code": "invalid_api_key",
+        "param": null
+      }
+    }
+  },
+  "openai_rate_limited": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_22"
+    },
+    "body": {
+      "error": {
+        "message": "Recorded rate_limit_exceeded.",
+        "type": "rate_limit_exceeded",
+        "code": "rate_limit_exceeded",
+        "param": null
+      }
+    }
+  },
+  "openai_server_error": {
+    "status": 500,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_23"
+    },
+    "body": {
+      "error": {
+        "message": "Recorded server_error.",
+        "type": "server_error",
+        "code": "server_error",
+        "param": null
+      }
+    }
+  }
+}

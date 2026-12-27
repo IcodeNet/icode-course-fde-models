@@ -62,7 +62,7 @@ def test_every_starter_function_says_not_implemented(step):
     names = re.findall(r'raise NotImplementedError\("Not implemented: (\w+)"\)', source)
     assert names
     for name in names:
-        assert f"def {name}(" in source
+        assert re.search(rf"def {name}[\[(]", source), name  # a generic function has [T] before its arguments
 
 
 def test_every_file_in_a_step_is_under_the_size_limit():

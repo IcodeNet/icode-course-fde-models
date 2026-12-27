@@ -210,6 +210,61 @@
           ]
         }
       ]
+    },
+    {
+      "id": "module-05-failures",
+      "title": "Module 5 · Failures: retries, timeouts, a deadline and a fallback",
+      "exercises": [
+        {
+          "id": "sdk-defaults",
+          "title": "What the SDKs already do",
+          "steps": [
+            "50"
+          ]
+        },
+        {
+          "id": "which-errors",
+          "title": "Which errors to retry",
+          "steps": [
+            "52"
+          ]
+        },
+        {
+          "id": "rate-limit-pacing",
+          "title": "Pacing calls with the rate-limit headers",
+          "steps": [
+            "53"
+          ]
+        },
+        {
+          "id": "one-deadline",
+          "title": "One deadline for the whole answer",
+          "steps": [
+            "54"
+          ]
+        },
+        {
+          "id": "fallback",
+          "title": "A fallback model or provider",
+          "steps": [
+            "56"
+          ]
+        },
+        {
+          "id": "log-line",
+          "title": "One log line per model call",
+          "steps": [
+            "58"
+          ]
+        },
+        {
+          "id": "module-05-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "59"
+          ]
+        }
+      ]
     }
   ]
 }
