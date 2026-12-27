@@ -1,0 +1,278 @@
+{
+  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model wrote them; the ids and token counts are synthetic. Some ask for a tool in ways the hotel's code must refuse; none shows how the provider behaves.",
+  "asks_for_sunday": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msg_acme_recorded_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Let me check Sunday's breakfast times."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_01_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "sunday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_sunday": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "msg_acme_recorded_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello, breakfast on Sunday is served from 7:30 to 11:00 in the river room. Enjoy your stay!"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 520,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_directly": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "msg_acme_recorded_03",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello, the front desk is open all night, so please ring 0 from your room at any time."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_with_bad_input": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "id": "msg_acme_recorded_04",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_04_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "Sunday morning"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_other_tool": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "id": "msg_acme_recorded_05",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_05_1",
+          "name": "spa_hours",
+          "input": {
+            "day": "sunday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_two_days": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "id": "msg_acme_recorded_06",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_06_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "saturday"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_06_2",
+          "name": "breakfast_times",
+          "input": {
+            "day": "sunday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_two_days": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_07"
+    },
+    "body": {
+      "id": "msg_acme_recorded_07",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello, breakfast is served from 7:30 to 11:00 on both Saturday and Sunday, in the river room."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 610,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_again": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_08"
+    },
+    "body": {
+      "id": "msg_acme_recorded_08",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_08_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "monday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 520,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "cut_off": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_09"
+    },
+    "body": {
+      "id": "msg_acme_recorded_09",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello, breakfast on Sunday is served from"
+        }
+      ],
+      "stop_reason": "max_tokens",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 520,
+        "output_tokens": 300,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  }
+}

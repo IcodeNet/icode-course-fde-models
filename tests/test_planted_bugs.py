@@ -545,6 +545,228 @@ PLANTED = [
         '            return Failed("the model refused", repairable=False)\n'
         "    return validate(response.output_text)\n",
     ),
+    (
+        "30",
+        "the result is sent with the wrong id",
+        '"tool_use_id": block.id,',
+        '"tool_use_id": "toolu_" + block.id[-1],',
+    ),
+    (
+        "30",
+        "the tool is run before its input is validated",
+        "    try:\n"
+        "        query = BreakfastQuery.model_validate(block.input)\n"
+        "    except ValidationError:\n"
+        '        return ForAPerson("the tool input is not valid")\n'
+        '    return {"type": "tool_result", "tool_use_id": block.id, "content":'
+        " hotel.breakfast_times(query)}",
+        "    content = hotel.breakfast_times(BreakfastQuery.model_construct(**block.input))\n"
+        "    try:\n"
+        "        BreakfastQuery.model_validate(block.input)\n"
+        "    except ValidationError:\n"
+        '        return ForAPerson("the tool input is not valid")\n'
+        '    return {"type": "tool_result", "tool_use_id": block.id, "content": content}',
+    ),
+    ("30", "a tool the model was not given is run", "    if block.name != TOOL_NAME:\n", "    if False:\n"),
+    (
+        "30",
+        "the reply that asked for the tool is not sent back",
+        'second = ask(client, [*turns, first.to_param(), {"role": "user", "content": results}])',
+        'second = ask(client, [*turns, {"role": "user", "content": results}])',
+    ),
+    (
+        "30",
+        "only the first tool_use block is answered",
+        "            results.append(result)\n",
+        "            results.append(result)\n            break\n",
+    ),
+    ("30", "the tool is not marked strict", '        "strict": True,\n', ""),
+    (
+        "30",
+        "the text before the tool call is added to the draft",
+        "    return text_of(second)",
+        "    return text_of(first) + text_of(second)",
+    ),
+    (
+        "32",
+        "arguments trusted without parsing and validating",
+        "        query = BreakfastQuery.model_validate_json(call.arguments)",
+        '        query = BreakfastQuery.model_construct(day=json.loads(call.arguments)["day"])',
+    ),
+    (
+        "32",
+        "the output answers the item's id, not its call_id",
+        '"call_id": call.call_id, "output"',
+        '"call_id": call.id, "output"',
+    ),
+    (
+        "32",
+        "the second request sends only the outputs",
+        'second = ask(client, [{"role": "user", "content": text}, *(sent_back(call) for call in calls), *outputs])',
+        "second = ask(client, outputs)",
+    ),
+    (
+        "32",
+        "the first response's status is not read",
+        '    if first.status != "completed":\n'
+        '        return ForAPerson(f"the reply did not complete: {first.status}")\n',
+        "",
+    ),
+    (
+        "32",
+        "a second call is read as a draft",
+        '    if any(item.type == "function_call" for item in second.output):\n'
+        '        return ForAPerson("the model asked for another tool")\n',
+        "",
+    ),
+    (
+        "32",
+        "the outputs are sent before the calls they answer",
+        "*(sent_back(call) for call in calls), *outputs])",
+        "*outputs, *(sent_back(call) for call in calls)])",
+    ),
+    (
+        "34",
+        "a tool is run by the name the model gave",
+        "    model = TOOLS.get(block.name)\n    if model is None:",
+        "    model = TOOLS.get(block.name)\n"
+        "    if model is None and hasattr(hotel, block.name):\n"
+        '        return {"type": "tool_result", "tool_use_id": block.id, "content": getattr(hotel,'
+        " block.name)(**block.input)}\n"
+        "    if model is None:",
+    ),
+    (
+        "34",
+        "any guest's booking is read before the check",
+        "            if query.booking_id not in guest.booking_ids:\n"
+        '                return failed(block, "that booking is not this guest\'s")\n'
+        "            result: object = hotel.find_booking(query).model_dump()",
+        "            result: object = hotel.find_booking(query).model_dump()\n"
+        "            if query.booking_id not in guest.booking_ids:\n"
+        '                return failed(block, "that booking is not this guest\'s")',
+    ),
+    (
+        "34",
+        "a tool that reads any guest's booking",
+        "            if query.booking_id not in guest.booking_ids:",
+        "            if BOOKINGS.get(query.booking_id) is None:",
+    ),
+    (
+        "34",
+        "the exception's own message goes to the model",
+        '        return failed(block, "the hotel\'s system did not answer")',
+        "        return failed(block, \"the hotel's system did not answer: \" + str(__import__('sys').exc_info()[1]))",
+    ),
+    ("34", "a note can close the data marker", '.replace("<", "\\\\u003c")', ""),
+    (
+        "34",
+        "the result is passed unmarked",
+        "    return f'<tool_data tool=\"{tool}\">\\n{body}\\n</tool_data>'",
+        "    return body",
+    ),
+    ("34", "an error is not flagged as one", '"is_error": True}', '"is_error": False}'),
+    (
+        "34",
+        "the draft check misses capital letters",
+        "    lowered = text.lower()\n    for word in HAND_OVER_WORDS:\n        if word in lowered:",
+        "    lowered = text\n    for word in HAND_OVER_WORDS:\n        if word in lowered:",
+    ),
+    (
+        "34",
+        "the draft check looks for one word only",
+        "    for word in HAND_OVER_WORDS:\n        if word in lowered:",
+        "    for word in HAND_OVER_WORDS[:1]:\n        if word in lowered:",
+    ),
+    (
+        "34",
+        "a field is named once for each problem",
+        'fields = dict.fromkeys(field_name(problem["loc"], model) for problem in error.errors())',
+        'fields = [field_name(problem["loc"], model) for problem in error.errors()]',
+    ),
+    (
+        "34",
+        "an unknown field's name goes to the model",
+        'fields = dict.fromkeys(field_name(problem["loc"], model) for problem in error.errors())',
+        'fields = dict.fromkeys(str(problem["loc"][0]) for problem in error.errors())',
+    ),
+    (
+        "36",
+        "a changing action is run directly",
+        "    queue.append(Proposal(tool=block.name, booking_id=change.booking_id, guest_id=guest.guest_id))",
+        "    hotel.add_night(change.booking_id)\n"
+        "    queue.append(Proposal(tool=block.name, booking_id=change.booking_id,"
+        " guest_id=guest.guest_id))",
+    ),
+    (
+        "36",
+        "no cap on requests",
+        "    for number in range(1, MAX_REQUESTS + 1):",
+        "    for number in __import__('itertools').count(1):",
+    ),
+    (
+        "36",
+        "the last request lets the model ask for another tool",
+        '{"type": "none"} if number == MAX_REQUESTS else {"type": "auto"}',
+        '{"type": "auto"}',
+    ),
+    (
+        "36",
+        "tool calls are counted per reply, not in all",
+        "        calls += len(blocks)",
+        "        calls = len(blocks)",
+    ),
+    (
+        "36",
+        "tools run before the calls are counted",
+        "        calls += len(blocks)\n"
+        "        if calls > MAX_TOOL_CALLS:\n"
+        '            return ForAPerson(f"more than {MAX_TOOL_CALLS} tool calls")\n'
+        "        results = [handle(block, guest, hotel, queue) for block in blocks]",
+        "        results = [handle(block, guest, hotel, queue) for block in blocks]\n"
+        "        calls += len(blocks)\n"
+        "        if calls > MAX_TOOL_CALLS:\n"
+        '            return ForAPerson(f"more than {MAX_TOOL_CALLS} tool calls")',
+    ),
+    (
+        "36",
+        "the cap on tool calls is one short",
+        "        if calls > MAX_TOOL_CALLS:",
+        "        if calls >= MAX_TOOL_CALLS:",
+    ),
+    (
+        "36",
+        "the draft is not checked",
+        '            return check_draft("".join(block.text for block in message.content if block.type == "text"))',
+        '            return "".join(block.text for block in message.content if block.type == "text")',
+    ),
+    (
+        "36",
+        "a change to another guest's booking is queued",
+        "    if change.booking_id not in guest.booking_ids:\n"
+        '        return failed(block, "that booking is not this guest\'s")\n',
+        "",
+    ),
+    (
+        "36",
+        "a change is queued before its input is validated",
+        "    try:\n        change = AddNight.model_validate(block.input)",
+        "    queue.append(Proposal(tool=block.name, booking_id=str(block.input.get('booking_id')),"
+        " guest_id=guest.guest_id))\n"
+        "    try:\n"
+        "        change = AddNight.model_validate(block.input)",
+    ),
+    (
+        "36",
+        "earlier turns are dropped from the conversation",
+        '        turns += [message.to_param(), {"role": "user", "content": results}]',
+        '        turns = [turns[0], message.to_param(), {"role": "user", "content": results}]',
+    ),
+    (
+        "36",
+        "a queued change is reported as an error",
+        '    return {"type": "tool_result", "tool_use_id": block.id, "content": QUEUED}',
+        '    return {"type": "tool_result", "tool_use_id": block.id, "content": QUEUED, "is_error": True}',
+    ),
 ]
 
 

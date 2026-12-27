@@ -43,8 +43,13 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `24` | 2.3 | When the shape still fails |
 | `26` | 2.4 | Rules the schema cannot hold |
 | `29` | 2.5 | Recap: what we learned (Module 2) |
+| `30` | 3.1 | One tool, one round trip |
+| `32` | 3.2 | The same tool through the Responses API |
+| `34` | 3.3 | Tool input and tool results are untrusted |
+| `36` | 3.4 | A bounded loop |
+| `39` | 3.5 | Recap: what we learned (Module 3) |
 
-The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27` and `28` leave room for a step added to Modules 0 to 2 later. [The course plan](course-plan.md) gives the planned IDs of Modules 3 to 8; they are reserved here as each module is written.
+The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37` and `38` leave room for a step added to Modules 0 to 3 later. [The course plan](course-plan.md) gives the planned IDs of Modules 4 to 8; they are reserved here as each module is written.
 
 ## Plan the course
 
