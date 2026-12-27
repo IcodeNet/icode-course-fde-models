@@ -16,7 +16,7 @@ Step 8.1's release bar holds eight messages. Every later step of this module add
 
 **What keeps the set honest.** `coverage_problems` says what stops the set from being the bar: fewer than 100 cases, an id used twice, fewer than ten cases for a hand-over topic, a drafted case that names no passage or one that is not in the pack, a hand-over case with no topic. A team that removes cases to make a failing run pass sees it there.
 
-**What a replay cannot show.** The conversations are recorded, so the replay tests the code around the model: rules, checks, adapters and limits. It cannot show whether a new prompt or a new model writes worse drafts, or misses a complaint that the triage used to find. Measuring that needs real replies on the same messages, scored against these expected outcomes, which is the work of course 5 of the track, eval gates and production monitoring, not written yet.
+**What a replay cannot show.** The conversations are recorded, so the replay tests the code around the model: rules, checks, adapters and limits. It cannot show whether a new prompt or a new model writes worse drafts, or misses a complaint that the triage used to find. Measuring that needs real replies on the same messages, scored against these expected outcomes, which is the work of course 5 of the track, [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
 
 ## Check questions
 

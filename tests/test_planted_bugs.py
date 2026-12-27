@@ -2434,6 +2434,26 @@ PLANTED = [
         "                return found\n    return found",
     ),
     (
+        "81",
+        "a safety term dropped, so a theft is drafted",
+        '"stolen", "stole", ',
+        '"stolen", ',
+    ),
+    (
+        "81",
+        "only the triage inside the try, so a draft that fails stops the assistant",
+        '        if triage.intent == "complaint":\n'
+        '            return HandedOver("the triage found a complaint")\n'
+        "        draft = desk.draft(text)\n"
+        "    except DeskError as error:\n"
+        '        return HandedOver(f"the model could not answer: {error.kind}")\n',
+        "    except DeskError as error:\n"
+        '        return HandedOver(f"the model could not answer: {error.kind}")\n'
+        '    if triage.intent == "complaint":\n'
+        '        return HandedOver("the triage found a complaint")\n'
+        "    draft = desk.draft(text)\n",
+    ),
+    (
         "82",
         "a citation to a passage the look-up never returned accepted",
         "    unknown = [passage_id for passage_id in ids if passage_id not in returned]",
@@ -2638,6 +2658,12 @@ PLANTED = [
         "a regression set smaller than the release bar passes",
         "        if count < MIN_CASES:",
         "        if count < 1:",
+    ),
+    (
+        "86",
+        "a code change that drafts a reply to a recorded hand-over case passes",
+        '["refund*", "money back", "reimburs*"',
+        '["refund*", "reimburs*"',
     ),
 ]
 

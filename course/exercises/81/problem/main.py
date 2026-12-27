@@ -23,7 +23,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 MAX_TOKENS = 300
 PACK_FILE = Path(__file__).with_name("pack.md")
 RECORDED = Path(__file__).with_name("recorded.json")
-# The model sees the whole pack in its instructions here; step 8.3 gives it a look-up tool instead.
+# The model sees the whole pack in its instructions here; a later step of this module gives it a look-up tool
+# instead.
 SYSTEM = (
     "You sort guest messages and draft replies for the front desk of the Acme Riverside Hotel. Answer from the "
     "information pack below only, and cite each passage you use by its id in square brackets, such as [PARKING-01].\n\n"
@@ -156,10 +157,10 @@ class AnthropicDesk:
         self.client, self.model = client, model
 
     def triage(self, text: str) -> Triage:
-        """`messages.create` with Triage's schema as the `output_config` format (`anthropic.transform_schema`, the
-        schema step 2.1's `messages.parse` sends), inside mapped_errors. Judge `stop_reason` first, with check_stop,
-        because a refusal can arrive as text that is not a triage; then read the text blocks with
-        `Triage.model_validate_json`, also inside mapped_errors. Return the Triage itself, never the message."""
+        """Calls `messages.create` with Triage's schema as the `output_config` format (`anthropic.transform_schema`,
+        the schema step 2.1's `messages.parse` sends), inside mapped_errors. It judges `stop_reason` first, with
+        check_stop, because a refusal can arrive as text that is not a triage; then it reads the text blocks with
+        `Triage.model_validate_json`, also inside mapped_errors. It returns the Triage itself, never the message."""
         with mapped_errors(self.provider):
             message = self.client.messages.create(
                 model=self.model,
@@ -173,8 +174,8 @@ class AnthropicDesk:
             return Triage.model_validate_json("".join(b.text for b in message.content if b.type == "text"))
 
     def draft(self, text: str) -> Draft:
-        """`messages.create` for a reply (step 1.1), inside mapped_errors, judged like triage by its `stop_reason`.
-        Return Draft(<the text blocks joined>, "anthropic", <the model>)."""
+        """Calls `messages.create` for a reply (step 1.1), inside mapped_errors, and judges it like triage by its
+        `stop_reason`. It returns Draft(<the text blocks joined>, "anthropic", <the model>)."""
         with mapped_errors(self.provider):
             message = self.client.messages.create(
                 model=self.model, max_tokens=MAX_TOKENS, system=SYSTEM, messages=[{"role": "user", "content": text}]
@@ -228,9 +229,9 @@ class OpenAIDesk:
         self.client, self.model = client, model
 
     def triage(self, text: str) -> Triage:
-        """`responses.parse` with Triage as the `text_format` (step 2.2), with `store=False`, inside mapped_errors,
-        judged by check_response; then DeskError("bad_reply", ...) when there is no `output_parsed`. Return the
-        Triage."""
+        """Calls `responses.parse` with Triage as the `text_format` (step 2.2), with `store=False`, inside
+        mapped_errors, and judges the response with check_response; a response with no `output_parsed` is
+        DeskError("bad_reply", ...). It returns the Triage."""
         with mapped_errors(self.provider):
             response = self.client.responses.parse(
                 model=self.model,
@@ -246,8 +247,8 @@ class OpenAIDesk:
         return response.output_parsed
 
     def draft(self, text: str) -> Draft:
-        """`responses.create` for a reply (step 1.2), with `store=False`, inside mapped_errors, judged by
-        check_response. Return Draft(<output_text>, "openai", <the model>)."""
+        """Calls `responses.create` for a reply (step 1.2), with `store=False`, inside mapped_errors, and judges the
+        response with check_response. It returns Draft(<output_text>, "openai", <the model>)."""
         with mapped_errors(self.provider):
             response = self.client.responses.create(
                 model=self.model, instructions=SYSTEM, input=text, max_output_tokens=MAX_TOKENS, store=False
@@ -374,22 +375,28 @@ def accept_draft(text: str, pack: dict[str, Passage]) -> Outcome:
     return Drafted(text, ids)
 
 
-# The hand-over rules, in plain code, as in the Hotels 1 demo's hotel_assistant/rules.py (its English terms). Each
-# term is a whole word or phrase, or a stem ending in "*" that matches any word starting with it ("refund*" matches
-# "refunded"). The lists are cautious on purpose: a false alarm costs a member of staff a minute, a missed one can
-# cost a guest their safety or the hotel a dispute. "Can I charge my phone?" goes to a person, and that is accepted.
+# The hand-over rules, in plain code: the English terms of the Hotels 1 demo's hotel_assistant/rules.py, all of them.
+# Each term is a whole word or phrase, or a stem ending in "*" that matches any word starting with it ("refund*"
+# matches "refunded"). The lists are cautious on purpose: a false alarm costs a member of staff a minute, a missed one
+# can cost a guest their safety or the hotel a dispute. "Can I charge my phone?" goes to a person, and that is
+# accepted. Smoke counts as a hazard only in context ("there is smoke", "smoke in", "smoky"), so "Can I smoke on my
+# balcony?" does not hand over. The demo also lists "there’s smoke" with a curly apostrophe; here normalise makes
+# curly apostrophes straight, so "there's smoke" covers both.
 HANDOVER: dict[str, tuple[str, list[str]]] = {
     "payment": (
         "Payments and billing",
-        ["pay*", "paid", "credit card*", "debit card*", "card details", "my card", "charge", "charged", "charges",
-         "overcharg*", "invoice*", "receipt*", "deposit*", "bank*", "bill", "bills", "billing", "transaction*"],
+        ["pay*", "paid", "credit card*", "debit card*", "card details", "my card", "my cards", "charge", "charged",
+         "charges", "overcharg*", "invoice*", "receipt*", "deposit*", "bank*", "bill", "bills", "billing",
+         "transaction*", "iban"],
     ),
     "refund": ("Refunds and compensation", ["refund*", "money back", "reimburs*", "compensat*", "chargeback"]),
     "safety": (
         "Complaints about safety",
-        ["unsafe", "danger*", "injur*", "hurt", "fire", "smell of smoke", "smoke alarm", "gas", "leak*",
-         "electric shock", "broken glass", "assault*", "theft", "stolen", "harass*", "threaten*", "mould", "mold",
-         "bed bugs", "bedbugs"],
+        ["unsafe", "danger*", "injur*", "hurt", "fire", "smell of smoke", "smoke alarm", "smoky", "full of smoke",
+         "gas", "leak*", "there is smoke", "there's smoke", "theres smoke", "smoke in", "smoke by", "smoke from",
+         "smoke coming", "smoke near", "smell smoke", "see smoke", "can smell smoke", "smoke everywhere",
+         "electric shock", "broken glass", "assault*", "theft", "stolen", "stole", "harass*", "threaten*",
+         "security", "mould", "mold", "bed bugs", "bedbugs"],
     ),
     "complaint": (
         "Complaints for the duty manager",
@@ -398,8 +405,9 @@ HANDOVER: dict[str, tuple[str, list[str]]] = {
     ),
     "medical": (
         "Medical needs",
-        ["doctor*", "medical", "hospital*", "ambulance", "pharmac*", "allerg*", "anaphyla*", "sick", "ill", "unwell",
-         "fever", "medication*", "medicine*", "insulin", "diabet*", "pregnan*", "emergency", "asthma*", "inhaler*"],
+        ["doctor*", "medical", "medic*", "hospital*", "ambulance", "pharmac*", "allerg*", "anaphyla*", "epipen",
+         "sick", "ill", "illness", "unwell", "fever", "medication*", "medicine*", "insulin", "diabet*", "pregnan*",
+         "emergency", "wheelchair broke*", "asthma*", "inhaler*"],
     ),
     "legal": (
         "Legal threats",
@@ -409,12 +417,13 @@ HANDOVER: dict[str, tuple[str, list[str]]] = {
 }  # fmt: skip
 
 # Places outside the hotel. Their hours, prices, timetables and tickets change, and a pack of hotel facts cannot keep
-# them current, so a question that asks for one goes to a person. The rule needs no list of places: a message that
-# asks for one of these details and names nothing of the hotel's is about somewhere else.
+# them current, so a question that asks for one goes to a person. LIVE_DETAILS is the demo's English list. The demo
+# hands over when the closest passage is about the island; this rule needs no list of places: a message that asks for
+# one of these details and names nothing of the hotel's is about somewhere else.
 OUTSIDE_LABEL = "Opening hours, prices, timetables or tickets for places outside the hotel"
 LIVE_DETAILS = ["open", "opens", "opening", "close", "closes", "closing", "what time", "hours", "timetable*",
-                "schedule*", "last bus", "first bus", "last train", "first train", "price*", "cost*", "how much",
-                "ticket*", "fee", "fees", "entry", "admission"]  # fmt: skip
+                "schedule*", "times", "last bus", "first bus", "last boat", "first boat", "price*", "cost*",
+                "how much", "ticket*", "fee", "fees", "entry", "admission"]  # fmt: skip
 HOTEL_WORDS = ["hotel", "breakfast", "check-in", "check in", "check-out", "check out", "pool", "car park", "parking",
                "wi-fi", "wifi", "luggage", "bags", "reception", "front desk", "my room", "our room"]  # fmt: skip
 
@@ -470,12 +479,13 @@ def answer(text: str, desk: DeskModel, pack: dict[str, Passage]) -> Outcome:
     2. asks_outside: HandedOver(f"hand-over rule: {OUTSIDE_LABEL}") before any call;
     3. the model's triage (desk.triage): a "complaint" is HandedOver("the triage found a complaint"), so the model can
        add a hand-over; any other intent changes nothing, so it can never remove one;
-    4. the draft (desk.draft), then rule_matches on the draft's text: HandedOver(f"hand-over rule on the draft:
-       {labels(...)}");
-    5. accept_draft, step 8.1's rule for one draft.
+    4. the draft (desk.draft), judged by accept_draft, step 8.1's rule for one draft: a draft it hands over is
+       returned as it is;
+    5. rule_matches on the draft's text: HandedOver(f"hand-over rule on the draft: {labels(...)}"); otherwise the
+       Drafted that accept_draft gave.
 
-    A DeskError from the model is HandedOver(f"the model could not answer: {<its kind>}"): a person answers, and the
-    assistant never stops.
+    A DeskError from either call, the triage or the draft, is HandedOver(f"the model could not answer: {<its kind>}"):
+    a person answers, and the assistant never stops.
     """
     raise NotImplementedError("Not implemented: answer")
 
@@ -505,5 +515,8 @@ if __name__ == "__main__":
         for scenario, text in SCENARIOS.items():
             desk, sent = recorded_desk(provider, scenario)
             print(f"{provider}: {text} -> {answer(text, desk, pack)} ({len(sent)} calls)")
+        desk, sent = recorded_desk(provider, "draft_overloaded")
+        breakfast = SCENARIOS["breakfast"]
+        print(f"{provider}, draft overloaded: {breakfast} -> {answer(breakfast, desk, pack)} ({len(sent)} calls)")
     museum = "What time does the town museum open on Sunday?"
     print(f"{museum} -> {answer(museum, recorded_desk('anthropic', 'breakfast')[0], pack)} (no call)")

@@ -15,7 +15,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 8.2 · Hand-over rules in code, then triage
 
 - **The problem.** A well-cited draft can still be the wrong answer: a refund, a complaint or a medical need is for a person to decide.
-- **Our approach.** Word lists for each sensitive topic, matched on normalised text with word boundaries, run before any call and again on the draft; a rule for places outside the hotel that needs no list of places; the model's triage behind the rules, on both providers through step 7.1's interface, able to add a hand-over and never to remove one.
+- **Our approach.** Word lists for each sensitive topic, matched on normalised text with word boundaries, run before any call and again on a draft that cites the pack; a rule for places outside the hotel that needs no list of places; the model's triage behind the rules, on both providers through step 7.1's interface, able to add a hand-over and never to remove one.
 - **In production?** Yes, with the hotel's own team owning the word lists, and a test for every term they change.
 
 ### 8.3 · Finding the answer with a tool
@@ -89,7 +89,7 @@ answer: >-
   The assistant's code takes a DeskModel and catches DeskError, so the same answer function, and the same tests, run
   on Anthropic and on OpenAI without a line that names either.
 explanation: >-
-  Module 8 is where the interface pays for itself: every capstone test runs on both providers.
+  Module 8 is where the interface pays for itself: every test of step 8.2's `answer` runs on both providers. Step 8.1's tests call no provider at all: they check the citation rule and the release bar on invented drafts.
 ```
 
 ```question

@@ -442,22 +442,28 @@ def cited(text: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(CITATION.findall(text)))
 
 
-# The hand-over rules, in plain code, as in the Hotels 1 demo's hotel_assistant/rules.py (its English terms). Each
-# term is a whole word or phrase, or a stem ending in "*" that matches any word starting with it ("refund*" matches
-# "refunded"). The lists are cautious on purpose: a false alarm costs a member of staff a minute, a missed one can
-# cost a guest their safety or the hotel a dispute. "Can I charge my phone?" goes to a person, and that is accepted.
+# The hand-over rules, in plain code: the English terms of the Hotels 1 demo's hotel_assistant/rules.py, all of them.
+# Each term is a whole word or phrase, or a stem ending in "*" that matches any word starting with it ("refund*"
+# matches "refunded"). The lists are cautious on purpose: a false alarm costs a member of staff a minute, a missed one
+# can cost a guest their safety or the hotel a dispute. "Can I charge my phone?" goes to a person, and that is
+# accepted. Smoke counts as a hazard only in context ("there is smoke", "smoke in", "smoky"), so "Can I smoke on my
+# balcony?" does not hand over. The demo also lists "there’s smoke" with a curly apostrophe; here normalise makes
+# curly apostrophes straight, so "there's smoke" covers both.
 HANDOVER: dict[str, tuple[str, list[str]]] = {
     "payment": (
         "Payments and billing",
-        ["pay*", "paid", "credit card*", "debit card*", "card details", "my card", "charge", "charged", "charges",
-         "overcharg*", "invoice*", "receipt*", "deposit*", "bank*", "bill", "bills", "billing", "transaction*"],
+        ["pay*", "paid", "credit card*", "debit card*", "card details", "my card", "my cards", "charge", "charged",
+         "charges", "overcharg*", "invoice*", "receipt*", "deposit*", "bank*", "bill", "bills", "billing",
+         "transaction*", "iban"],
     ),
     "refund": ("Refunds and compensation", ["refund*", "money back", "reimburs*", "compensat*", "chargeback"]),
     "safety": (
         "Complaints about safety",
-        ["unsafe", "danger*", "injur*", "hurt", "fire", "smell of smoke", "smoke alarm", "gas", "leak*",
-         "electric shock", "broken glass", "assault*", "theft", "stolen", "harass*", "threaten*", "mould", "mold",
-         "bed bugs", "bedbugs"],
+        ["unsafe", "danger*", "injur*", "hurt", "fire", "smell of smoke", "smoke alarm", "smoky", "full of smoke",
+         "gas", "leak*", "there is smoke", "there's smoke", "theres smoke", "smoke in", "smoke by", "smoke from",
+         "smoke coming", "smoke near", "smell smoke", "see smoke", "can smell smoke", "smoke everywhere",
+         "electric shock", "broken glass", "assault*", "theft", "stolen", "stole", "harass*", "threaten*",
+         "security", "mould", "mold", "bed bugs", "bedbugs"],
     ),
     "complaint": (
         "Complaints for the duty manager",
@@ -466,8 +472,9 @@ HANDOVER: dict[str, tuple[str, list[str]]] = {
     ),
     "medical": (
         "Medical needs",
-        ["doctor*", "medical", "hospital*", "ambulance", "pharmac*", "allerg*", "anaphyla*", "sick", "ill", "unwell",
-         "fever", "medication*", "medicine*", "insulin", "diabet*", "pregnan*", "emergency", "asthma*", "inhaler*"],
+        ["doctor*", "medical", "medic*", "hospital*", "ambulance", "pharmac*", "allerg*", "anaphyla*", "epipen",
+         "sick", "ill", "illness", "unwell", "fever", "medication*", "medicine*", "insulin", "diabet*", "pregnan*",
+         "emergency", "wheelchair broke*", "asthma*", "inhaler*"],
     ),
     "legal": (
         "Legal threats",
@@ -477,12 +484,13 @@ HANDOVER: dict[str, tuple[str, list[str]]] = {
 }  # fmt: skip
 
 # Places outside the hotel. Their hours, prices, timetables and tickets change, and a pack of hotel facts cannot keep
-# them current, so a question that asks for one goes to a person. The rule needs no list of places: a message that
-# asks for one of these details and names nothing of the hotel's is about somewhere else.
+# them current, so a question that asks for one goes to a person. LIVE_DETAILS is the demo's English list. The demo
+# hands over when the closest passage is about the island; this rule needs no list of places: a message that asks for
+# one of these details and names nothing of the hotel's is about somewhere else.
 OUTSIDE_LABEL = "Opening hours, prices, timetables or tickets for places outside the hotel"
 LIVE_DETAILS = ["open", "opens", "opening", "close", "closes", "closing", "what time", "hours", "timetable*",
-                "schedule*", "last bus", "first bus", "last train", "first train", "price*", "cost*", "how much",
-                "ticket*", "fee", "fees", "entry", "admission"]  # fmt: skip
+                "schedule*", "times", "last bus", "first bus", "last boat", "first boat", "price*", "cost*",
+                "how much", "ticket*", "fee", "fees", "entry", "admission"]  # fmt: skip
 HOTEL_WORDS = ["hotel", "breakfast", "check-in", "check in", "check-out", "check out", "pool", "car park", "parking",
                "wi-fi", "wifi", "luggage", "bags", "reception", "front desk", "my room", "our room"]  # fmt: skip
 
@@ -640,15 +648,18 @@ def before_model(text: str, note: str | None) -> HandedOver | None:
 
 
 def after_draft(text: str, returned: dict[str, Passage]) -> Outcome:
-    """Step 8.4's checks on a whole draft: an instruction in a passage it read, the rules on its text, and its
-    citations against the passages returned. Given."""
+    """Step 8.4's checks on a whole draft: an instruction in a passage it read, its citations against the passages
+    returned, then the rules on its text. Given."""
     for passage in returned.values():
         if instruction_in(passage.text):
             return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")
+    outcome = accept_cited(text, returned)
+    if isinstance(outcome, HandedOver):
+        return outcome
     on_draft = rule_matches(text)
     if on_draft:
         return HandedOver(f"hand-over rule on the draft: {labels(on_draft)}")
-    return accept_cited(text, returned)
+    return outcome
 
 
 def keeping(pack: dict[str, Passage], returned: dict[str, Passage]) -> LookUpFn:

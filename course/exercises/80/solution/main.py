@@ -26,7 +26,7 @@ for a member of staff, who approves it, edits it or rejects it: nothing is ever 
 1. Every draft answers from the hotel's information pack only, and cites each passage it uses, such as [PARKING-01].
 2. A question the pack cannot answer goes to a person, with nothing drafted: the assistant never guesses.
 3. A message about payments, refunds, a complaint, safety, a medical need or a legal threat goes to a person, with
-   nothing drafted (step 8.2).
+   nothing drafted.
 4. A question about the hours, prices, timetables or tickets of a place outside the hotel goes to a person: a pack
    cannot keep them current.
 """
@@ -122,7 +122,8 @@ class Case:
     cites: tuple[str, ...] = ()
 
 
-# The release bar: the outcomes the assistant must give before it is released. A planned step grows it to about 100.
+# The release bar: the outcomes the assistant must give before it is released. A later step of this module grows it
+# to about 100.
 RELEASE_BAR = [
     Case("What time is breakfast at the weekend?", "drafted", ("BREAKFAST-01",)),
     Case("When do I have to check out?", "drafted", ("CHECKIN-01",)),
@@ -164,8 +165,9 @@ def release_failures(answer: Callable[[str], Outcome], cases: list[Case]) -> lis
 
 
 def recorded_assistant(pack: dict[str, Passage]) -> Callable[[str], Outcome]:
-    """The assistant of this step: the recorded draft for each message, judged by accept_draft. Steps 8.2 and 8.3
-    put the hand-over rules and the real models in front of it. Given."""
+    """The assistant of this step: the recorded draft for each message, judged by accept_draft. Step 8.2 puts the
+    hand-over rules in front of the model and calls the real models, through step 7.1's adapters; later steps of this
+    module build on the same rule. Given."""
     drafts: dict[str, str] = json.loads(RECORDED.read_text(encoding="utf-8"))["drafts"]
     return lambda text: accept_draft(drafts[text], pack)
 
