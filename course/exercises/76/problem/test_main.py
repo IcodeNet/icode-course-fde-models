@@ -1,0 +1,112 @@
+"""Tests for step 7.4. Ollama is played by recorded replies (recorded.json, recorded_set.json) through httpx's
+MockTransport: no Ollama, no network, no cost."""
+
+import json
+
+import pytest
+
+from main import (
+    MODEL,
+    OLLAMA_URL,
+    RULES,
+    TEXT,
+    Case,
+    DeskError,
+    Draft,
+    OllamaDesk,
+    Score,
+    Triage,
+    compare,
+    contract_failures,
+    ollama_scenario,
+    recorded_ollama,
+    score,
+)
+
+SORTED = Triage(intent="parking", urgent=True, room_number=None)
+REPLY = "Hello, I am sorry about the barrier: a member of staff is on the way to open it."
+
+
+def desk(*names: str):
+    client, sent = recorded_ollama(*names)
+    return OllamaDesk(client), sent
+
+
+# The interface on a local model.
+
+
+def test_a_triage_asks_for_the_schema_and_returns_our_triage():
+    ollama_desk, sent = desk("triaged")
+    triage = ollama_desk.triage(TEXT)
+    assert type(triage) is Triage and triage == SORTED
+    body = json.loads(sent[0].content)
+    assert str(sent[0].url) == f"{OLLAMA_URL}/api/chat"
+    assert (body["model"], body["format"]) == (MODEL, Triage.model_json_schema())
+    assert body["messages"][-1] == {"role": "user", "content": TEXT}
+
+
+def test_a_reply_that_breaks_the_schema_it_was_asked_for_is_a_bad_reply():
+    ollama_desk, _ = desk("not_a_triage")
+    with pytest.raises(DeskError) as raised:
+        ollama_desk.triage(TEXT)
+    assert raised.value.kind == "bad_reply"
+
+
+def test_a_draft_is_our_draft():
+    ollama_desk, _ = desk("drafted")
+    assert ollama_desk.draft(TEXT) == Draft(REPLY, "ollama", MODEL)
+
+
+@pytest.mark.parametrize(
+    ("name", "kind"), [("busy", "unavailable"), ("forbidden", "rejected"), ("cut_off", "bad_reply")]
+)
+def test_ollamas_errors_and_cut_off_replies_are_our_error(name, kind):
+    for method in ("triage", "draft"):
+        ollama_desk, _ = desk(name)
+        with pytest.raises(DeskError) as raised:
+            getattr(ollama_desk, method)(TEXT)
+        assert raised.value.kind == kind
+
+
+def test_ollama_not_running_is_unavailable():
+    import httpx
+    import ollama
+
+    def refuse(request):
+        raise httpx.ConnectError("connection refused", request=request)
+
+    client = ollama.Client(host=OLLAMA_URL, transport=httpx.MockTransport(refuse))
+    with pytest.raises(DeskError) as raised:
+        OllamaDesk(client).draft(TEXT)
+    assert raised.value.kind == "unavailable"
+
+
+# Step 7.2's contract: kept, except where a local model has nothing to give.
+
+
+def test_the_contract_shows_the_one_promise_a_local_model_cannot_keep():
+    assert contract_failures(ollama_scenario) == ["a refusal is refused"]
+    assert len(RULES) == 9
+
+
+# Measuring it on the recorded set.
+
+
+def test_score_counts_agreed_wrong_and_failed_once_each():
+    cases = [Case(TEXT, SORTED), Case(TEXT, Triage(intent="other", urgent=False, room_number=None)), Case(TEXT, SORTED)]
+    client, _ = recorded_ollama("triaged", "triaged", "not_a_triage")
+    assert score(OllamaDesk(client), cases) == Score(agreed=1, wrong=1, failed=1)
+
+
+def test_a_failed_triage_does_not_stop_the_count():
+    cases = [Case(TEXT, SORTED)] * 3
+    client, _ = recorded_ollama("not_a_triage", "busy", "triaged")
+    result = score(OllamaDesk(client), cases)
+    assert (result.failed, result.agreed, result.total) == (2, 1, 3)
+
+
+def test_on_the_recorded_set_the_small_local_model_does_worse_than_the_hosted_one():
+    local, hosted = compare()
+    assert (local.total, hosted.total) == (10, 10)
+    assert local == Score(agreed=6, wrong=2, failed=2)
+    assert hosted == Score(agreed=9, wrong=1, failed=0)

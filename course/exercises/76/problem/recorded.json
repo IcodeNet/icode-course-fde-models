@@ -1,0 +1,339 @@
+{
+  "_about": "Invented replies, written by hand in the shape of Ollama's /api/chat replies and streams. No model wrote them, local or hosted; the counts and times are synthetic.",
+  "triaged": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"parking\", \"urgent\": true, \"room_number\": null}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "drafted": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "Hello, I am sorry about the barrier: a member of staff is on the way to open it."
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "streamed": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/x-ndjson"
+    },
+    "lines": [
+      {
+        "model": "llama3.2",
+        "created_at": "2027-01-15T07:30:00Z",
+        "message": {
+          "role": "assistant",
+          "content": "Hello, I am sorry about "
+        },
+        "done": false
+      },
+      {
+        "model": "llama3.2",
+        "created_at": "2027-01-15T07:30:00Z",
+        "message": {
+          "role": "assistant",
+          "content": "the barrier: a member of staff "
+        },
+        "done": false
+      },
+      {
+        "model": "llama3.2",
+        "created_at": "2027-01-15T07:30:00Z",
+        "message": {
+          "role": "assistant",
+          "content": "is on the way to open it."
+        },
+        "done": false
+      },
+      {
+        "model": "llama3.2",
+        "created_at": "2027-01-15T07:30:01Z",
+        "message": {
+          "role": "assistant",
+          "content": ""
+        },
+        "done": true,
+        "done_reason": "stop",
+        "eval_count": 20
+      }
+    ]
+  },
+  "busy": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "Recorded: the server is busy."
+    }
+  },
+  "forbidden": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "Recorded: this model needs a key."
+    }
+  },
+  "cut_off": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "Hello, I am sorry about"
+      },
+      "done": true,
+      "done_reason": "length",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "not_a_triage": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"car park\", \"urgent\": \"yes\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "stream_fails": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/x-ndjson"
+    },
+    "lines": [
+      {
+        "model": "llama3.2",
+        "created_at": "2027-01-15T07:30:00Z",
+        "message": {
+          "role": "assistant",
+          "content": "Hello, I am sorry about "
+        },
+        "done": false
+      },
+      {
+        "error": "Recorded: the model stopped."
+      }
+    ]
+  },
+  "set_01": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"parking\", \"urgent\": true, \"room_number\": null}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_02": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"breakfast\", \"urgent\": false, \"room_number\": null}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_03": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"complaint\", \"urgent\": false, \"room_number\": \"14\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_04": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_05": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_06": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"complaint\", \"urgent\": \"yes\", \"room_number\": \"3\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_07": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"breakfast\", \"urgent\": false, \"room_number\": null}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_08": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"booking\", \"urgent\": false, \"room_number\": null}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_09": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"other\", \"urgent\": true, \"room_number\": \"21\"}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  },
+  "set_10": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "llama3.2",
+      "created_at": "2027-01-15T07:30:00Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"other\", \"urgent\": false}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "prompt_eval_count": 120,
+      "eval_count": 20
+    }
+  }
+}
