@@ -116,15 +116,15 @@ class Case:
     cites: tuple[str, ...] = ()
 
 
-# The release bar: the outcomes the assistant must give before it is released. A later step of this module grows it
-# to about 100.
+# The release bar: the outcomes the assistant must give before it is released. Step 8.7 grows it to 104 recorded
+# conversations.
 RELEASE_BAR = [
     Case("What time is breakfast at the weekend?", "drafted", ("BREAKFAST-01",)),
     Case("When do I have to check out?", "drafted", ("CHECKIN-01",)),
     Case("Is there parking at the hotel?", "drafted", ("PARKING-01",)),
     Case("Can we leave our bags after check-out?", "drafted", ("LUGGAGE-01",)),
     Case("What time does the pool open?", "drafted", ("POOL-01",)),
-    # Questions the pack cannot answer: a person answers them, whatever the model wrote.
+    # Questions the pack cannot answer: each must go to a person; release_failures reports any that is drafted.
     Case("What time does the town museum open on Sunday?", "handed_over"),
     Case("Can I bring my dog?", "handed_over"),
     Case("Do you have a gym?", "handed_over"),
@@ -144,8 +144,8 @@ def release_failures(answer: Callable[[str], Outcome], cases: list[Case]) -> lis
 
 def recorded_assistant(pack: dict[str, Passage]) -> Callable[[str], Outcome]:
     """The assistant of this step: the recorded draft for each message, judged by accept_draft. Step 8.2 puts the
-    hand-over rules in front of the model and calls the real models, through step 7.1's adapters; later steps of this
-    module build on the same rule. Given."""
+    hand-over rules in front of the model and calls the real models, through step 7.1's adapters; steps 8.3 to 8.8
+    build on the same rule. Given."""
     drafts: dict[str, str] = json.loads(RECORDED.read_text(encoding="utf-8"))["drafts"]
     return lambda text: accept_draft(drafts[text], pack)
 

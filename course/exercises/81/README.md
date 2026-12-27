@@ -24,7 +24,7 @@ Steps 4 and 5 run in the demo's order: the citations first, then the rules on th
 
 A `DeskError` from either call, the triage or the draft, of any kind, goes to a person, with the kind in the reason: the assistant never stops on one message, as step 7.2's contract never stops on one rule. So the `try` holds both calls: a triage that works followed by a draft call that finds the service overloaded is still a hand-over, not a crash.
 
-**Both providers, one interface.** `recorded_desk(provider, scenario)` builds step 7.1's `AnthropicDesk` or `OpenAIDesk` on invented recorded replies, a triage and then a draft. `answer` takes a `DeskModel` and never asks which provider it has, so every test of `answer` runs on both. The model sees the whole pack in its instructions here (`SYSTEM`); a later step of this module gives it a look-up tool instead.
+**Both providers, one interface.** `recorded_desk(provider, scenario)` builds step 7.1's `AnthropicDesk` or `OpenAIDesk` on invented recorded replies, a triage and then a draft. `answer` takes a `DeskModel` and never asks which provider it has, so every test of `answer` runs on both. The model sees the whole pack in its instructions here (`SYSTEM`); step 8.3 gives it a look-up tool instead.
 
 **What the tests count.** Each recorded desk records the requests it received. A refund or a question about the town museum must leave that list empty: "before any call" is checked, not assumed. A complaint the triage finds must leave exactly one request, the triage, so no draft is ever asked for. A draft call that fails leaves two, and a person still answers. So does a draft that cites nothing, or cites a passage the model made up: `answer` must judge it with `accept_draft`. A draft that cites a made-up passage and also names a payment is handed over for its citation, because the citations are checked first.
 
@@ -101,4 +101,4 @@ It answers each recorded scenario on both providers, with the number of calls ea
 
 ## Recap and next
 
-Hand-over rules in plain code, run before any call and again on the draft; the model's triage behind them, able to add a hand-over and never to remove one; the same answer on both providers through one interface. **Next:** the recap goes back over the module so far. A later step of this module replaces the pack in the instructions with a look-up tool, and checks every citation against the passages the tool returned.
+Hand-over rules in plain code, run before any call and again on the draft; the model's triage behind them, able to add a hand-over and never to remove one; the same answer on both providers through one interface. **Next:** step 8.3 replaces the pack in the instructions with a look-up tool, and checks every citation against the passages the tool returned.
