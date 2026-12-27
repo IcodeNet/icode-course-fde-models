@@ -1524,3 +1524,23 @@ def test_the_ollama_client_maps_a_failed_connection_only_outside_a_stream():
     source = inspect.getsource(importlib.import_module("ollama._client"))
     assert "    except httpx.ConnectError:\n      raise ConnectionError(CONNECTION_ERROR_MESSAGE) from None" in source
     assert "          except httpx.HTTPStatusError as e:" in source  # the stream maps statuses, not connections
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_the_ollama_client_raises_pydantics_validation_error_for_json_of_the_wrong_shape(stream):
+    import httpx as classic
+    import ollama
+
+    # JSON that parses, with a `content` that is a number: the client's own ChatResponse refuses it.
+    body = {"model": "llama3.2", "created_at": "2027-01-15T07:30:00Z", "message": {"role": "assistant", "content": 5}}
+
+    def answer(request):
+        if stream:
+            return classic.Response(200, content=(json.dumps({**body, "done": False}) + "\n").encode())
+        return classic.Response(200, json={**body, "done": True})
+
+    client = ollama.Client(host="http://127.0.0.1:11434", transport=classic.MockTransport(answer))
+    with pytest.raises(pydantic.ValidationError):
+        result = client.chat(model="llama3.2", messages=[], stream=stream)
+        if stream:
+            list(result)

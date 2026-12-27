@@ -3,10 +3,12 @@
 import json
 
 import anthropic
+import httpx2
 import openai
 import pytest
 
 from main import (
+    RECORDED,
     AnthropicDesk,
     DeskError,
     Draft,
@@ -209,3 +211,68 @@ def test_a_stream_that_ends_in_our_error_is_closed_first(make, name, endpoint):
     with pytest.raises(DeskError):
         list(desk.stream(TEXT))
     assert streams and closed, "the stream was not closed before the error left the adapter"
+
+
+# The given stream readers and error mapping, on replies changed from the recorded ones.
+
+
+def played(reply) -> httpx2.Client:
+    """An httpx2 client that answers every request with one stream, in the wire format recorded() uses."""
+    wire = "".join(f"event: {e['event']}\ndata: {json.dumps(e['data'])}\n\n" for e in reply["events"])
+    return httpx2.Client(
+        transport=httpx2.MockTransport(lambda request: httpx2.Response(200, headers=reply["headers"], content=wire))
+    )
+
+
+def changed(name: str):
+    return json.loads(json.dumps(json.loads(RECORDED.read_text(encoding="utf-8"))[name]))
+
+
+def test_an_openai_stream_cut_off_by_the_token_limit_is_a_bad_reply():
+    reply = changed("openai_streamed")
+    last = reply["events"][-1]
+    last["event"] = last["data"]["type"] = "response.incomplete"
+    last["data"]["response"].update(status="incomplete", incomplete_details={"reason": "max_output_tokens"})
+    client = openai.OpenAI(api_key="test-key-not-real", http_client=played(reply), max_retries=0)
+    with pytest.raises(DeskError) as raised:
+        list(OpenAIDesk(client, "gpt-6.2-sol").stream(TEXT))
+    assert raised.value.kind == "bad_reply"
+
+
+@pytest.mark.parametrize(("stop_reason", "kind"), [("max_tokens", "bad_reply"), ("refusal", "refused")])
+def test_an_anthropic_stream_is_judged_by_its_stop_reason(stop_reason, kind):
+    reply = changed("anthropic_streamed")
+    for event in reply["events"]:
+        if event["event"] == "message_delta":
+            event["data"]["delta"]["stop_reason"] = stop_reason
+    client = anthropic.Anthropic(api_key="test-key-not-real", http_client=played(reply), max_retries=0)
+    with pytest.raises(DeskError) as raised:
+        list(AnthropicDesk(client, "claude-haiku-5-5").stream(TEXT))
+    assert raised.value.kind == kind
+
+
+@pytest.mark.parametrize("method", ["triage", "draft", "stream"])
+@pytest.mark.parametrize("provider", ["anthropic", "openai"])
+def test_a_provider_out_of_reach_is_unavailable(provider, method):
+    def refuse(request):
+        raise httpx2.ConnectError("recorded failure", request=request)
+
+    http_client = httpx2.Client(transport=httpx2.MockTransport(refuse))
+    if provider == "anthropic":
+        desk = AnthropicDesk(
+            anthropic.Anthropic(api_key="test-key-not-real", http_client=http_client, max_retries=0), "claude-haiku-5-5"
+        )
+    else:
+        desk = OpenAIDesk(
+            openai.OpenAI(api_key="test-key-not-real", http_client=http_client, max_retries=0), "gpt-6.2-sol"
+        )
+    try:
+        result = getattr(desk, method)(TEXT)
+        if method == "stream":
+            list(result)
+    except Exception as error:
+        raised = error
+    else:
+        pytest.fail("no error raised")
+    assert isinstance(raised, DeskError), f"{type(raised).__name__} left the adapter"
+    assert raised.kind == "unavailable"

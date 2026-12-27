@@ -2104,6 +2104,25 @@ PLANTED = [
         "            if True:\n",
     ),
     (
+        "70",
+        "an OpenAI stream cut off by the token limit accepted",
+        '        if end != "response.completed":',
+        '        if end not in ("response.completed", "response.incomplete"):',
+    ),
+    (
+        "70",
+        "an Anthropic stream's stop_reason not judged",
+        "                        stop_reason = event.delta.stop_reason\n"
+        "        check_stop(self.provider, stop_reason)\n",
+        "                        stop_reason = event.delta.stop_reason\n",
+    ),
+    (
+        "70",
+        "only the Anthropic SDK's connection error mapped",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError) as error:",
+        "    except anthropic.APIConnectionError as error:",
+    ),
+    (
         "72",
         "an adapter that passes only its own tests",
         '    if any(part.type == "refusal" for item in response.output if item.type == "message"'
@@ -2154,6 +2173,12 @@ PLANTED = [
         "a subclass of Draft accepted",
         "                type(draft) is Draft\n",
         "                isinstance(draft, Draft)\n",
+    ),
+    (
+        "72",
+        "a subclass of Triage accepted",
+        "            return type(triage) is Triage and triage == SORTED",
+        "            return isinstance(triage, Triage) and triage.model_dump() == SORTED.model_dump()",
     ),
     (
         "72",
@@ -2245,6 +2270,12 @@ PLANTED = [
         "                response_format=Triage,",
     ),
     (
+        "74",
+        "an OpenAI error with no status called a rejected request",
+        '        kind: Kind = kind_of_status(status) if isinstance(status, int) else "unavailable"',
+        '        kind: Kind = kind_of_status(status) if isinstance(status, int) else "rejected"',
+    ),
+    (
         "76",
         "a local model trusted to keep a schema without validation",
         '            return Triage.model_validate_json(response.message.content or "")',
@@ -2299,6 +2330,18 @@ PLANTED = [
         "a reply that is not JSON escapes the adapter",
         "    except json.JSONDecodeError as error:",
         "    except ZeroDivisionError as error:",
+    ),
+    (
+        "76",
+        "a reply of the wrong shape escapes the adapter",
+        '    except ValidationError as error:\n        raise DeskError("bad_reply", provider, "the reply is not in',
+        '    except ZeroDivisionError as error:\n        raise DeskError("bad_reply", provider, "the reply is not in',
+    ),
+    (
+        "76",
+        "a stream cut off by the token limit accepted",
+        "                    done_reason = part.done_reason\n        check_done(self.provider, done_reason)\n",
+        "                    done_reason = part.done_reason\n",
     ),
 ]
 

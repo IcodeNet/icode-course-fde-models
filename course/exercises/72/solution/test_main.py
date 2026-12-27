@@ -266,3 +266,17 @@ class EmptyDraftAccepted(OpenAIDesk):
 
 def test_a_desk_that_passes_an_empty_reply_off_as_a_draft_is_reported():
     assert "an empty reply is a bad reply" in contract_failures(openai_as(EmptyDraftAccepted))
+
+
+class TriageOfAKind(Triage):
+    pass
+
+
+class TriageSubclass(OpenAIDesk):
+    def triage(self, text):
+        return TriageOfAKind(**super().triage(text).model_dump())
+
+
+def test_a_subclass_of_triage_with_the_right_fields_is_reported():
+    # A subclass can add behaviour the front desk never asked for, so the rule wants Triage itself.
+    assert "triage returns a Triage" in contract_failures(openai_as(TriageSubclass))
