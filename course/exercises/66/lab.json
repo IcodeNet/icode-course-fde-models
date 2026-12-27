@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Prompt caching",
+  "description": "Cache the hotel's instructions and information pack, the part every call shares: one cache_control marker on the last shared block for Anthropic, a steady prefix and one prompt_cache_key for OpenAI, the cache counts read from usage, and what caching saved at invented prices, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement anthropic_request, openai_request, cache_use and saving in main.py, then run the tests."
+}

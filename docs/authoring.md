@@ -60,8 +60,14 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `56` | 5.5 | A fallback model or provider |
 | `58` | 5.6 | One log line per model call |
 | `59` | 5.7 | Recap: what we learned (Module 5) |
+| `60` | 6.1 | Counting tokens before you send |
+| `62` | 6.2 | A cost ledger from `usage` |
+| `64` | 6.3 | Budgets per call, per guest and per day |
+| `66` | 6.4 | Prompt caching |
+| `68` | 6.5 | Batches for work that can wait |
+| `69` | 6.6 | Recap: what we learned (Module 6) |
 
-The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `48`, `51`, `55` and `57` leave room for a step added to Modules 0 to 5 later. [The course plan](course-plan.md) gives the planned IDs of Modules 6 to 8; they are reserved here as each module is written.
+The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47`, `48`, `51`, `55`, `57`, `61`, `63`, `65` and `67` leave room for a step added to Modules 0 to 6 later. [The course plan](course-plan.md) gives the planned IDs of Modules 7 and 8; they are reserved here as each module is written.
 
 ## Plan the course
 

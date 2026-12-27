@@ -1,0 +1,57 @@
+{
+  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model or service wrote them; the ids and token counts are synthetic.",
+  "answered_by_sonnet": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msg_acme_recorded_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-sonnet-5-6",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 40,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answered_by_haiku": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "msg_acme_recorded_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 40,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  }
+}

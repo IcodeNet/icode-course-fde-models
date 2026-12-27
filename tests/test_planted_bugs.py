@@ -1520,6 +1520,13 @@ PLANTED = [
         "    return min(policy.wait_seconds, deadline.left())",
     ),
     (
+        "54",
+        "the given rule narrowed to 500 and 529",
+        "    return isinstance(error, anthropic.APIStatusError) and (error.status_code in RETRYABLE"
+        " or error.status_code >= 500)",
+        "    return isinstance(error, anthropic.APIStatusError) and error.status_code in RETRYABLE | {500, 529}",
+    ),
+    (
         "56",
         "a fallback on 400, which fails the same way",
         "    return isinstance(error, anthropic.OverloadedError)",
@@ -1635,6 +1642,255 @@ PLANTED = [
         "the status code missing",
         '            "status_code": getattr(result, "status_code", None),\n',
         '            "status_code": None,\n',
+    ),
+    (
+        "58",
+        "the given rule narrowed to 500 and 529",
+        "    return isinstance(error, anthropic.APIStatusError) and (error.status_code in RETRYABLE"
+        " or error.status_code >= 500)",
+        "    return isinstance(error, anthropic.APIStatusError) and error.status_code in RETRYABLE | {500, 529}",
+    ),
+    (
+        "58",
+        "any code from the body logged",
+        '    return code if code in KNOWN_CODES else "other"',
+        '    return str(code or "other")',
+    ),
+    (
+        "60",
+        "counting characters instead of tokens",
+        "    counted = client.messages.count_tokens(\n",
+        "    return (len(system) + len(text)) // 4\n    counted = client.messages.count_tokens(\n",
+    ),
+    (
+        "60",
+        "the OpenAI count without the instructions",
+        "client.responses.input_tokens.count(model=OPENAI_MODEL, instructions=instructions, input=text)",
+        "client.responses.input_tokens.count(model=OPENAI_MODEL, input=text)",
+    ),
+    (
+        "60",
+        "the model's window ignored",
+        "    limit = cap if window is None else min(cap, window)",
+        "    limit = cap",
+    ),
+    (
+        "60",
+        "a request exactly at the limit refused",
+        "    if input_tokens <= limit:",
+        "    if input_tokens < limit:",
+    ),
+    (
+        "60",
+        "the window's reason never given",
+        "    if window is not None and input_tokens > window:",
+        "    if False:",
+    ),
+    (
+        "60",
+        "a request sent before it is judged",
+        "    if size.reason is not None:\n        return size\n",
+        "",
+    ),
+    (
+        "62",
+        "cached tokens charged at the full price",
+        "        + tokens.cache_read * price.cache_read\n",
+        "        + tokens.cache_read * price.input\n",
+    ),
+    (
+        "62",
+        "cache writes charged at the input price",
+        "        + tokens.cache_write * price.cache_write\n",
+        "        + tokens.cache_write * price.input\n",
+    ),
+    (
+        "62",
+        "OpenAI's cached tokens counted twice",
+        "        fresh=usage.input_tokens - details.cached_tokens - details.cache_write_tokens,",
+        "        fresh=usage.input_tokens,",
+    ),
+    (
+        "62",
+        "a missing cache count crashes the reader",
+        "        cache_read=usage.cache_read_input_tokens or 0,",
+        "        cache_read=usage.cache_read_input_tokens,  # type: ignore[arg-type]",
+    ),
+    (
+        "62",
+        "prices written in code",
+        "cost(tokens, self.prices.per_million_tokens[key])",
+        'cost(tokens, Price(input=Decimal(2), cache_write=Decimal("2.5"),'
+        ' cache_read=Decimal("0.2"), output=Decimal(10)))',
+    ),
+    (
+        "62",
+        "a model with no price charged as zero",
+        '            raise UnknownPrice(f"no price for {key}")\n',
+        "            return Entry(provider, reply.model, reply._request_id, tokens, Decimal(0))\n",
+    ),
+    (
+        "64",
+        "a budget checked after the call",
+        "    plan = plan_call(spent, guest, day, input_tokens, budgets, prices)\n"
+        "    if isinstance(plan, Refused):\n"
+        "        return plan\n"
+        "    message = client.messages.create(\n"
+        "        model=plan.model, max_tokens=plan.max_tokens,",
+        "    message = client.messages.create(\n        model=PRIMARY, max_tokens=MAX_TOKENS,",
+    ),
+    (
+        "64",
+        "max_tokens not taken from the budget",
+        "        model=plan.model, max_tokens=plan.max_tokens,",
+        "        model=plan.model, max_tokens=MAX_TOKENS,",
+    ),
+    (
+        "64",
+        "the guest's limit counts every guest",
+        "    theirs = sum((item.cost for item in spent if item.day == day and item.guest == guest), Decimal(0))",
+        "    theirs = sum((item.cost for item in spent if item.day == day), Decimal(0))",
+    ),
+    (
+        "64",
+        "yesterday's spending counted today",
+        "    today = sum((item.cost for item in spent if item.day == day), Decimal(0))",
+        "    today = sum((item.cost for item in spent), Decimal(0))",
+    ),
+    (
+        "64",
+        "the input not paid for first",
+        "    after_input = left - input_tokens * price.input / PER",
+        "    after_input = left",
+    ),
+    (
+        "64",
+        "output tokens rounded up",
+        "rounding=ROUND_FLOOR",
+        "rounding=ROUND_CEILING",
+    ),
+    (
+        "64",
+        "never switched to the cheaper model",
+        "    for model in (PRIMARY, CHEAPER):",
+        "    for model in (PRIMARY,):",
+    ),
+    (
+        "64",
+        "a reply too short to be useful still sent",
+        "        if tokens >= LEAST_TOKENS:",
+        "        if tokens > 0:",
+    ),
+    (
+        "64",
+        "the spend recorded at the planned model's worst case",
+        "    spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))",
+        "    spent.append(Spend(guest, day, left_for(spent, guest, day, budgets)[0]))",
+    ),
+    (
+        "66",
+        "a cache marker on the part that changes every call",
+        '        "messages": [{"role": "user", "content": text}],\n    }',
+        '        "messages": [{"role": "user", "content": [{"type": "text", "text": text,'
+        ' "cache_control": {"type": "ephemeral"}}]}],\n'
+        "    }",
+    ),
+    (
+        "66",
+        "the top-level marker, which lands on the guest's message",
+        '        "max_tokens": MAX_TOKENS,\n        "system": [',
+        '        "max_tokens": MAX_TOKENS,\n        "cache_control": {"type": "ephemeral"},\n        "system": [',
+    ),
+    (
+        "66",
+        "a marker on the instructions only, so the pack is not cached",
+        '            {"type": "text", "text": pack.instructions},\n'
+        '            {"type": "text", "text": pack.information, "cache_control": {"type":'
+        ' "ephemeral"}},',
+        '            {"type": "text", "text": pack.instructions, "cache_control": {"type":'
+        ' "ephemeral"}},\n'
+        '            {"type": "text", "text": pack.information},',
+    ),
+    (
+        "66",
+        "the guest's words before the pack",
+        '        "instructions": f"{pack.instructions}\\n\\n{pack.information}",\n        "input": text,',
+        '        "instructions": f"{text}\\n\\n{pack.instructions}\\n\\n{pack.information}",\n        "input": text,',
+    ),
+    (
+        "66",
+        "a cache key per guest",
+        '        "prompt_cache_key": CACHE_KEY,',
+        '        "prompt_cache_key": f"{CACHE_KEY}-{hash(text)}",',
+    ),
+    (
+        "66",
+        "OpenAI's cached tokens left in the fresh input",
+        "        return CacheUse(reply.usage.input_tokens - written - read, written, read)",
+        "        return CacheUse(reply.usage.input_tokens, written, read)",
+    ),
+    (
+        "66",
+        "the cost of writing the cache left out of the saving",
+        "use.written * price.cache_write",
+        "use.written * price.input",
+    ),
+    (
+        "68",
+        "results matched by position, not by custom id",
+        "    for item in results:\n        result = item.result",
+        '    for item, message in zip(results, [f"msg-{n:04d}" for n in range(1, 100)],'
+        " strict=False):\n"
+        '        item = item.model_copy(update={"custom_id": message})\n'
+        "        result = item.result",
+    ),
+    (
+        "68",
+        "a failed item treated as done",
+        '            outcomes[item.custom_id] = NotDone(f"errored: {result.error.error.type}")',
+        '            outcomes[item.custom_id] = Done("")',
+    ),
+    (
+        "68",
+        "an expired item treated as done",
+        "            outcomes[item.custom_id] = NotDone(result.type)",
+        '            outcomes[item.custom_id] = Done("")',
+    ),
+    (
+        "68",
+        "an OpenAI line with a failed status treated as done",
+        '        if response["status_code"] != 200:',
+        '        if response["status_code"] >= 600:',
+    ),
+    (
+        "68",
+        "an OpenAI error line not read",
+        '        if item.get("error"):',
+        "        if False:",
+    ),
+    (
+        "68",
+        "OpenAI lines matched by position",
+        "        item = json.loads(line)\n",
+        '        item = json.loads(line)\n        item["custom_id"] = f"msg-{len(outcomes) + 1:04d}"\n',
+    ),
+    (
+        "68",
+        "a batch polled for ever",
+        "    for poll in range(polls):",
+        "    for poll in range(polls * 1000):",
+    ),
+    (
+        "68",
+        "no wait between polls",
+        "        if poll:\n            sleep(every)\n",
+        "",
+    ),
+    (
+        "68",
+        "the custom id not the message's own",
+        '            "custom_id": message.id,\n            "params"',
+        '            "custom_id": f"request-{message.text[:8]}",\n            "params"',
     ),
 ]
 

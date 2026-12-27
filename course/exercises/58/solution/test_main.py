@@ -4,11 +4,12 @@ no API key, no cost."""
 import json
 
 import anthropic
+import httpx2
 import pytest
 import structlog
 from structlog.testing import capture_logs
 
-from main import MODEL, FakeClock, call_fields, logged_draft, recorded_client
+from main import KNOWN_CODES, MODEL, FakeClock, call_fields, logged_draft, recorded_client, worth_retrying
 
 GUEST = "Hello, I'm Ada Lovelock in room 214, my card ends 4242. When is breakfast?"
 
@@ -84,7 +85,14 @@ def test_an_error_not_worth_retrying_is_one_line_with_no_retries():
 
 @pytest.mark.parametrize(
     "names",
-    [("answered",), ("overloaded", "answered_from_cache"), ("overloaded",), ("unauthorized",), ("echoes_the_guest",)],
+    [
+        ("answered",),
+        ("overloaded", "answered_from_cache"),
+        ("overloaded",),
+        ("unauthorized",),
+        ("echoes_the_guest",),
+        ("strange_code",),
+    ],
 )
 def test_no_line_holds_any_part_of_the_guests_message(names):
     _, lines, sent = run(*names)
@@ -106,3 +114,16 @@ def test_an_error_that_is_not_an_error_status_has_no_status_or_code():
     fields = call_fields(ValueError("Ada Lovelock, room 214"), 0.0, 1)
     assert (fields["error"], fields["status_code"], fields["error_code"]) == ("ValueError", None, None)
     assert "Lovelock" not in json.dumps(fields)
+
+
+def test_an_error_code_the_sdk_does_not_name_is_logged_as_other():
+    _, lines, _ = run("strange_code")
+    assert [line["error_code"] for line in lines] == ["other"]
+    assert {"invalid_request_error", "overloaded_error", "api_error"} <= KNOWN_CODES
+
+
+@pytest.mark.parametrize("status", [500, 502, 503, 504, 529])
+def test_the_given_rule_retries_every_server_error(status):
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    response = httpx2.Response(status, request=request)
+    assert worth_retrying(anthropic.InternalServerError("Recorded.", response=response, body=None))

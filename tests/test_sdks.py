@@ -1291,3 +1291,136 @@ def test_asyncio_timeout_limits_the_whole_reply_from_the_async_client():
         assert asyncio.run(run()) < 0.6
     finally:
         server.close()
+
+
+# Module 6 and step 5.6's error codes: what the lessons state about counting, usage, caching and batches.
+
+
+def test_the_anthropic_sdk_names_twelve_error_types():
+    from anthropic.types.shared import ErrorType
+
+    assert typing.get_args(ErrorType) == (
+        "invalid_request_error",
+        "authentication_error",
+        "billing_error",
+        "permission_error",
+        "not_found_error",
+        "rate_limit_error",
+        "timeout_error",
+        "api_error",
+        "overloaded_error",
+        "memory_precondition_failed_error",
+        "memory_path_conflict_error",
+        "conflict_error",
+    )
+
+
+def counting_client(sdk, body):
+    sent = []
+
+    def answer(request):
+        sent.append(request)
+        return httpx2.Response(200, json=body)
+
+    http_client = httpx2.Client(transport=httpx2.MockTransport(answer))
+    return sdk(api_key="test-key-not-real", http_client=http_client, max_retries=0), sent
+
+
+def test_both_sdks_count_input_tokens_at_their_own_endpoints():
+    claude, sent = counting_client(anthropic.Anthropic, {"input_tokens": 41})
+    counted = claude.messages.count_tokens(model="m", messages=[{"role": "user", "content": "Hi"}])
+    assert (type(counted).__name__, counted.input_tokens, sent[0].url.path) == (
+        "MessageTokensCount",
+        41,
+        "/v1/messages/count_tokens",
+    )
+    gpt, sent = counting_client(openai.OpenAI, {"object": "response.input_tokens", "input_tokens": 38})
+    counted = gpt.responses.input_tokens.count(model="m", input="Hi")
+    assert (type(counted).__name__, counted.input_tokens, sent[0].url.path) == (
+        "InputTokenCountResponse",
+        38,
+        "/v1/responses/input_tokens",
+    )
+
+
+def test_model_information_gives_the_input_window_which_can_be_missing():
+    field = anthropic.types.ModelInfo.model_fields["max_input_tokens"]
+    assert field.annotation == int | None and field.default is None
+
+
+def test_openai_usage_says_what_was_read_from_and_written_to_the_cache():
+    fields = openai.types.responses.response_usage.InputTokensDetails.model_fields
+    assert {"cached_tokens", "cache_write_tokens"} <= set(fields)
+    assert fields["cache_write_tokens"].is_required()
+
+
+def test_a_cache_marker_lasts_five_minutes_or_an_hour():
+    from anthropic.types import CacheControlEphemeralParam
+
+    hints = typing.get_type_hints(CacheControlEphemeralParam, include_extras=True)
+    assert typing.get_args(hints["ttl"]) == ("5m", "1h")
+    assert typing.get_args(typing.get_args(hints["type"])[0]) == ("ephemeral",)
+
+
+@pytest.mark.parametrize(
+    ("module", "text"),
+    [
+        (
+            "anthropic.resources.messages.messages",
+            "Top-level cache control automatically applies a cache_control marker to the last\n"
+            "              cacheable block in the request.",
+        ),
+        ("anthropic.types.text_block_param", "Create a cache control breakpoint at this content block."),
+        (
+            "openai.types.responses.response_create_params",
+            "By default, OpenAI automatically chooses one implicit cache breakpoint.",
+        ),
+        ("openai.types.responses.response_create_params", "The `ttl` defaults to `30m`."),
+        (
+            "openai.types.responses.response_create_params",
+            "Used by OpenAI to cache responses for similar requests to optimize your cache",
+        ),
+        ("anthropic.resources.messages.batches", "Batches\n        can take up to 24 hours to complete."),
+        ("anthropic.types.messages.message_batch", "expire and end processing, which is 24 hours after creation."),
+        (
+            "anthropic.types.messages.message_batch",
+            "Results in the file are not guaranteed to be in the same order as requests. Use\n"
+            "    the `custom_id` field to match results to requests.",
+        ),
+        ("openai.types.batch_create_params", "Currently only `24h` is supported."),
+        ("openai.types.batch_create_params", "must be uploaded with the purpose `batch`."),
+    ],
+)
+def test_the_sdks_own_descriptions_say_what_module_6_quotes(module, text):
+    assert text in inspect.getsource(importlib.import_module(module))
+
+
+def test_cache_miss_reasons_name_what_changed_in_the_prefix():
+    from anthropic.types import CacheMissReason
+
+    names = {
+        typing.get_args(member.model_fields["type"].annotation)[0]
+        for member in typing.get_args(typing.get_args(CacheMissReason)[0])
+    }
+    assert {"system_changed", "tools_changed", "messages_changed", "model_changed"} <= names
+
+
+def test_a_batch_result_is_one_of_four_kinds_and_a_batch_reply_can_say_it_was_batched():
+    from anthropic.types.messages import MessageBatchResult
+
+    kinds = {
+        typing.get_args(member.model_fields["type"].annotation)[0]
+        for member in typing.get_args(typing.get_args(MessageBatchResult)[0])
+    }
+    assert kinds == {"succeeded", "errored", "canceled", "expired"}
+    statuses = typing.get_args(anthropic.types.messages.MessageBatch.model_fields["processing_status"].annotation)
+    assert statuses == ("in_progress", "canceling", "ended")
+    tier = anthropic.types.Usage.model_fields["service_tier"].annotation
+    assert "batch" in typing.get_args(typing.get_args(tier)[0])
+
+
+def test_an_openai_batch_runs_in_24_hours_on_the_responses_endpoint_from_a_batch_file():
+    hints = typing.get_type_hints(openai.types.BatchCreateParams, include_extras=True)
+    assert typing.get_args(typing.get_args(hints["completion_window"])[0]) == ("24h",)
+    assert "/v1/responses" in typing.get_args(typing.get_args(hints["endpoint"])[0])
+    assert "batch" in typing.get_args(openai.types.FilePurpose)
