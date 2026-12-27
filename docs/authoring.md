@@ -38,8 +38,13 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `14` | 1.3 | Recorded replies: record once, replay for ever |
 | `16` | 1.4 | Conversation state: who keeps the history |
 | `19` | 1.5 | Recap: what we learned (Module 1) |
+| `20` | 2.1 | A schema from a Pydantic class, with the Anthropic SDK |
+| `22` | 2.2 | The same with the Responses API |
+| `24` | 2.3 | When the shape still fails |
+| `26` | 2.4 | Rules the schema cannot hold |
+| `29` | 2.5 | Recap: what we learned (Module 2) |
 
-The free IDs `03`–`08`, `11`, `13`, `15`, `17` and `18` leave room for a step added to Modules 0 and 1 later. [The course plan](course-plan.md) gives the planned IDs of Modules 2 to 8; they are reserved here as each module is written.
+The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27` and `28` leave room for a step added to Modules 0 to 2 later. [The course plan](course-plan.md) gives the planned IDs of Modules 3 to 8; they are reserved here as each module is written.
 
 ## Plan the course
 

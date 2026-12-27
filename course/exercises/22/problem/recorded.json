@@ -1,0 +1,425 @@
+{
+  "_about": "Invented replies, written by hand in the shape of OpenAI's Responses API. No real model wrote them; the ids and token counts are synthetic. Some break the schema on purpose, as a reply from an endpoint that does not enforce it could; none shows how the provider behaves.",
+  "sorted": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "resp_acme_recorded_01",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_01",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 190
+      }
+    }
+  },
+  "urgent_room": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "resp_acme_recorded_02",
+      "object": "response",
+      "created_at": 1800000002,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_02",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"intent\": \"complaint\", \"urgent\": true, \"room_number\": \"214\"}",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 190
+      }
+    }
+  },
+  "refused": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "resp_acme_recorded_03",
+      "object": "response",
+      "created_at": 1800000003,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_03",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "refusal",
+              "refusal": "I can't help with that message."
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 9,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 179
+      }
+    }
+  },
+  "cut_off": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "id": "resp_acme_recorded_04",
+      "object": "response",
+      "created_at": 1800000004,
+      "model": "gpt-6.2-sol",
+      "status": "incomplete",
+      "incomplete_details": {
+        "reason": "max_output_tokens"
+      },
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_04",
+          "role": "assistant",
+          "status": "incomplete",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"intent\": \"booking\", \"urgent\": fal",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 200,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 370
+      }
+    }
+  },
+  "filtered": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "id": "resp_acme_recorded_05",
+      "object": "response",
+      "created_at": 1800000005,
+      "model": "gpt-6.2-sol",
+      "status": "incomplete",
+      "incomplete_details": {
+        "reason": "content_filter"
+      },
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_05",
+          "role": "assistant",
+          "status": "incomplete",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 190
+      }
+    }
+  },
+  "failed": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "id": "resp_acme_recorded_06",
+      "object": "response",
+      "created_at": 1800000006,
+      "model": "gpt-6.2-sol",
+      "status": "failed",
+      "incomplete_details": null,
+      "error": {
+        "code": "server_error",
+        "message": "Recorded failure: the model could not finish the response."
+      },
+      "output": [],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 170
+      }
+    }
+  },
+  "no_answer": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_07"
+    },
+    "body": {
+      "id": "resp_acme_recorded_07",
+      "object": "response",
+      "created_at": 1800000007,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "reasoning",
+          "id": "rs_acme_recorded_07",
+          "summary": [
+            {
+              "type": "summary_text",
+              "text": "Sorting the message."
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 40,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 210
+      }
+    }
+  },
+  "extra_field": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_08"
+    },
+    "body": {
+      "id": "resp_acme_recorded_08",
+      "object": "response",
+      "created_at": 1800000008,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_08",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null, \"spa_closes\": \"22:00\"}",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 190
+      }
+    }
+  },
+  "thought_first": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_09"
+    },
+    "body": {
+      "id": "resp_acme_recorded_09",
+      "object": "response",
+      "created_at": 1800000009,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "reasoning",
+          "id": "rs_acme_recorded_09",
+          "summary": [
+            {
+              "type": "summary_text",
+              "text": "A question about parking."
+            }
+          ]
+        },
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_09",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "reasoning_tokens": 32
+        },
+        "total_tokens": 222
+      }
+    }
+  }
+}

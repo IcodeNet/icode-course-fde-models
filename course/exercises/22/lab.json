@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "The same with the Responses API",
+  "description": "Send step 2.1's Pydantic class through OpenAI's Responses API with responses.parse, as a strict JSON schema in text.format; read output_parsed only after the status and a refusal; and write a check that refuses a class a strict schema cannot keep, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement ask_for_triage, read_triage, triage and strict_problems in main.py, then run the tests."
+}

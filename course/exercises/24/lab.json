@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "When the shape still fails",
+  "description": "Read why a reply gave no triage before validating it, with both SDKs: refusal, max_tokens and schema_enforcement_failed from the Messages API, an incomplete or refused response from the Responses API. Then repair a reply that broke the schema once, with the reason, and hand everything else to a person, never in a loop, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement validate, check_message, check_response and with_one_repair in main.py, then run the tests."
+}
