@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "The same tool through the Responses API",
+  "description": "Make step 3.1's round trip through OpenAI's Responses API: a function tool with a strict schema, function_call items whose arguments are a JSON string the model wrote, parsed and validated before the tool runs, and function_call_output items with the same call_id, sent back with store off, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement breakfast_function, run_call and answer in main.py, then run the tests."
+}

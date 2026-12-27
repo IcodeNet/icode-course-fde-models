@@ -34,7 +34,7 @@ The last line is easy to miss: the docstring of the class goes to the provider w
 - A reply whose text does not fit, because it was cut off at `max_tokens`, or is a refusal written in words, or breaks the schema, raises Pydantic's `ValidationError` from inside `parse`. Your code never sees the reply, or its `stop_reason`. Here `triage` catches the error and sends the message to a person; step 2.3 reads the `stop_reason` before it validates, so the reason says what really happened.
 - A reply that does fit is still not an answer unless it finished. A reply that stopped for `tool_use` can hold text that parses. `read_triage` reads `stop_reason` first, as step 1.1's `to_reply` does.
 
-**A triage sorts; it never decides.** `Triage` tells the front desk what a message is about. It never decides that a message is safe to answer: in the capstone, step 8.2 runs the hand-over rules in plain code before any call and again on the draft, and the model's triage may add a hand-over but never remove one.
+**A triage sorts; it never decides.** `Triage` tells the front desk what a message is about. It never decides that a message is safe to answer: in the capstone, step 8.2 will run the hand-over rules in plain code before any call and again on the draft, and the model's triage will be able to add a hand-over but never remove one.
 
 ## Check questions
 

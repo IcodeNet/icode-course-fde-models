@@ -1,0 +1,616 @@
+{
+  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model wrote them; the ids and token counts are synthetic. Some keep asking for tools on purpose, to test the loop's limits; none shows how the provider behaves.",
+  "looks_up_booking": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msg_acme_recorded_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Let me look at your booking."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_01_1",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_to_add_night": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "msg_acme_recorded_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_02_1",
+          "name": "add_night",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 700,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_with_proposal": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "msg_acme_recorded_03",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, I have passed your request for one more night to the front desk, who will confirm it with you shortly."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 800,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_booking": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "id": "msg_acme_recorded_04",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, your booking is for two nights in a double room with a river view."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 700,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_breakfast": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "id": "msg_acme_recorded_05",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_05_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "sunday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 760,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_breakfast_again": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "id": "msg_acme_recorded_06",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_06_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "saturday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 820,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_monday": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_07"
+    },
+    "body": {
+      "id": "msg_acme_recorded_07",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_07_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "monday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 880,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_after_three": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_08"
+    },
+    "body": {
+      "id": "msg_acme_recorded_08",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast is served from 7:30 to 11:00 at the weekend and from 7:00 on Monday."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 940,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_to_add_night_to_other": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_09"
+    },
+    "body": {
+      "id": "msg_acme_recorded_09",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_09_1",
+          "name": "add_night",
+          "input": {
+            "booking_id": "ACME-RV-0533"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 700,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_to_add_night_badly": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10"
+    },
+    "body": {
+      "id": "msg_acme_recorded_10",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_10_1",
+          "name": "add_night",
+          "input": {
+            "booking_id": "ACME-RV-0417",
+            "nights": 5
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 700,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_cannot": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_11"
+    },
+    "body": {
+      "id": "msg_acme_recorded_11",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, I can't change that booking from here. The front desk will be glad to help."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 800,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_seven": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_12"
+    },
+    "body": {
+      "id": "msg_acme_recorded_12",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_12_1",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_12_2",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_12_3",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_12_4",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_12_5",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_12_6",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_12_7",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0417"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_four": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_13"
+    },
+    "body": {
+      "id": "msg_acme_recorded_13",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_13_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "monday"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_13_2",
+          "name": "breakfast_times",
+          "input": {
+            "day": "tuesday"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_13_3",
+          "name": "breakfast_times",
+          "input": {
+            "day": "wednesday"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_13_4",
+          "name": "breakfast_times",
+          "input": {
+            "day": "thursday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "asks_for_three_more": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_14"
+    },
+    "body": {
+      "id": "msg_acme_recorded_14",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_14_1",
+          "name": "breakfast_times",
+          "input": {
+            "day": "friday"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_14_2",
+          "name": "breakfast_times",
+          "input": {
+            "day": "saturday"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_14_3",
+          "name": "breakfast_times",
+          "input": {
+            "day": "sunday"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 900,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "promises_refund": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_15"
+    },
+    "body": {
+      "id": "msg_acme_recorded_15",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, I have added a night and taken a discount off it for you."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 800,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "paused": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_16"
+    },
+    "body": {
+      "id": "msg_acme_recorded_16",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [],
+      "stop_reason": "pause_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 700,
+        "output_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "answers_with_nothing": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_17"
+    },
+    "body": {
+      "id": "msg_acme_recorded_17",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 700,
+        "output_tokens": 1,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "looks_up_missing_booking": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_18"
+    },
+    "body": {
+      "id": "msg_acme_recorded_18",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_acme_recorded_18_1",
+          "name": "find_booking",
+          "input": {
+            "booking_id": "ACME-RV-0999"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 420,
+        "output_tokens": 30,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  }
+}

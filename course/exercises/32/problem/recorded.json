@@ -1,0 +1,574 @@
+{
+  "_about": "Invented replies, written by hand in the shape of OpenAI's Responses API. No real model wrote them; the ids and token counts are synthetic. Some ask for a tool in ways the hotel's code must refuse; none shows how the provider behaves.",
+  "asks_for_sunday": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "resp_acme_recorded_01",
+      "object": "response",
+      "created_at": 1800000001,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_01_1",
+          "call_id": "call_acme_recorded_01_1",
+          "name": "breakfast_times",
+          "arguments": "{\"day\": \"sunday\"}",
+          "status": "completed"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "answers_sunday": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "resp_acme_recorded_02",
+      "object": "response",
+      "created_at": 1800000002,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_02",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello, breakfast on Sunday is served from 7:30 to 11:00 in the river room. Enjoy your stay!",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 470,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 500
+      }
+    }
+  },
+  "answers_directly": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "resp_acme_recorded_03",
+      "object": "response",
+      "created_at": 1800000003,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_03",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello, the front desk is open all night, so please ring 0 from your room at any time.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "asks_with_text_arguments": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "id": "resp_acme_recorded_04",
+      "object": "response",
+      "created_at": 1800000004,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_04_1",
+          "call_id": "call_acme_recorded_04_1",
+          "name": "breakfast_times",
+          "arguments": "day: sunday",
+          "status": "completed"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "asks_with_lax_arguments": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "id": "resp_acme_recorded_05",
+      "object": "response",
+      "created_at": 1800000005,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_05_1",
+          "call_id": "call_acme_recorded_05_1",
+          "name": "breakfast_times",
+          "arguments": "{\"day\": \"sunday\", \"room_number\": \"214\"}",
+          "status": "completed"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "asks_for_other_tool": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "id": "resp_acme_recorded_06",
+      "object": "response",
+      "created_at": 1800000006,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_06_1",
+          "call_id": "call_acme_recorded_06_1",
+          "name": "spa_hours",
+          "arguments": "{\"day\": \"sunday\"}",
+          "status": "completed"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "asks_for_two_days": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_07"
+    },
+    "body": {
+      "id": "resp_acme_recorded_07",
+      "object": "response",
+      "created_at": 1800000007,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_07_1",
+          "call_id": "call_acme_recorded_07_1",
+          "name": "breakfast_times",
+          "arguments": "{\"day\": \"saturday\"}",
+          "status": "completed"
+        },
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_07_2",
+          "call_id": "call_acme_recorded_07_2",
+          "name": "breakfast_times",
+          "arguments": "{\"day\": \"sunday\"}",
+          "status": "completed"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "answers_two_days": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_08"
+    },
+    "body": {
+      "id": "resp_acme_recorded_08",
+      "object": "response",
+      "created_at": 1800000008,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_08",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello, breakfast is served from 7:30 to 11:00 on both Saturday and Sunday, in the river room.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 560,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 590
+      }
+    }
+  },
+  "asks_again": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_09"
+    },
+    "body": {
+      "id": "resp_acme_recorded_09",
+      "object": "response",
+      "created_at": 1800000009,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_09_1",
+          "call_id": "call_acme_recorded_09_1",
+          "name": "breakfast_times",
+          "arguments": "{\"day\": \"monday\"}",
+          "status": "completed"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 470,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 500
+      }
+    }
+  },
+  "cut_off": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_10"
+    },
+    "body": {
+      "id": "resp_acme_recorded_10",
+      "object": "response",
+      "created_at": 1800000010,
+      "model": "gpt-6.2-sol",
+      "status": "incomplete",
+      "incomplete_details": {
+        "reason": "max_output_tokens"
+      },
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_10",
+          "role": "assistant",
+          "status": "incomplete",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello, breakfast on Sunday is served from",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 470,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 300,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 770
+      }
+    }
+  },
+  "asks_with_a_number": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_11"
+    },
+    "body": {
+      "id": "resp_acme_recorded_11",
+      "object": "response",
+      "created_at": 1800000011,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "function_call",
+          "id": "fc_acme_recorded_11_1",
+          "call_id": "call_acme_recorded_11_1",
+          "name": "breakfast_times",
+          "arguments": "{\"day\": 7}",
+          "status": "completed"
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "refused": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_12"
+    },
+    "body": {
+      "id": "resp_acme_recorded_12",
+      "object": "response",
+      "created_at": 1800000012,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_12",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "refusal",
+              "refusal": "I can't help with that message."
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  },
+  "answers_with_nothing": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_13"
+    },
+    "body": {
+      "id": "resp_acme_recorded_13",
+      "object": "response",
+      "created_at": 1800000013,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 400,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 430
+      }
+    }
+  }
+}

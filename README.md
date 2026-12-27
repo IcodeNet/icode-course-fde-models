@@ -27,7 +27,11 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 2.3 | When the shape still fails | Why a reply ended, read before its text: refusals, cut-off replies, `schema_enforcement_failed`, incomplete responses | One repair with the reason for a reply that broke the schema, a person for the rest, never a loop | Written |
 | 2.4 | Rules the schema cannot hold | What no schema can say: a room the hotel has, a date that is not past | Pydantic validators with the hotel's facts passed in as the validation context | Written |
 | 2.5 | Recap | What Module 2 solved | | Written |
-| 3 | Tool use | The model asks, your code decides and runs; a bounded loop | | Planned |
+| 3.1 | One tool, one round trip | The model asks for a tool; the code checks the name and the input, runs it, and sends the result with the same id | A breakfast-times tool with an input schema from Pydantic, one `tool_use` and one `tool_result` | Written |
+| 3.2 | The same tool through the Responses API | `function_call` items whose arguments are a JSON string the model wrote | The same round trip, the arguments parsed and validated before the tool runs | Written |
+| 3.3 | Tool input and tool results are untrusted | An allow-list, the guest's own bookings only, errors back to the model, and a booking note that tries to give orders | A booking tool that never raises, results marked as data, and a plain-code check on every draft | Written |
+| 3.4 | A bounded loop | Caps on requests and tool calls, `tool_choice`, and changes that wait for a person | A loop that answers in limits and queues a change to a booking for a member of staff | Written |
+| 3.5 | Recap | What Module 3 solved | | Written |
 | 4 | Streaming | Server-sent events, through a FastAPI service, and a stream that breaks | | Planned |
 | 5 | Failures | The SDKs' retries and timeouts, which errors to retry, pacing by the rate-limit headers, a deadline, a fallback and one log line per call | | Planned |
 | 6 | Tokens and money | Counting, a cost ledger, budgets, prompt caching and batches | | Planned |

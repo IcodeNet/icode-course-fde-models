@@ -78,6 +78,24 @@ def test_text_that_breaks_the_schema_is_repairable_and_names_the_fields_not_the_
     assert "spa_closes" not in failed.reason  # type: ignore[union-attr]
 
 
+@pytest.mark.parametrize("ask", [with_anthropic, with_openai])
+def test_the_text_yes_is_not_read_as_true(ask):
+    # Triage is strict: in lax mode Pydantic would read "yes" as true, and the reply would pass.
+    result, sent = ask("urgent_in_words", "urgent_in_words")
+    assert (result, len(sent)) == (ForAPerson("the reply is not a triage: urgent, after one repair"), 2)
+
+
+def test_two_unknown_fields_are_named_once():
+    result, _ = with_anthropic("two_unknown_fields", "two_unknown_fields")
+    assert result == ForAPerson("the reply is not a triage: an unknown field, after one repair")
+
+
+def test_a_refusal_beside_valid_text_is_still_a_refusal():
+    # The refusal is read before the text: a message that refuses and also holds a triage is not an answer.
+    result, sent = with_openai("refused_with_text")
+    assert (result, len(sent)) == (ForAPerson("the model refused"), 1)
+
+
 def test_text_that_is_not_json_is_named_reply():
     assert validate("Hello Ada") == Failed("the reply is not a triage: reply", repairable=True)
 

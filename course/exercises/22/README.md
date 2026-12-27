@@ -38,7 +38,7 @@ So the same class with `note: str | None = None` is a field the model may leave 
 
 Reading `output_parsed.intent` without checking for `None` raises `AttributeError` on exactly the messages a person should read. `read_triage` checks, in order: the `status` (an `incomplete` reply names its reason, such as `max_output_tokens` or `content_filter`, from `incomplete_details`), a refusal, and then `output_parsed`.
 
-**`parse` still raises first.** As in step 2.1, the SDK validates the text of every `output_text` part before it returns, whatever the status. A reply cut off at `max_output_tokens` in the middle of its JSON raises `ValidationError` from inside `parse`, and `triage` sends it to a person as "the reply is not a triage". An incomplete reply whose text happens to parse, such as one stopped by the content filter after the JSON was complete, does reach `read_triage`, and its status keeps it from being read as an answer. Step 2.3 reads the status before it validates, for both providers.
+**`parse` still raises first.** As in step 2.1, the SDK validates the text of every `output_text` part of a final answer before it returns, whatever the status: a message whose `phase` is missing or `final_answer`. A reply cut off at `max_output_tokens` in the middle of its JSON raises `ValidationError` from inside `parse`, and `triage` sends it to a person as "the reply is not a triage". An incomplete reply whose text happens to parse, such as one stopped by the content filter after the JSON was complete, does reach `read_triage`, and its status keeps it from being read as an answer. Step 2.3 reads the status before it validates, for both providers.
 
 ## Check questions
 

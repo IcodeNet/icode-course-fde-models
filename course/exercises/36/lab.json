@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A bounded loop",
+  "description": "Let the model ask for tools until it answers, inside limits: a cap on requests and on tool calls, tool_choice none on the last request, and a tool that would change a booking, which only queues a proposal for a member of staff of the synthetic Acme Riverside Hotel and never runs by itself, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement handle and converse in main.py, then run the tests."
+}
