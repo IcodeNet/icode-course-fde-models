@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A fallback model or provider",
+  "description": "When the first model is overloaded or the deadline runs out, ask a smaller model or the other provider, chosen in settings with pydantic-settings, and say which one answered; never fall back on an error that the fallback would meet too, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement falls_back and answer in main.py, then run the tests."
+}

@@ -82,12 +82,17 @@ pydantic==2.14.4
     #   anthropic
     #   fastapi
     #   openai
+    #   pydantic-settings
 pydantic-core==2.50.5
     # via pydantic
+pydantic-settings==2.16.4
+    # via icode-course-fde-models (pyproject.toml)
 pygments==2.21.1
     # via pytest
 pytest==9.2.0
     # via icode-course-fde-models (pyproject.toml)
+python-dotenv==1.2.5
+    # via pydantic-settings
 ruff==0.17.8
     # via icode-course-fde-models (pyproject.toml)
 sniffio==1.3.1
@@ -96,6 +101,10 @@ sniffio==1.3.1
     #   openai
 starlette==1.11.2
     # via fastapi
+structlog==26.1.0
+    # via icode-course-fde-models (pyproject.toml)
+tenacity==9.2.1
+    # via icode-course-fde-models (pyproject.toml)
 truststore==0.10.5 ; sys_platform != 'emscripten'
     # via
     #   anthropic
@@ -112,11 +121,13 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   pydantic-settings
     #   starlette
     #   typing-inspection
 typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
+    #   pydantic-settings
 uv==0.14.0
     # via icode-course-fde-models (pyproject.toml)

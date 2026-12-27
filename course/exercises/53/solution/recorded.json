@@ -1,0 +1,358 @@
+{
+  "_about": "Invented replies, written by hand in the shapes of Anthropic's Messages API and OpenAI's Responses API. No real model or service wrote them; the ids, token counts and rate-limit headers are synthetic. The rate-limit header names and formats are the course plan's, not checked against the providers.",
+  "anthropic_plenty": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01",
+      "anthropic-ratelimit-requests-remaining": "48",
+      "anthropic-ratelimit-tokens-remaining": "39000",
+      "anthropic-ratelimit-requests-reset": "2027-01-15T07:30:20Z",
+      "anthropic-ratelimit-tokens-reset": "2027-01-15T07:30:02Z"
+    },
+    "body": {
+      "id": "msg_acme_recorded_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "anthropic_last_request": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02",
+      "anthropic-ratelimit-requests-remaining": "0",
+      "anthropic-ratelimit-tokens-remaining": "39000",
+      "anthropic-ratelimit-requests-reset": "2027-01-15T07:30:12Z",
+      "anthropic-ratelimit-tokens-reset": "2027-01-15T07:30:02Z"
+    },
+    "body": {
+      "id": "msg_acme_recorded_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "anthropic_few_tokens": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_03",
+      "anthropic-ratelimit-requests-remaining": "48",
+      "anthropic-ratelimit-tokens-remaining": "900",
+      "anthropic-ratelimit-requests-reset": "2027-01-15T07:30:20Z",
+      "anthropic-ratelimit-tokens-reset": "2027-01-15T07:30:04Z"
+    },
+    "body": {
+      "id": "msg_acme_recorded_03",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "anthropic_both_out": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_04",
+      "anthropic-ratelimit-requests-remaining": "0",
+      "anthropic-ratelimit-tokens-remaining": "900",
+      "anthropic-ratelimit-requests-reset": "2027-01-15T07:30:03Z",
+      "anthropic-ratelimit-tokens-reset": "2027-01-15T07:30:09Z"
+    },
+    "body": {
+      "id": "msg_acme_recorded_04",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "anthropic_silent": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "id": "msg_acme_recorded_05",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "openai_plenty": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_11",
+      "x-ratelimit-remaining-requests": "4999",
+      "x-ratelimit-remaining-tokens": "1999000",
+      "x-ratelimit-reset-requests": "12ms",
+      "x-ratelimit-reset-tokens": "6m0s"
+    },
+    "body": {
+      "id": "resp_acme_recorded_11",
+      "object": "response",
+      "created_at": 1800000011,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_11",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, breakfast on Sunday starts at 7:30.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 14,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 102
+      }
+    }
+  },
+  "openai_few_tokens": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_12",
+      "x-ratelimit-remaining-requests": "4999",
+      "x-ratelimit-remaining-tokens": "800",
+      "x-ratelimit-reset-requests": "12ms",
+      "x-ratelimit-reset-tokens": "1m30s"
+    },
+    "body": {
+      "id": "resp_acme_recorded_12",
+      "object": "response",
+      "created_at": 1800000012,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_12",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, breakfast on Sunday starts at 7:30.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 14,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 102
+      }
+    }
+  },
+  "openai_last_request": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_13",
+      "x-ratelimit-remaining-requests": "0",
+      "x-ratelimit-remaining-tokens": "1999000",
+      "x-ratelimit-reset-requests": "6s",
+      "x-ratelimit-reset-tokens": "1s"
+    },
+    "body": {
+      "id": "resp_acme_recorded_13",
+      "object": "response",
+      "created_at": 1800000013,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_13",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, breakfast on Sunday starts at 7:30.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 14,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 102
+      }
+    }
+  },
+  "openai_garbled": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_14",
+      "x-ratelimit-remaining-requests": "many",
+      "x-ratelimit-remaining-tokens": "-3",
+      "x-ratelimit-reset-requests": "soon",
+      "x-ratelimit-reset-tokens": "later"
+    },
+    "body": {
+      "id": "resp_acme_recorded_14",
+      "object": "response",
+      "created_at": 1800000014,
+      "model": "gpt-6.2-sol",
+      "status": "completed",
+      "incomplete_details": null,
+      "error": null,
+      "output": [
+        {
+          "type": "message",
+          "id": "msg_acme_recorded_14",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello Ada, breakfast on Sunday starts at 7:30.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "parallel_tool_calls": true,
+      "tool_choice": "auto",
+      "tools": [],
+      "store": false,
+      "usage": {
+        "input_tokens": 88,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 14,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 102
+      }
+    }
+  }
+}

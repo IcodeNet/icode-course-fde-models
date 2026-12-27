@@ -1012,3 +1012,165 @@ def test_starlettes_streaming_response_leaves_its_body_open_when_a_send_fails():
 
     # Checked before anything else is awaited: the body is closed only later, when Python tidies up.
     assert asyncio.run(run()) == []
+
+
+# Module 5: what the lessons state about retries, timeouts and the libraries Module 5 adds.
+
+
+def error_reply(status, headers=None, sent=None, client="anthropic", retries=2):
+    body = (
+        {"type": "error", "error": {"type": "api_error", "message": "Recorded"}}
+        if client == "anthropic"
+        else {"error": {"message": "Recorded", "type": "server_error", "code": "server_error", "param": None}}
+    )
+
+    def answer(request):
+        if sent is not None:
+            sent.append(request)
+        return httpx2.Response(status, headers=headers or {}, json=body)
+
+    http_client = httpx2.Client(transport=httpx2.MockTransport(answer))
+    if client == "anthropic":
+        return anthropic.Anthropic(api_key="test-key-not-real", http_client=http_client, max_retries=retries)
+    return openai.OpenAI(api_key="test-key-not-real", http_client=http_client, max_retries=retries)
+
+
+def call(client):
+    if isinstance(client, anthropic.Anthropic):
+        return client.messages.create(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
+    return client.responses.create(model="m", input="Hi")
+
+
+def test_the_anthropic_sdk_waits_as_long_as_retry_after_says(monkeypatch):
+    slept = []
+    monkeypatch.setattr(anthropic._base_client.time, "sleep", slept.append)
+    sent = []
+    with pytest.raises(anthropic.RateLimitError):
+        call(error_reply(429, {"retry-after": "120"}, sent))
+    assert (len(sent), slept) == (3, [120.0, 120.0])
+
+
+def test_the_anthropic_sdk_reads_retry_after_ms_before_retry_after(monkeypatch):
+    slept = []
+    monkeypatch.setattr(anthropic._base_client.time, "sleep", slept.append)
+    with pytest.raises(anthropic.RateLimitError):
+        call(error_reply(429, {"retry-after-ms": "1500", "retry-after": "9"}, retries=1))
+    assert slept == [1.5]
+
+
+def test_the_openai_sdk_does_not_retry_when_retry_after_is_longer_than_two_minutes():
+    sent = []
+    with pytest.raises(openai.RateLimitError):
+        call(error_reply(429, {"retry-after": "300"}, sent, client="openai"))
+    assert len(sent) == 1
+
+
+@pytest.mark.parametrize("client", ["anthropic", "openai"])
+def test_x_should_retry_false_stops_both_sdks_retrying_a_500(client):
+    sent = []
+    with pytest.raises((anthropic.InternalServerError, openai.InternalServerError)):
+        call(error_reply(500, {"x-should-retry": "false"}, sent, client=client))
+    assert len(sent) == 1
+
+
+def test_x_should_retry_true_makes_the_anthropic_sdk_retry_even_a_400(monkeypatch):
+    monkeypatch.setattr(anthropic._base_client.time, "sleep", lambda seconds: None)
+    sent = []
+    with pytest.raises(anthropic.BadRequestError):
+        call(error_reply(400, {"x-should-retry": "true"}, sent))
+    assert len(sent) == 3
+
+
+def test_with_options_sets_the_timeout_and_retries_of_one_copy_and_the_request_carries_it():
+    sent = []
+    client = anthropic_client(sent)
+    copy = client.with_options(timeout=httpx2.Timeout(20.0, connect=5.0), max_retries=1)
+    copy.messages.create(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
+    client.messages.create(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}])
+    assert sent[0].extensions["timeout"] == {"connect": 5.0, "read": 20.0, "write": 20.0, "pool": 20.0}
+    assert sent[1].extensions["timeout"]["read"] == 600
+    assert (copy.max_retries, client.max_retries) == (1, 0)
+
+
+def test_a_read_timeout_becomes_an_api_timeout_error():
+    def slow(request):
+        raise httpx2.ReadTimeout("too slow", request=request)
+
+    client = anthropic.Anthropic(
+        api_key="test-key-not-real", http_client=httpx2.Client(transport=httpx2.MockTransport(slow)), max_retries=0
+    )
+    with pytest.raises(anthropic.APITimeoutError):
+        call(client)
+
+
+@pytest.mark.parametrize(
+    ("status", "error"),
+    [
+        (403, anthropic.PermissionDeniedError),
+        (404, anthropic.NotFoundError),
+        (408, anthropic.RequestTimeoutError),
+        (409, anthropic.ConflictError),
+        (413, anthropic.ContentTooLargeError),
+    ],
+)
+def test_more_statuses_have_their_own_anthropic_class(status, error):
+    with pytest.raises(error):
+        call(error_reply(status, retries=0))
+
+
+def test_overloaded_is_a_kind_of_internal_server_error():
+    assert issubclass(anthropic.OverloadedError, anthropic.InternalServerError)
+
+
+def test_pydantic_settings_reads_its_fields_from_prefixed_environment_variables(monkeypatch):
+    from pydantic_settings import BaseSettings, SettingsConfigDict
+
+    class Desk(BaseSettings):
+        model_config = SettingsConfigDict(env_prefix="ACME_DESK_")
+        fallback_model: str = "claude-haiku-5-5"
+
+    monkeypatch.setenv("ACME_DESK_FALLBACK_MODEL", "gpt-6.2-sol")
+    assert Desk().fallback_model == "gpt-6.2-sol"
+
+
+def test_tenacity_reraise_gives_the_last_error_not_retry_error():
+    from tenacity import RetryError, Retrying, stop_after_attempt
+
+    calls = []
+
+    def fails():
+        calls.append(1)
+        raise ValueError(len(calls))
+
+    with pytest.raises(ValueError, match="3"):
+        Retrying(stop=stop_after_attempt(3), sleep=lambda seconds: None, reraise=True)(fails)
+    with pytest.raises(RetryError):
+        Retrying(stop=stop_after_attempt(2), sleep=lambda seconds: None)(fails)
+
+
+@pytest.mark.parametrize(
+    ("module", "text"),
+    [
+        # Step 5.1: the SDKs' own retry timing.
+        ("anthropic._constants", "INITIAL_RETRY_DELAY = 0.5"),
+        ("anthropic._constants", "MAX_RETRY_DELAY = 8.0"),
+        ("anthropic._base_client", "# If the API asks us to wait a certain amount of time, just do what it says."),
+        ("openai._constants", "MAX_RETRY_AFTER_DELAY = 2 * 60"),
+        # Step 5.2: the jitter formula in the waits.
+        ("tenacity.wait", "The wait time is max(min, min(multiplier * 2**n + random.uniform(0, jitter), maximum))"),
+        # Step 5.6: the log capture the tests use.
+        ("structlog.testing", "Context manager that appends all logging statements to its yielded list"),
+    ],
+)
+def test_the_sources_say_what_module_5_quotes(module, text):
+    assert text in inspect.getsource(importlib.import_module(module))
+
+
+def test_neither_sdk_reads_the_rate_limit_headers_so_their_names_are_settings():
+    # Step 5.3 keeps the header names as settings because nothing in the pinned SDKs names them.
+    import pathlib
+
+    for sdk in (anthropic, openai):
+        root = pathlib.Path(sdk.__file__).parent
+        text = "".join(path.read_text(encoding="utf-8") for path in root.rglob("*.py"))
+        assert "ratelimit-" not in text and "-ratelimit" not in text

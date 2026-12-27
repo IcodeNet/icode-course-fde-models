@@ -1,0 +1,89 @@
+{
+  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model or service wrote them; the ids, token counts and the time each takes ('takes', in seconds, on the tests' own clock) are synthetic.",
+  "answered": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msg_acme_recorded_01",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    "takes": 1.2346
+  },
+  "answered_from_cache": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "msg_acme_recorded_02",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 20,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1800
+      }
+    },
+    "takes": 0.8
+  },
+  "overloaded": {
+    "status": 529,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "overloaded_error",
+        "message": "Recorded overloaded_error."
+      }
+    },
+    "takes": 0.3
+  },
+  "unauthorized": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "authentication_error",
+        "message": "Recorded authentication_error."
+      }
+    },
+    "takes": 0.05
+  }
+}

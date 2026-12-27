@@ -1291,6 +1291,297 @@ PLANTED = [
         "            pass\n"
         "        finally:",
     ),
+    (
+        "50",
+        "a 600-second read timeout left on a guest-facing call",
+        "timeout=httpx2.Timeout(GUEST_READ_SECONDS, connect=CONNECT_SECONDS), max_retries=GUEST_RETRIES",
+        "max_retries=GUEST_RETRIES",
+    ),
+    (
+        "50",
+        "the SDK's default retries left on a guest-facing call",
+        "timeout=httpx2.Timeout(GUEST_READ_SECONDS, connect=CONNECT_SECONDS), max_retries=GUEST_RETRIES",
+        "timeout=httpx2.Timeout(GUEST_READ_SECONDS, connect=CONNECT_SECONDS)",
+    ),
+    (
+        "50",
+        "the connect timeout set to the read timeout",
+        "        timeout=httpx2.Timeout(GUEST_READ_SECONDS, connect=CONNECT_SECONDS), max_retries=GUEST_RETRIES",
+        "        timeout=httpx2.Timeout(GUEST_READ_SECONDS), max_retries=GUEST_RETRIES",
+    ),
+    (
+        "50",
+        "the original client changed instead of copied",
+        "    return client.with_options(\n",
+        "    client.timeout = httpx2.Timeout(GUEST_READ_SECONDS, connect=CONNECT_SECONDS)\n"
+        "    client.max_retries = GUEST_RETRIES\n"
+        "    return client\n"
+        "    return client.with_options(\n",
+    ),
+    (
+        "50",
+        "retry-after-ms read as seconds",
+        'for name, divisor in (("retry-after-ms", 1000), ("retry-after", 1)):',
+        'for name, divisor in (("retry-after-ms", 1), ("retry-after", 1)):',
+    ),
+    (
+        "50",
+        "retry-after read before retry-after-ms",
+        'for name, divisor in (("retry-after-ms", 1000), ("retry-after", 1)):',
+        'for name, divisor in (("retry-after", 1), ("retry-after-ms", 1000)):',
+    ),
+    (
+        "50",
+        "a value that is not a number ends the search",
+        "            except ValueError:\n                continue\n",
+        "            except ValueError:\n                return None\n",
+    ),
+    (
+        "52",
+        "401 retried",
+        "        return error.status_code in RETRYABLE",
+        "        return error.status_code in RETRYABLE | {401}",
+    ),
+    (
+        "52",
+        "every error status retried",
+        "        return error.status_code in RETRYABLE",
+        "        return True",
+    ),
+    (
+        "52",
+        "retries in both layers",
+        "    return client.with_options(max_retries=0)",
+        "    return client",
+    ),
+    (
+        "52",
+        "a connection error not retried",
+        "    if isinstance(error, (anthropic.APIConnectionError, openai.APIConnectionError)):\n        return True\n",
+        "",
+    ),
+    (
+        "52",
+        "only the Anthropic SDK's errors understood",
+        "    if isinstance(error, (anthropic.APIStatusError, openai.APIStatusError)):",
+        "    if isinstance(error, anthropic.APIStatusError):",
+    ),
+    (
+        "52",
+        "tenacity's RetryError raised instead of the error",
+        "        reraise=True,\n",
+        "",
+    ),
+    (
+        "52",
+        "retries for ever",
+        "        stop=stop_after_attempt(ATTEMPTS),\n",
+        "        stop=stop_after_attempt(ATTEMPTS * 10),\n",
+    ),
+    (
+        "52",
+        "every error retried, our own included",
+        "        retry=retry_if_exception(worth_retrying),\n",
+        "",
+    ),
+    (
+        "53",
+        "headers read and ignored",
+        "    return max(waits)",
+        "    return 0.0",
+    ),
+    (
+        "53",
+        "a token limit treated as a request limit",
+        "    if limits.tokens_left is not None and limits.tokens_left < tokens_needed and"
+        " limits.tokens_reset_at is not None:\n"
+        "        waits.append((limits.tokens_reset_at - now).total_seconds())",
+        "    if limits.tokens_left is not None and limits.tokens_left < tokens_needed and"
+        " limits.requests_reset_at is not None:\n"
+        "        waits.append((limits.requests_reset_at - now).total_seconds())",
+    ),
+    (
+        "53",
+        "tokens compared as requests",
+        "limits.tokens_left < tokens_needed",
+        "limits.tokens_left == 0",
+    ),
+    (
+        "53",
+        "the first wait taken, not the later",
+        "    return max(waits)",
+        "    return waits[-1]",
+    ),
+    (
+        "53",
+        "a past reset makes a negative wait",
+        "    waits = [0.0]\n",
+        "    waits = [-1e9]\n",
+    ),
+    (
+        "53",
+        "an unreported limit counts as none left",
+        "    if limits.requests_left == 0 and limits.requests_reset_at is not None:",
+        "    if not limits.requests_left and limits.requests_reset_at is not None:",
+    ),
+    (
+        "53",
+        "the names written in the code",
+        "        requests_left=count(names.requests_left),",
+        '        requests_left=count("x-ratelimit-remaining-requests"),',
+    ),
+    (
+        "53",
+        "a count that is not a number crashes",
+        "        return int(value) if value is not None and value.isdigit() else None",
+        "        return int(value) if value is not None else None",
+    ),
+    (
+        "54",
+        "each retry gets the full timeout again",
+        "    return min(cap, left)",
+        "    return cap",
+    ),
+    (
+        "54",
+        "an attempt started with too little time left",
+        "    if left < LEAST_SECONDS:",
+        "    if left <= 0:",
+    ),
+    (
+        "54",
+        "the deadline retried",
+        "        timeout = attempt_timeout(deadline)\n        return client",
+        "        try:\n"
+        "            timeout = attempt_timeout(deadline)\n"
+        "        except DeadlineExceeded as error:\n"
+        '            raise anthropic.APIConnectionError(request=httpx2.Request("POST",'
+        ' "https://api.anthropic.com")) from error\n'
+        "        return client",
+    ),
+    (
+        "54",
+        "the SDK retries inside each attempt",
+        "client.with_options(timeout=timeout, max_retries=0)",
+        "client.with_options(timeout=timeout)",
+    ),
+    (
+        "54",
+        "the timeout computed once, before the retries",
+        "    def attempt() -> anthropic.types.Message:\n        timeout = attempt_timeout(deadline)\n",
+        "    timeout = attempt_timeout(deadline)\n\n    def attempt() -> anthropic.types.Message:\n",
+    ),
+    (
+        "54",
+        "no cap on attempts",
+        "        stop=stop_after_attempt(ATTEMPTS),\n",
+        "        stop=stop_after_attempt(99),\n",
+    ),
+    (
+        "56",
+        "a fallback on 400, which fails the same way",
+        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
+        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded, anthropic.BadRequestError))",
+    ),
+    (
+        "56",
+        "a fallback on any error",
+        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
+        "    return True",
+    ),
+    (
+        "56",
+        "a fallback on a rate limit",
+        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
+        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded, anthropic.RateLimitError))",
+    ),
+    (
+        "56",
+        "no fallback on a deadline",
+        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
+        "    return isinstance(error, anthropic.OverloadedError)",
+    ),
+    (
+        "56",
+        "the answer does not say the fallback wrote it",
+        "            settings.fallback_provider,\n            settings.fallback_model,\n",
+        "            settings.primary_provider,\n            settings.primary_model,\n",
+    ),
+    (
+        "56",
+        "the fallback written in the code",
+        "            askers[settings.fallback_provider](settings.fallback_model, text),",
+        '            askers["anthropic"]("claude-haiku-5-5", text),',
+    ),
+    (
+        "56",
+        "a failed fallback raises",
+        "    except Exception as error:\n"
+        '        return ForAPerson(f"neither model could answer ({type(error).__name__})")',
+        "    except KeyError as error:\n"
+        '        return ForAPerson(f"neither model could answer ({type(error).__name__})")',
+    ),
+    (
+        "58",
+        "the guest's message in the log line",
+        '    log.info("model_call", **call_fields(message, clock() - started, attempts))',
+        '    log.info("model_call", text=text, **call_fields(message, clock() - started, attempts))',
+    ),
+    (
+        "58",
+        "a retry counted as a new call",
+        "        attempts += 1\n",
+        '        attempts += 1\n        log.info("model_call", attempt=attempts)\n',
+    ),
+    (
+        "58",
+        "retries counted as attempts",
+        '        "retries": attempts - 1,',
+        '        "retries": attempts,',
+    ),
+    (
+        "58",
+        "the latency of the last attempt only",
+        "    started = clock()\n    try:\n        message = retrying(attempt)",
+        "    try:\n        message = retrying(attempt)\n        started = clock() - 0.8",
+    ),
+    (
+        "58",
+        "cached tokens left out of the input",
+        '        "input_tokens": usage.input_tokens + (usage.cache_creation_input_tokens or 0) + cached,',
+        '        "input_tokens": usage.input_tokens,',
+    ),
+    (
+        "58",
+        "no line when the call fails",
+        '        log.warning("model_call", **call_fields(error, clock() - started, attempts))\n',
+        "",
+    ),
+    (
+        "58",
+        "the failure swallowed",
+        '        log.warning("model_call", **call_fields(error, clock() - started, attempts))\n        raise\n',
+        '        log.warning("model_call", **call_fields(error, clock() - started, attempts))\n'
+        "        return None  # type: ignore[return-value]\n",
+    ),
+    (
+        "58",
+        "the request id missing",
+        '        "request_id": getattr(result, "_request_id", None),',
+        '        "request_id": None,',
+    ),
+    (
+        "58",
+        "the detail not cut",
+        '            "detail": str(result)[:DETAIL_CHARACTERS],',
+        '            "detail": str(result),',
+    ),
+    (
+        "58",
+        "a failure logged as information",
+        '        log.warning("model_call", **call_fields(error, clock() - started, attempts))',
+        '        log.info("model_call", **call_fields(error, clock() - started, attempts))',
+    ),
 ]
 
 

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Pacing calls with the rate-limit headers",
+  "description": "Read how much of a rate limit is left, and when it resets, from each reply's headers for both providers, and wait before the next call so that it does not meet a 429, played by recorded replies with invented headers.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement read_limits and wait_before in main.py, then run the tests."
+}
