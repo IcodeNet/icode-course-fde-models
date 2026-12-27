@@ -2212,3 +2212,5 @@ def test_the_list_of_bugs_caught_only_by_a_crash_names_planted_bugs_and_holds_no
     names = {(step, bug) for step, bug, _, _ in PLANTED}
     assert ONLY_CRASH <= names
     assert all(int(step) < 60 for step, _ in ONLY_CRASH)
+    # The list may only shrink (issue #9): it held 21 when the rule began. Lower this number when a bug leaves it.
+    assert len(ONLY_CRASH) <= 21

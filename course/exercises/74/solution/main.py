@@ -107,8 +107,8 @@ def model_id(provider: str, model: str) -> str:
 def litellm_errors(provider: str) -> Iterator[None]:
     """Turn LiteLLM's errors, and a reply that does not fit Triage, into DeskError. In this order:
 
-    - `litellm.ContentPolicyViolationError` (a kind of BadRequestError): "refused".
-    - `litellm.ContextWindowExceededError` (also a BadRequestError): "rejected".
+    - `litellm.exceptions.ContentPolicyViolationError` (a kind of BadRequestError): "refused".
+    - `litellm.exceptions.ContextWindowExceededError` (also a BadRequestError): "rejected".
     - A connection error or a timeout (`openai.APIConnectionError`, of which LiteLLM's are kinds): "unavailable".
     - Any other error with a status (`openai.APIStatusError`, of which LiteLLM's are kinds): kind_of_status.
     - Pydantic's ValidationError: "bad_reply".
@@ -116,9 +116,9 @@ def litellm_errors(provider: str) -> Iterator[None]:
     """
     try:
         yield
-    except litellm.ContentPolicyViolationError as error:
+    except litellm.exceptions.ContentPolicyViolationError as error:
         raise DeskError("refused", provider, type(error).__name__) from error
-    except litellm.ContextWindowExceededError as error:
+    except litellm.exceptions.ContextWindowExceededError as error:
         raise DeskError("rejected", provider, type(error).__name__) from error
     except openai.APIConnectionError as error:
         raise DeskError("unavailable", provider, type(error).__name__) from error
@@ -219,8 +219,8 @@ SCENARIOS: dict[str, Any] = {
     "triaged": TRIAGE_JSON,
     "drafted": REPLY,
     "streamed": REPLY,
-    "overloaded": mock_error(litellm.ServiceUnavailableError),
-    "unauthorized": mock_error(litellm.AuthenticationError),
+    "overloaded": mock_error(litellm.exceptions.ServiceUnavailableError),
+    "unauthorized": mock_error(litellm.exceptions.AuthenticationError),
     "refused": finished(None, "content_filter"),
     "cut_off": finished("Hello, I am sorry about", "length"),
     "not_a_triage": '{"intent": "car park", "urgent": "yes"}',
