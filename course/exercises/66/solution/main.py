@@ -113,14 +113,18 @@ def anthropic_request(pack: Pack, text: str) -> dict[str, Any]:
 def openai_request(pack: Pack, text: str) -> dict[str, Any]:
     """The keyword arguments of `responses.create` for one guest message, shaped for OpenAI's automatic caching.
 
-    `instructions` is the pack, the instructions then a blank line then the information, and nothing that changes;
-    the guest's `text` is the `input`, after it. `prompt_cache_key` is CACHE_KEY for every guest. Also `model`
-    (OPENAI_MODEL), `max_output_tokens` (MAX_TOKENS) and `store=False` (step 1.2).
+    `input` is two messages: first a "developer" message with the pack (the instructions, a blank line, then the
+    information), which never changes, and then a "user" message with the guest's `text`. The pack goes in `input`,
+    not in the top-level `instructions` field, which recent OpenAI models do not cache. `prompt_cache_key` is
+    CACHE_KEY for every guest. Also `model` (OPENAI_MODEL), `max_output_tokens` (MAX_TOKENS) and `store=False` (step
+    1.2).
     """
     return {
         "model": OPENAI_MODEL,
-        "instructions": f"{pack.instructions}\n\n{pack.information}",
-        "input": text,
+        "input": [
+            {"role": "developer", "content": f"{pack.instructions}\n\n{pack.information}"},
+            {"role": "user", "content": text},
+        ],
         "prompt_cache_key": CACHE_KEY,
         "max_output_tokens": MAX_TOKENS,
         "store": False,

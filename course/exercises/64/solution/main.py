@@ -86,6 +86,14 @@ class Call:
 
 
 @dataclass(frozen=True)
+class CutShort:
+    """A reply that stopped at its max_tokens (`stop_reason` "max_tokens"): paid for, but not a whole answer, so it
+    goes to a person with what it says so far."""
+
+    text: str
+
+
+@dataclass(frozen=True)
 class Refused:
     """No call: the reason names the budget that stopped it. The message goes to a person."""
 
@@ -178,12 +186,14 @@ def draft_within(
     input_tokens: int,
     budgets: Budgets,
     prices: Prices,
-) -> str | Refused:
+) -> str | CutShort | Refused:
     """A draft only when the budgets allow it, and its cost added to `spent` afterwards.
 
     Plan first with plan_call (`input_tokens` is step 6.1's count of the request). A Refused is returned as it is,
     and no request is sent. Otherwise send `messages.create` with the plan's model and max_tokens and one user message
-    with `text`, append Spend(guest, day, spend_of(<reply>, <the model's price>)) to `spent`, and return the text.
+    with `text`, and append Spend(guest, day, spend_of(<reply>, <the model's price>)) to `spent`. Return the text, or
+    CutShort(<the text>) when the reply's `stop_reason` is "max_tokens": a shorter max_tokens can cut a reply off,
+    and it is paid for all the same.
     """
     plan = plan_call(spent, guest, day, input_tokens, budgets, prices)
     if isinstance(plan, Refused):
@@ -192,7 +202,8 @@ def draft_within(
         model=plan.model, max_tokens=plan.max_tokens, messages=[{"role": "user", "content": text}]
     )
     spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))
-    return "".join(block.text for block in message.content if block.type == "text")
+    text = "".join(block.text for block in message.content if block.type == "text")
+    return CutShort(text) if message.stop_reason == "max_tokens" else text
 
 
 if __name__ == "__main__":

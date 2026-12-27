@@ -96,12 +96,22 @@ def test_a_result_that_did_not_succeed_is_not_done_and_says_why():
     assert outcomes["msg-0004"] == NotDone("expired")
 
 
+def test_a_reply_that_succeeded_but_was_cut_off_is_not_done():
+    assert anthropic_outcomes(results())["msg-0005"] == NotDone("stopped: max_tokens")
+
+
 def test_every_message_of_the_day_gets_an_outcome_even_one_with_no_result():
     client, _ = recorded_anthropic(ROUTES)
     outcomes = overnight(client, DAY, lambda seconds: None)
     assert list(outcomes) == [message.id for message in DAY]
-    assert outcomes["msg-0005"] == NotDone("no result")
+    assert outcomes["msg-0006"] == NotDone("no result")
     assert sum(isinstance(outcome, Done) for outcome in outcomes.values()) == 2
+
+
+def test_when_the_polls_run_out_every_message_is_not_done_and_nothing_escapes():
+    client, _ = recorded_anthropic(ALWAYS_RUNNING)
+    outcomes = overnight(client, DAY, lambda seconds: None)
+    assert outcomes == {message.id: NotDone("the batch had not ended") for message in DAY}
 
 
 # The OpenAI batch: its input file, and its output file read by custom id.
@@ -113,16 +123,35 @@ def test_the_openai_input_file_is_one_responses_request_per_line_with_its_custom
     assert {line["url"] for line in lines} == {"/v1/responses"}
 
 
-def test_openai_output_lines_are_matched_by_custom_id_and_failures_are_not_done():
-    outcomes = openai_outcomes(recorded_openai_output("openai_output"))
-    assert outcomes == {
-        "msg-0002": Done("Routine: a late check-out request."),
+IDS = [message.id for message in DAY]
+
+
+def openai_files():
+    return recorded_openai_output("openai_output"), recorded_openai_output("openai_errors")
+
+
+def test_openai_lines_from_both_files_are_matched_by_custom_id_and_every_submitted_id_has_an_outcome():
+    assert openai_outcomes(IDS, *openai_files()) == {
         "msg-0001": Done("Urgent: a guest has no hot water."),
+        "msg-0002": Done("Routine: a late check-out request."),
         "msg-0003": NotDone("status 500"),
         "msg-0004": NotDone("error: batch_expired"),
+        "msg-0005": NotDone("incomplete: max_output_tokens"),
+        "msg-0006": NotDone("refused"),
     }
 
 
-def test_blank_lines_in_an_output_file_are_skipped():
-    text = recorded_openai_output("openai_output")
-    assert openai_outcomes("\n" + text + "\n\n") == openai_outcomes(text)
+def test_the_error_file_holds_the_failures_and_must_be_read_too():
+    output, errors = openai_files()
+    assert "msg-0003" not in output and "msg-0003" in errors
+    assert openai_outcomes(IDS, output, "").get("msg-0003") == NotDone("no result")
+
+
+def test_an_id_in_neither_file_is_not_done():
+    output, errors = openai_files()
+    assert openai_outcomes([*IDS, "msg-0099"], output, errors).get("msg-0099") == NotDone("no result")
+
+
+def test_blank_lines_in_the_files_are_skipped():
+    output, errors = openai_files()
+    assert openai_outcomes(IDS, "\n" + output + "\n\n", "\n" + errors) == openai_outcomes(IDS, output, errors)

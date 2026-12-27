@@ -127,3 +127,15 @@ def test_the_given_rule_retries_every_server_error(status):
     request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
     response = httpx2.Response(status, request=request)
     assert worth_retrying(anthropic.InternalServerError("Recorded.", response=response, body=None))
+
+
+@pytest.mark.parametrize("code", [["api_error"], {"type": "api_error"}, 529, None, ""])
+def test_an_error_code_that_is_not_a_string_is_other(code):
+    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    body = {"type": "error", "error": {"type": code, "message": "Recorded."}}
+    error = anthropic.BadRequestError("Recorded.", response=httpx2.Response(400, request=request), body=body)
+    try:
+        code_logged = call_fields(error, 0.0, 1)["error_code"]
+    except TypeError:
+        pytest.fail(f"an error code of {code!r} crashed the log line")
+    assert code_logged == "other"

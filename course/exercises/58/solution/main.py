@@ -82,7 +82,7 @@ def error_code(error: BaseException) -> str | None:
         return None
     body = error.body
     code = body["error"].get("type") if isinstance(body, dict) and isinstance(body.get("error"), dict) else None
-    return code if code in KNOWN_CODES else "other"
+    return code if isinstance(code, str) and code in KNOWN_CODES else "other"
 
 
 def call_fields(

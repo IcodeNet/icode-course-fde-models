@@ -12,7 +12,7 @@ Steps 6.1 to 6.4 make each call cheaper and keep it inside a budget. Every one o
 
 **Results by custom id, never by position.** The results are a JSONL file, read with `client.messages.batches.results(batch_id)`, and the SDK says it plainly: "Results in the file are not guaranteed to be in the same order as requests. Use the `custom_id` field to match results to requests." The recordings return them out of order on purpose: matching by position would give one guest's answer to another guest's message. `anthropic_outcomes` and `openai_outcomes` key every outcome by `custom_id`.
 
-**Not every item succeeds.** Each Anthropic result is `succeeded` (with a `message`), `errored` (with an `error`), `canceled` or `expired` (`MessageBatchResult`). An OpenAI output line has a `response` with a `status_code` and a `body`, or an `error`. Only a success is `Done`; everything else is `NotDone` with its reason, and `overnight` gives `NotDone("no result")` to a message the results leave out. Treating a failed item as done would drop a message from the night's check without a word.
+**Not every item succeeds.** Each Anthropic result is `succeeded` (with a `message`), `errored` (with an `error`), `canceled` or `expired` (`MessageBatchResult`). OpenAI writes two files: the batch's `output_file_id` is "the file containing the outputs of successfully executed requests" and its `error_file_id` "the file containing the outputs of requests with errors" (openai 3.76.1's `Batch`), so `openai_outcomes` reads both. Each line has a `response` with a `status_code` and a `body`, or an `error`. And a request that ran is not yet an answer: a reply cut off by its token limit (`stop_reason` `max_tokens`, or a Response whose `status` is `incomplete`) or a refusal is not one either (steps 1.1 and 2.3). Only a complete answer is `Done`; everything else is `NotDone` with its reason. Every message that was sent gets an outcome: one that is in neither file, or not in Anthropic's results, is `NotDone("no result")`, and when the polls run out, `overnight` marks every message `NotDone("the batch had not ended")` rather than letting the error end the night's job. Treating a failed item as done would drop a message from the night's check without a word.
 
 **What a batch is for, and what it is not.** A batch suits work nobody waits for: the nightly re-triage, the week's summaries, re-scoring old drafts. It is never for a guest's message: a guest cannot wait hours for a reply. A reply from a batch is billed like any other, by its `usage`, and anthropic 2.25.0's `Usage.service_tier` can say `batch`; how each provider prices a batch request against a single call is on its pricing page, and is not stated here. Step 6.2's ledger prices batch replies from the price list, like any other, with a line of their own if the price differs.
 
@@ -70,11 +70,12 @@ explanation: >-
 
 ## Hands-on
 
-`main.py` holds the settings, `GuestMessage`, `Done`, `NotDone`, `BatchNotEnded`, the day's messages (`DAY`), the recorded clients, `openai_input_lines` (an OpenAI batch file, given as an example) and `overnight`, the whole job. Read `test_main.py` first, then write four functions:
+`main.py` holds the settings, `GuestMessage`, `Done`, `NotDone`, `BatchNotEnded`, the day's messages (`DAY`), the recorded clients, `openai_input_lines` (an OpenAI batch file, given as an example) and `overnight`, the whole job. Read `test_main.py` first, then write five functions:
 
 - `anthropic_requests(messages)`, one request per message with its custom id;
 - `wait_until_ended(client, batch_id, sleep, polls, every)`, poll with a limit;
-- `anthropic_outcomes(results)` and `openai_outcomes(output)`, each result by its custom id, with failures not done.
+- `anthropic_outcomes(results)`, each result by its custom id, with failures and cut-off replies not done;
+- `openai_outcomes(submitted, output, errors)` and `openai_line(item)`, both of OpenAI's files read, and an outcome for every id sent.
 
 Press **Run tests**. Red at the start is normal.
 
@@ -86,8 +87,8 @@ cd .workshop/tracks/python/playgrounds/68   # this step's folder: 68 is step 6.5
 python main.py
 ```
 
-It sends the day's five messages as one batch, polls three times, and prints each message's outcome.
+It sends the day's six messages as one batch, polls three times, and prints each message's outcome.
 
 ## Recap and next
 
-Work nobody waits for goes out as one batch: each request with the hotel's own id, polled with a limit, and read back by that id, never by position, with every failure kept for a person. **Next:** the recap goes back over Module 6, and Module 7 puts all the providers behind one interface of the hotel's own.
+Work nobody waits for goes out as one batch: each request with the hotel's own id, polled with a limit, and read back by that id, never by position, from every file the provider writes, with every failure, cut-off reply and missing result kept for a person. **Next:** the recap goes back over Module 6, and Module 7 puts all the providers behind one interface of the hotel's own.

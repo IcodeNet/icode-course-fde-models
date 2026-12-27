@@ -1653,8 +1653,14 @@ PLANTED = [
     (
         "58",
         "any code from the body logged",
-        '    return code if code in KNOWN_CODES else "other"',
+        '    return code if isinstance(code, str) and code in KNOWN_CODES else "other"',
         '    return str(code or "other")',
+    ),
+    (
+        "58",
+        "a code that is not a string crashes the line",
+        '    return code if isinstance(code, str) and code in KNOWN_CODES else "other"',
+        '    return code if code in KNOWN_CODES else "other"',
     ),
     (
         "60",
@@ -1736,8 +1742,17 @@ PLANTED = [
         "    if isinstance(plan, Refused):\n"
         "        return plan\n"
         "    message = client.messages.create(\n"
-        "        model=plan.model, max_tokens=plan.max_tokens,",
-        "    message = client.messages.create(\n        model=PRIMARY, max_tokens=MAX_TOKENS,",
+        '        model=plan.model, max_tokens=plan.max_tokens, messages=[{"role": "user",'
+        ' "content": text}]\n'
+        "    )\n",
+        "    plan = plan_call(spent, guest, day, input_tokens, budgets, prices)\n"
+        "    asked = plan if isinstance(plan, Call) else Call(PRIMARY, MAX_TOKENS)\n"
+        "    message = client.messages.create(\n"
+        '        model=asked.model, max_tokens=asked.max_tokens, messages=[{"role": "user",'
+        ' "content": text}]\n'
+        "    )\n"
+        "    if isinstance(plan, Refused):\n"
+        "        return plan\n",
     ),
     (
         "64",
@@ -1767,7 +1782,7 @@ PLANTED = [
         "64",
         "output tokens rounded up",
         "rounding=ROUND_FLOOR",
-        "rounding=ROUND_CEILING",
+        'rounding="ROUND_CEILING"',
     ),
     (
         "64",
@@ -1786,6 +1801,19 @@ PLANTED = [
         "the spend recorded at the planned model's worst case",
         "    spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))",
         "    spent.append(Spend(guest, day, left_for(spent, guest, day, budgets)[0]))",
+    ),
+    (
+        "64",
+        "a cut-off reply passed off as a whole draft",
+        '    return CutShort(text) if message.stop_reason == "max_tokens" else text',
+        "    return text",
+    ),
+    (
+        "64",
+        "a cut-off reply not paid for",
+        "    spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))\n",
+        '    if message.stop_reason != "max_tokens":\n'
+        "        spent.append(Spend(guest, day, spend_of(message, prices.of(plan.model))))\n",
     ),
     (
         "66",
@@ -1814,8 +1842,12 @@ PLANTED = [
     (
         "66",
         "the guest's words before the pack",
-        '        "instructions": f"{pack.instructions}\\n\\n{pack.information}",\n        "input": text,',
-        '        "instructions": f"{text}\\n\\n{pack.instructions}\\n\\n{pack.information}",\n        "input": text,',
+        '            {"role": "developer", "content":'
+        ' f"{pack.instructions}\\n\\n{pack.information}"},\n'
+        '            {"role": "user", "content": text},\n',
+        '            {"role": "user", "content": text},\n'
+        '            {"role": "developer", "content":'
+        ' f"{pack.instructions}\\n\\n{pack.information}"},\n',
     ),
     (
         "66",
@@ -1834,6 +1866,17 @@ PLANTED = [
         "the cost of writing the cache left out of the saving",
         "use.written * price.cache_write",
         "use.written * price.input",
+    ),
+    (
+        "66",
+        "the pack in the instructions field, which newer models do not cache",
+        '        "input": [\n'
+        '            {"role": "developer", "content":'
+        ' f"{pack.instructions}\\n\\n{pack.information}"},\n'
+        '            {"role": "user", "content": text},\n'
+        "        ],\n",
+        '        "instructions": f"{pack.instructions}\\n\\n{pack.information}",\n'
+        '        "input": [{"role": "user", "content": text}],\n',
     ),
     (
         "68",
@@ -1859,20 +1902,20 @@ PLANTED = [
     (
         "68",
         "an OpenAI line with a failed status treated as done",
-        '        if response["status_code"] != 200:',
-        '        if response["status_code"] >= 600:',
+        '    if item["response"]["status_code"] != 200:',
+        '    if item["response"]["status_code"] >= 600:',
     ),
     (
         "68",
-        "an OpenAI error line not read",
-        '        if item.get("error"):',
-        "        if False:",
+        "an OpenAI error line treated as done",
+        "        return NotDone(f\"error: {item['error'].get('code')}\")",
+        '        return Done("")',
     ),
     (
         "68",
         "OpenAI lines matched by position",
-        "        item = json.loads(line)\n",
-        '        item = json.loads(line)\n        item["custom_id"] = f"msg-{len(outcomes) + 1:04d}"\n',
+        "            item = json.loads(line)\n",
+        '            item = json.loads(line)\n            item["custom_id"] = f"msg-{len(found) + 1:04d}"\n',
     ),
     (
         "68",
@@ -1891,6 +1934,36 @@ PLANTED = [
         "the custom id not the message's own",
         '            "custom_id": message.id,\n            "params"',
         '            "custom_id": f"request-{message.text[:8]}",\n            "params"',
+    ),
+    (
+        "68",
+        "a cut-off Anthropic reply treated as done",
+        '        if result.type == "succeeded" and result.message.stop_reason != "end_turn":',
+        '        if result.type == "succeeded" and result.message.stop_reason == "refusal":',
+    ),
+    (
+        "68",
+        "OpenAI's error file not read",
+        "    for text in (output, errors):",
+        "    for text in (output,):",
+    ),
+    (
+        "68",
+        "a submitted id with no line left out",
+        '    return {custom_id: found.get(custom_id, NotDone("no result")) for custom_id in submitted}',
+        "    return found",
+    ),
+    (
+        "68",
+        "an incomplete OpenAI response treated as done",
+        '    if response.status != "completed":',
+        '    if response.status == "failed":',
+    ),
+    (
+        "68",
+        "an OpenAI refusal treated as done",
+        '        if part.type == "message" and any(content.type == "refusal" for content in part.content):',
+        '        if part.type == "refusal":',
     ),
 ]
 

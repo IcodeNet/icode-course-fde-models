@@ -19,6 +19,7 @@ from main import (
     REASONS,
     Budgets,
     Call,
+    CutShort,
     Refused,
     Spend,
     affordable_tokens,
@@ -148,3 +149,11 @@ def test_the_cost_recorded_is_the_reply_s_own_at_the_model_that_answered():
     spent = spent_by(GUEST, "0.028")
     draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES)
     assert spent[-1].cost == Decimal("0.0006")  # 100 * 2 + 40 * 10 credits per million
+
+
+def test_a_shortened_reply_that_was_cut_off_says_so_and_is_still_paid_for():
+    client, _ = recorded_client("cut_short")
+    spent = spent_by(GUEST, "0.025")
+    result = draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES)
+    assert result == CutShort("Hello, breakfast on Sunday starts at 7:30, and the spa")
+    assert spent[-1] == Spend(GUEST, TODAY, Decimal("0.00498"))  # 100 * 6 + 146 * 30 credits per million

@@ -76,10 +76,13 @@ def test_the_request_is_sent_as_built():
 # The OpenAI request: the same prefix first, one key for every guest.
 
 
-def test_the_openai_request_puts_the_pack_first_and_the_guest_last():
+def test_the_openai_request_puts_the_pack_first_in_a_developer_message_and_the_guest_last():
     request = openai_request(PACK, TEXT)
-    assert request["instructions"] == f"{PACK.instructions}\n\n{PACK.information}"
-    assert TEXT not in request["instructions"] and request["input"] == TEXT
+    assert request["input"] == [
+        {"role": "developer", "content": f"{PACK.instructions}\n\n{PACK.information}"},
+        {"role": "user", "content": TEXT},
+    ]
+    assert "instructions" not in request  # recent models do not cache the top-level instructions field
     assert (request["model"], request["max_output_tokens"], request["store"]) == (OPENAI_MODEL, MAX_TOKENS, False)
 
 
@@ -90,7 +93,7 @@ def test_every_guest_shares_one_cache_key():
 
 def test_a_different_pack_is_a_different_prefix():
     other = Pack(PACK.instructions, "Breakfast is 8:00 to 10:00.")
-    assert openai_request(other, TEXT)["instructions"] != openai_request(PACK, TEXT)["instructions"]
+    assert openai_request(other, TEXT)["input"][0] != openai_request(PACK, TEXT)["input"][0]
 
 
 # Reading the cache counts.

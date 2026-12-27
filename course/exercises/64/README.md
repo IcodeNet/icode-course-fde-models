@@ -8,7 +8,9 @@ Step 6.2 says what every reply cost, after it arrived. A ledger that only adds u
 
 **Three limits, the tightest wins.** `Budgets` holds three settings, in the invented credits of step 6.2: `per_call`, `per_guest_per_day` and `per_day`. `left_for` reads what has been spent (`Spend`, the ledger cut down to who, which day and how much) and takes the least of: one call's budget, what is left of this guest's budget today, and what is left of the hotel's today. It also names which limit that is, because "this guest has used their budget" and "the hotel has used today's" are different messages for the front desk.
 
-**`max_tokens` from the money left.** The input of a request is known before it is sent (step 6.1 counts it), and the output is not, but it cannot be longer than `max_tokens` (step 1.1). So the most a call can cost is its input at the fresh input price plus `max_tokens` at the output price. `affordable_tokens` turns that round: pay for the input first, then as many whole output tokens as the rest pays for, rounded down. Sending that number as `max_tokens` makes the budget hold whatever the model writes. A reply cut by `max_tokens` ends with `stop_reason` `max_tokens` (step 2.3 reads it), so the shorter limit is visible, not silent. Input read from the cache costs less (step 6.4), so this is the most a call can cost, never an under-estimate.
+**`max_tokens` from the money left.** Before a request is sent, step 6.1's count says about how many input tokens it holds; the output is not known, but it cannot be longer than `max_tokens` (step 1.1). So an **estimate** of the most a call can cost is its counted input at the fresh input price plus `max_tokens` at the output price. `affordable_tokens` turns that round: pay for the input first, then as many whole output tokens as the rest pays for, rounded down, and that number is sent as `max_tokens`. It is an estimated cap, not a guarantee: what is billed is the reply's own `usage`, which step 6.2 prices, and it can differ a little from the count made before the call. A team keeps a margin below each budget for that, and the next plan always uses the real spend. Input read from the cache (step 6.4) costs less than the estimate assumes.
+
+**A shorter reply can be cut off.** A reply that reaches `max_tokens` stops there, with `stop_reason` `max_tokens` (step 2.3 reads it). It is paid for, but it is not a whole answer, so `draft_within` records its cost and returns `CutShort` with what it says so far, for a person to finish; it never passes it off as a complete draft.
 
 **Shorten, switch, refuse.** `plan_call` tries, in order:
 
@@ -78,12 +80,12 @@ explanation: >-
 
 ## Hands-on
 
-`main.py` holds the settings, `Price`, `Prices`, `Budgets`, `Spend`, `Call`, `Refused`, `REASONS`, `load_prices`, `recorded_client` and `spend_of`, which prices a reply as step 6.2 does. Read `test_main.py` first, then write four functions:
+`main.py` holds the settings, `Price`, `Prices`, `Budgets`, `Spend`, `Call`, `CutShort`, `Refused`, `REASONS`, `load_prices`, `recorded_client` and `spend_of`, which prices a reply as step 6.2 does. Read `test_main.py` first, then write four functions:
 
 - `left_for(spent, guest, day, budgets)`, the tightest limit and its name;
 - `affordable_tokens(left, input_tokens, price)`, the output tokens that the money left pays for;
 - `plan_call(spent, guest, day, input_tokens, budgets, prices)`, shorten, switch or refuse;
-- `draft_within(client, spent, guest, day, text, input_tokens, budgets, prices)`, plan, call, record.
+- `draft_within(client, spent, guest, day, text, input_tokens, budgets, prices)`, plan, call, record, and say when a reply was cut off.
 
 Press **Run tests**. Red at the start is normal.
 

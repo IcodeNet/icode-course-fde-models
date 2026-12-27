@@ -62,7 +62,8 @@ DAY = [
     GuestMessage("msg-0002", "Can I have a late check-out on Sunday?"),
     GuestMessage("msg-0003", "There is water on the floor of the corridor."),
     GuestMessage("msg-0004", "Do you have a cot for a baby?"),
-    GuestMessage("msg-0005", "Thank you for a lovely stay."),
+    GuestMessage("msg-0005", "Please tell me everything about the spa, the pool and the gym."),
+    GuestMessage("msg-0006", "Thank you for a lovely stay."),
 ]
 
 
@@ -162,14 +163,18 @@ def wait_until_ended(
 def anthropic_outcomes(results: Iterable[MessageBatchIndividualResponse]) -> dict[str, Outcome]:
     """Each result by its `custom_id`, whatever order the results come in.
 
-    - "succeeded": Done(<the message's text blocks joined>).
+    - "succeeded" with `stop_reason` "end_turn": Done(<the message's text blocks joined>).
+    - "succeeded" with any other `stop_reason`, such as "max_tokens": NotDone("stopped: <stop_reason>"), because the
+      reply is cut off or not an answer (step 2.3).
     - "errored": NotDone("errored: <the error's type>"), the type read from `result.error.error.type`.
     - "canceled" or "expired": NotDone("canceled") or NotDone("expired").
     """
     outcomes: dict[str, Outcome] = {}
     for item in results:
         result = item.result
-        if result.type == "succeeded":
+        if result.type == "succeeded" and result.message.stop_reason != "end_turn":
+            outcomes[item.custom_id] = NotDone(f"stopped: {result.message.stop_reason}")
+        elif result.type == "succeeded":
             text = "".join(block.text for block in result.message.content if block.type == "text")
             outcomes[item.custom_id] = Done(text)
         elif result.type == "errored":
@@ -179,36 +184,55 @@ def anthropic_outcomes(results: Iterable[MessageBatchIndividualResponse]) -> dic
     return outcomes
 
 
-def openai_outcomes(output: str) -> dict[str, Outcome]:
-    """Each line of an OpenAI batch output file by its `custom_id`, whatever the order.
+def openai_outcomes(submitted: Iterable[str], output: str, errors: str) -> dict[str, Outcome]:
+    """An outcome for every submitted custom id, from an OpenAI batch's two files.
 
-    A line with an `error` that is not null: NotDone("error: <its code>"). Otherwise its `response` holds the
-    `status_code` and the `body`: 200 is Done(<the body read as a Response, its output_text>), and any other status is
-    NotDone("status <status_code>"). Blank lines are skipped.
+    OpenAI writes the requests that ran to the output file (`output_file_id`) and the ones that failed to the error
+    file (`error_file_id`), one JSON line each, with its `custom_id`, in any order; blank lines are skipped.
+    - A line whose `error` is not null: NotDone("error: <its code>").
+    - A line whose `response.status_code` is not 200: NotDone("status <status_code>").
+    - Otherwise its `response.body` is a Response: "completed" with no refusal is Done(<its output_text>); a status
+      other than "completed" is NotDone("<status>: <incomplete_details.reason>"), or NotDone("<status>") with no
+      reason; a refusal in its output is NotDone("refused").
+    - A submitted id with no line in either file: NotDone("no result").
     """
-    outcomes: dict[str, Outcome] = {}
-    for line in output.splitlines():
-        if not line.strip():
-            continue
-        item = json.loads(line)
-        if item.get("error"):
-            outcomes[item["custom_id"]] = NotDone(f"error: {item['error'].get('code')}")
-            continue
-        response = item["response"]
-        if response["status_code"] != 200:
-            outcomes[item["custom_id"]] = NotDone(f"status {response['status_code']}")
-            continue
-        outcomes[item["custom_id"]] = Done(openai.types.responses.Response.model_validate(response["body"]).output_text)
-    return outcomes
+    found: dict[str, Outcome] = {}
+    for text in (output, errors):
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            found[item["custom_id"]] = openai_line(item)
+    return {custom_id: found.get(custom_id, NotDone("no result")) for custom_id in submitted}
+
+
+def openai_line(item: dict[str, Any]) -> Outcome:
+    """One line of either file, as openai_outcomes describes it."""
+    if item.get("error"):
+        return NotDone(f"error: {item['error'].get('code')}")
+    if item["response"]["status_code"] != 200:
+        return NotDone(f"status {item['response']['status_code']}")
+    response = openai.types.responses.Response.model_validate(item["response"]["body"])
+    if response.status != "completed":
+        reason = response.incomplete_details.reason if response.incomplete_details else None
+        return NotDone(f"{response.status}: {reason}" if reason else str(response.status))
+    for part in response.output:
+        if part.type == "message" and any(content.type == "refusal" for content in part.content):
+            return NotDone("refused")
+    return Done(response.output_text)
 
 
 def overnight(
     client: anthropic.Anthropic, messages: list[GuestMessage], sleep: Callable[[float], None]
 ) -> dict[str, Outcome]:
     """The whole overnight job on Anthropic: create the batch, wait for it, read its results, and give every message
-    an outcome, NotDone("no result") for one the results leave out. Given: nothing to write."""
+    an outcome: NotDone("no result") for one the results leave out, and NotDone("the batch had not ended") for every
+    message when the polls run out. Given: nothing to write."""
     batch = client.messages.batches.create(requests=anthropic_requests(messages))  # type: ignore[arg-type]
-    wait_until_ended(client, batch.id, sleep)
+    try:
+        wait_until_ended(client, batch.id, sleep)
+    except BatchNotEnded:
+        return {message.id: NotDone("the batch had not ended") for message in messages}
     outcomes = anthropic_outcomes(client.messages.batches.results(batch.id))
     return {message.id: outcomes.get(message.id, NotDone("no result")) for message in messages}
 

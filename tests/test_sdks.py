@@ -1388,6 +1388,8 @@ def test_a_cache_marker_lasts_five_minutes_or_an_hour():
             "    the `custom_id` field to match results to requests.",
         ),
         ("openai.types.batch_create_params", "Currently only `24h` is supported."),
+        ("openai.types.batch", "The ID of the file containing the outputs of successfully executed requests."),
+        ("openai.types.batch", "The ID of the file containing the outputs of requests with errors."),
         ("openai.types.batch_create_params", "must be uploaded with the purpose `batch`."),
     ],
 )

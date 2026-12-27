@@ -10,7 +10,7 @@ Step 6.3 keeps every call inside a budget, and the budget runs out faster than i
 
 **Anthropic: you mark where the prefix ends.** A content block can carry `"cache_control": {"type": "ephemeral"}`, which the SDK describes as "a cache control breakpoint at this content block"; its `ttl` is `5m` or `1h`, `5m` by default (`CacheControlEphemeralParam`). `anthropic_request` sends the system prompt as two blocks, the instructions and then the information, and marks only the information block, the last part that is the same in every call. The guest's message comes after it, with no marker. The SDK also has a top-level `cache_control`, which "automatically applies a cache_control marker to the last cacheable block in the request": in a request whose last block is the guest's message, that marks the one part that changes every call.
 
-**OpenAI: automatic, and you keep the prefix steady.** In openai 3.76.1, `prompt_cache_options` says that "by default, OpenAI automatically chooses one implicit cache breakpoint", for `gpt-5.6` and later models, with a `ttl` of `30m` by default; explicit breakpoints are optional. So `openai_request` adds no marker. It keeps the prefix the same: the pack in `instructions`, the guest's words in `input`, after it. And it sends one `prompt_cache_key` for every front-desk call, which the SDK describes as "used by OpenAI to cache responses for similar requests to optimize your cache hit rates"; a key per guest would spread one shared prefix over many.
+**OpenAI: automatic, and you keep the prefix steady.** In openai 3.76.1, `prompt_cache_options` says that "by default, OpenAI automatically chooses one implicit cache breakpoint", for `gpt-5.6` and later models, with a `ttl` of `30m` by default; explicit breakpoints are optional. So `openai_request` adds no marker. It keeps the prefix the same: the pack as the first message of `input`, with the role `developer`, and the guest's words as the `user` message after it. The pack does not go in the top-level `instructions` field: OpenAI's newer models, `gpt-6.2` among them, do not cache that field, so a pack sent there is paid in full on every call. That rule is the provider's, not the SDK's, and its caching guide is the place to check it for the model in use. And it sends one `prompt_cache_key` for every front-desk call, which the SDK describes as "used by OpenAI to cache responses for similar requests to optimize your cache hit rates"; a key per guest would spread one shared prefix over many.
 
 **Reading what happened.** Both replies say how their input met the cache, with the counts of step 6.2:
 
@@ -28,11 +28,11 @@ id: marker-place
 prompt: Where does anthropic_request put the cache_control marker?
 options:
   - On the guest's message, because it is the newest
-  - On the information pack, the last block that is the same in every call
+  - On the information block
   - On every block
-answer: On the information pack, the last block that is the same in every call
+answer: On the information block
 explanation: >-
-  The cache holds a prefix up to the marked block. A marker on the guest's message would make the prefix different
+  The cache holds a prefix up to the marked block. Marking the part that changes would make the prefix different
   in every call, and nothing would be read back.
 ```
 
@@ -41,9 +41,9 @@ id: top-level
 prompt: Why does anthropic_request not use the top-level cache_control parameter?
 options:
   - Because the SDK does not have it
-  - Because it marks the last cacheable block of the request, which here is the guest's message
+  - Because here it would mark the guest's message
   - Because it costs more
-answer: Because it marks the last cacheable block of the request, which here is the guest's message
+answer: Because here it would mark the guest's message
 explanation: >-
   The SDK describes it as applying a marker to the last cacheable block. That suits a request whose end is shared,
   not one that ends with the part that changes.
@@ -51,15 +51,15 @@ explanation: >-
 
 ```question
 id: openai-order
-prompt: For OpenAI, where do the guest's words go, and why?
+prompt: For OpenAI, where does the pack go?
 options:
-  - At the start of instructions, so the model reads them first
-  - In input, after the pack in instructions, so every request starts with the same prefix
+  - In the top-level instructions field
+  - In a developer message at the start of input, before the guest's user message
   - In prompt_cache_key
-answer: In input, after the pack in instructions, so every request starts with the same prefix
+answer: In a developer message at the start of input, before the guest's user message
 explanation: >-
   OpenAI chooses the breakpoint itself, so the code's part is the order: the same beginning every time, and the
-  changing part last.
+  changing part last. Newer models do not cache the instructions field, so the pack goes in input.
 ```
 
 ```question
@@ -67,9 +67,9 @@ id: first-call
 prompt: In the recordings, the first call writes 2,400 tokens to the cache and saves nothing. When does caching pay?
 options:
   - Never
-  - On later calls that start with the same prefix, while the cache lasts
+  - On the calls after it that begin the same way, within the cache's lifetime
   - Only on the first call
-answer: On later calls that start with the same prefix, while the cache lasts
+answer: On the calls after it that begin the same way, within the cache's lifetime
 explanation: >-
   Writing the cache is paid once; each later call within its lifetime reads it at the cache-read price. A prefix used
   once is not worth caching.
@@ -80,7 +80,7 @@ explanation: >-
 `main.py` holds the settings, `Pack` and the hotel's `PACK`, `Price`, `CacheUse` and the recorded clients for both providers. Read `test_main.py` first, then write four functions:
 
 - `anthropic_request(pack, text)`, the request with one marker on the information block;
-- `openai_request(pack, text)`, the same prefix first and one cache key;
+- `openai_request(pack, text)`, the pack in a developer message first, and one cache key;
 - `cache_use(reply)`, how a reply's input met the cache, for either provider;
 - `saving(use, price)`, what caching saved on one reply.
 
@@ -98,4 +98,4 @@ It sends two guest messages: the first writes the cache, and the second reads it
 
 ## Recap and next
 
-Cache the part every call shares: the same prefix first and the guest's words last, one marker on the last shared block for Anthropic, a steady prefix and one key for OpenAI, and the cache counts read from `usage`. **Next:** step 6.5 sends work that nobody waits for, the overnight re-triage, as one batch.
+Cache the part every call shares: the same prefix first and the guest's words last, one marker on the last shared block for Anthropic, the pack in a leading developer message and one key for OpenAI, and the cache counts read from `usage`. **Next:** step 6.5 sends work that nobody waits for, the overnight re-triage, as one batch.
