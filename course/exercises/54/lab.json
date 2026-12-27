@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "title": "One deadline for the whole answer",
-  "description": "Give the synthetic Acme Riverside Hotel's front desk one deadline for a draft, and take each attempt's timeout from the time that is left, so that retries never add up past it, on a clock of the tests' own, played by recorded replies.",
+  "description": "Give the synthetic Acme Riverside Hotel's front desk one deadline for a draft, and limit each attempt in all, with asyncio.timeout, to the time that is left, so that retries, waits and slow replies never add up past it, played by recorded replies at a twentieth of real time.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement attempt_timeout and answer_by in main.py, then run the tests."
+  "task": "Implement attempt_timeout, wait_before_retry and answer_by in main.py, then run the tests."
 }

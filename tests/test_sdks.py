@@ -1122,6 +1122,43 @@ def test_overloaded_is_a_kind_of_internal_server_error():
     assert issubclass(anthropic.OverloadedError, anthropic.InternalServerError)
 
 
+def test_503_and_504_have_their_own_anthropic_classes_which_are_kinds_of_internal_server_error():
+    for status, error in ((503, anthropic.ServiceUnavailableError), (504, anthropic.GatewayTimeoutError)):
+        assert issubclass(error, anthropic.InternalServerError)
+        with pytest.raises(error):
+            call(error_reply(status, retries=0))
+    with pytest.raises(anthropic.InternalServerError):
+        call(error_reply(502, retries=0))
+
+
+@pytest.mark.parametrize("client", ["anthropic", "openai"])
+@pytest.mark.parametrize(
+    ("status", "retried"),
+    [(400, False), (401, False), (403, False), (404, False), (413, False), (408, True), (409, True), (429, True)]
+    + [(status, True) for status in (500, 501, 502, 503, 504, 529, 599)],
+)
+def test_both_sdks_retry_408_409_429_and_every_status_of_500_or_more(client, status, retried, monkeypatch):
+    monkeypatch.setattr(anthropic._base_client.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(openai._base_client.time, "sleep", lambda seconds: None)
+    sent = []
+    with pytest.raises((anthropic.APIStatusError, openai.APIStatusError)):
+        call(error_reply(status, sent=sent, client=client))
+    assert len(sent) == (3 if retried else 1)
+
+
+@pytest.mark.parametrize("client", ["anthropic", "openai"])
+def test_both_sdks_put_the_error_body_into_the_errors_message(client):
+    # So str(error) can repeat whatever the provider's body holds, such as the request quoted back (step 5.6).
+    quoted = "the text 'Ada Lovelock, room 214' is not allowed here"
+    body = {"type": "error", "error": {"type": "invalid_request_error", "message": quoted}}
+    transport = httpx2.MockTransport(lambda request: httpx2.Response(400, json=body))
+    http_client = httpx2.Client(transport=transport)
+    sdk = anthropic.Anthropic if client == "anthropic" else openai.OpenAI
+    with pytest.raises((anthropic.BadRequestError, openai.BadRequestError)) as raised:
+        call(sdk(api_key="test-key-not-real", http_client=http_client, max_retries=0))
+    assert "Ada Lovelock, room 214" in str(raised.value)
+
+
 def test_pydantic_settings_reads_its_fields_from_prefixed_environment_variables(monkeypatch):
     from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -1174,3 +1211,83 @@ def test_neither_sdk_reads_the_rate_limit_headers_so_their_names_are_settings():
         root = pathlib.Path(sdk.__file__).parent
         text = "".join(path.read_text(encoding="utf-8") for path in root.rglob("*.py"))
         assert "ratelimit-" not in text and "-ratelimit" not in text
+
+
+class SlowBodyServer:
+    """A server on this computer's loopback address that sends a reply's body in pieces, a pause apart. No network."""
+
+    def __init__(self, pieces: int, pause: float):
+        import http.server
+        import threading
+        import time
+
+        body = json.dumps(ANTHROPIC_REPLY).encode()
+        size = -(-len(body) // pieces)
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers["content-length"]))
+                self.send_response(200)
+                self.send_header("content-type", "application/json")
+                self.send_header("content-length", str(len(body)))
+                self.end_headers()
+                for start in range(0, len(body), size):
+                    self.wfile.write(body[start : start + size])
+                    self.wfile.flush()
+                    time.sleep(pause)
+
+            def log_message(self, *args):
+                pass
+
+        class Quiet(http.server.ThreadingHTTPServer):
+            def handle_error(self, request, client_address):
+                pass  # a client that gives up mid-reply breaks the connection; that is the point of the test
+
+        self.server = Quiet(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def test_an_httpx2_timeout_limits_each_wait_not_the_whole_reply():
+    # Step 5.4: six pieces 0.15 s apart take about 0.9 s in all, and a 0.5-second timeout lets the reply finish.
+    import time
+
+    server = SlowBodyServer(pieces=6, pause=0.15)
+    try:
+        client = anthropic.Anthropic(
+            api_key="test-key-not-real", base_url=server.url, http_client=httpx2.Client(), max_retries=0
+        )
+        started = time.monotonic()
+        client.with_options(timeout=0.5).messages.create(
+            model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}]
+        )
+        assert time.monotonic() - started > 0.5
+    finally:
+        server.close()
+
+
+def test_asyncio_timeout_limits_the_whole_reply_from_the_async_client():
+    import time
+
+    server = SlowBodyServer(pieces=6, pause=0.15)
+
+    async def run():
+        client = anthropic.AsyncAnthropic(
+            api_key="test-key-not-real", base_url=server.url, http_client=httpx2.AsyncClient(), max_retries=0
+        )
+        started = time.monotonic()
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.4):
+                await client.with_options(timeout=0.4).messages.create(
+                    model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}]
+                )
+        return time.monotonic() - started
+
+    try:
+        assert asyncio.run(run()) < 0.6
+    finally:
+        server.close()

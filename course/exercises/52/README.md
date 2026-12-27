@@ -14,6 +14,9 @@ Step 5.1 shows the SDK retrying on its own, by rules the hotel does not see in i
 | 409 | Conflict | the request clashed with another one | yes |
 | 429 | Too Many Requests | a rate limit on the account (step 5.3 paces calls before it) | yes |
 | 500 | Internal Server Error | something went wrong on the provider's side | yes |
+| 502 | Bad Gateway | a server in front of the service got no good reply from it | yes |
+| 503 | Service Unavailable (`ServiceUnavailableError`) | the service is down for a moment | yes |
+| 504 | Gateway Timeout (`GatewayTimeoutError`) | a server in front of the service gave up waiting for it | yes |
 | 529 | Overloaded | Anthropic's own status: the service is busy | yes |
 | connection error | `APIConnectionError`, with `APITimeoutError` as one kind | the request never reached the service, or the reply never came | yes |
 | 400 | Bad Request | the request is wrong: a bad parameter, a malformed message | no |
@@ -22,7 +25,7 @@ Step 5.1 shows the SDK retrying on its own, by rules the hotel does not see in i
 | 404 | Not Found | a model or path that does not exist | no |
 | 413 | Content Too Large | a request over the size limit | no |
 
-The rule behind the table: retry only what could succeed unchanged. Everything in the second half fails the same way every time, so a retry only adds cost and delay before the same error reaches a person. The OpenAI SDK raises its own `APIStatusError`, with the same `status_code`, so `worth_retrying` reads the status for both SDKs (the tests check 401, 429 and 500 from each). An error of the hotel's own, such as a `ValidationError` from Module 2, is never retried here; Module 2 decides about those.
+The 5xx rows are one rule, not a list: both SDKs retry every status of 500 or more on their own (`tests/test_sdks.py`), and `worth_retrying` does the same, with `RETRYABLE` holding only 408, 409 and 429. In anthropic 2.25.0, 503, 504 and 529 have classes of their own, all kinds of `InternalServerError`. The rule behind the table: retry only what could succeed unchanged. Everything in the second half fails the same way every time, so a retry only adds cost and delay before the same error reaches a person. The OpenAI SDK raises its own `APIStatusError`, with the same `status_code`, so `worth_retrying` reads the status for both SDKs (the tests check 401, 429 and 500 from each). An error of the hotel's own, such as a `ValidationError` from Module 2, is never retried here; Module 2 decides about those.
 
 **Retries with tenacity.** [tenacity](https://tenacity.readthedocs.io/) is a Python library for retrying, and course 1's step 4.4 teaches it. `with_retries` uses its `Retrying`:
 
@@ -32,7 +35,7 @@ The rule behind the table: retry only what could succeed unchanged. Everything i
 - `sleep=...`: the tests pass a function that only records, so nothing waits;
 - `reraise=True`: when the attempts run out, the last error itself is raised, not tenacity's `RetryError`, so the caller still sees `InternalServerError` with its status.
 
-**One layer, never two.** If the SDK keeps its own retries and the code adds three attempts, every attempt of ours can be three requests of the SDK's: nine requests for one draft, and waits from both layers added together. `one_layer` turns the SDK's off (`with_options(max_retries=0)`), so that one attempt of ours is one request, and the count the code sees is the count that happened. The tests count the requests to show it.
+**One layer, never two.** If the SDK keeps its own retries and the code adds three attempts, every attempt of ours can be three requests of the SDK's: nine requests for one draft, and waits from both layers added together. `one_layer` turns the SDK's off (`with_options(max_retries=0)`), so that one attempt of ours is one request, and the count the code sees is the count that happened. The tests count the requests to show it. With the SDK's retries off, the SDK no longer reads `x-should-retry` or `retry-after` either (step 5.1), and this layer does not read them: its waits are its own. Step 5.1's `asked_wait` shows how a team would read the asked wait, if it chose to obey it.
 
 ## Check questions
 

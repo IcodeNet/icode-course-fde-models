@@ -1,5 +1,5 @@
 {
-  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model or service wrote them; the ids, token counts and the time each takes ('takes', in seconds, on the tests' own clock) are synthetic.",
+  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model or service wrote them; the ids, token counts and timings are synthetic. 'takes' is the seconds before the headers come; a reply with 'pieces' sends its body in that many pieces, 'gap' seconds apart. main.py scales every time by SCALE.",
   "slow_server_error": {
     "status": 500,
     "headers": {
@@ -100,5 +100,50 @@
       }
     },
     "takes": 1
+  },
+  "dribbles": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "id": "msg_acme_recorded_06",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 96,
+        "output_tokens": 14,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    },
+    "takes": 1,
+    "pieces": 10,
+    "gap": 2
+  },
+  "quick_server_error": {
+    "status": 500,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_07"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded api_error."
+      }
+    },
+    "takes": 0.1
   }
 }

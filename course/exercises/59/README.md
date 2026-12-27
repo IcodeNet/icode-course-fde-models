@@ -15,7 +15,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 5.2 · Which errors to retry
 
 - **The problem.** Retrying a wrong key or a bad request only adds cost and delay; retries in two layers multiply.
-- **Our approach.** Each status by name; only 408, 409, 429, 500, 529 and connection errors are retried, with tenacity, three attempts at most, in one layer of our own with the SDK's retries off.
+- **Our approach.** Each status by name; only 408, 409, 429, every status of 500 or more, and connection errors are retried, as the SDKs decide, with tenacity, three attempts at most, in one layer of our own with the SDK's retries off.
 - **In production?** Yes, with the retry count in every log line (step 5.6).
 
 ### 5.3 · Pacing calls with the rate-limit headers
@@ -27,19 +27,19 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 ### 5.4 · One deadline for the whole answer
 
 - **The problem.** Timeouts per attempt add up; the front desk feels the total.
-- **Our approach.** One deadline; each attempt's timeout is the smaller of its cap and the time left, sent to the SDK; too little time left ends the answer.
+- **Our approach.** One deadline; each attempt is limited in all, with `asyncio.timeout`, to the smaller of its cap and the time left, because the SDK's own timeout limits each wait for bytes, not the whole reply; each wait before a retry is capped at the time left; too little time left ends the answer.
 - **In production?** Yes, one deadline per guest message, passed to every request of the answer: retries, streams and tool rounds.
 
 ### 5.5 · A fallback model or provider
 
-- **The problem.** An overloaded model or a deadline sends every message to a person, when another model could answer.
-- **Our approach.** A fallback, chosen in settings, asked only on an overload or a deadline; never on an error it would meet too; and an answer that says which model wrote it.
+- **The problem.** An overloaded model sends every message to a person, when another model could answer.
+- **Our approach.** A fallback, chosen in settings, asked only on an overload; never on an error it would meet too, nor once the deadline has run out and left it no time; and an answer that says which model wrote it.
 - **In production?** Yes, and watched: a week of fallback drafts is a sign to change the primary, not to hide.
 
 ### 5.6 · One log line per model call
 
 - **The problem.** Every decision above is invisible unless written down, and logs must not carry the guest's words.
-- **Our approach.** One structured line per call with structlog, after the last attempt: provider, model, request id, tokens, whole latency, retries, outcome, and an error's class and detail; no guest text.
+- **Our approach.** One structured line per call with structlog, after the last attempt: provider, model, request id, tokens, whole latency, retries, outcome, and an error's class, status and fixed error code, never its message; no guest text.
 - **In production?** Yes. These lines feed Module 6's ledger and the team's dashboards.
 
 ## Check questions
@@ -70,12 +70,13 @@ explanation: >-
 
 ```question
 id: recap-deadline
-prompt: In your own words, why does a deadline need to set each attempt's timeout, not just stop the retries?
+prompt: In your own words, why does a deadline need to limit each attempt in all, not just stop the retries?
 answer: >-
-  Because one attempt can still run long after the deadline if its own timeout is longer than the time left. Taking
-  each timeout from the time left means the SDK itself stops waiting at the deadline.
+  Because one attempt can still run long after the deadline. The SDK's timeout limits each wait for bytes, so a reply
+  that keeps sending a little at a time is never cut by it. Limiting the whole attempt to the time left, with
+  asyncio.timeout, stops it at the deadline.
 explanation: >-
-  Stopping retries limits how many attempts start; the timeout limits how long the last one runs.
+  Stopping retries limits how many attempts start; the limit on the whole attempt limits how long the last one runs.
 ```
 
 ## Further reading

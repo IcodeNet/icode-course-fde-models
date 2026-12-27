@@ -1,5 +1,5 @@
 {
-  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model or service wrote them; the ids, token counts and the time each takes ('takes', in seconds, on the tests' own clock) are synthetic.",
+  "_about": "Invented replies, written by hand in the shape of Anthropic's Messages API. No real model or service wrote them; the ids, token counts and the time each takes ('takes', in seconds, on the tests' own clock) are synthetic. 'echoes_the_guest' is an invented error whose message quotes the request back, as an error message can.",
   "answered": {
     "status": 200,
     "headers": {
@@ -82,6 +82,21 @@
       "error": {
         "type": "authentication_error",
         "message": "Recorded authentication_error."
+      }
+    },
+    "takes": 0.05
+  },
+  "echoes_the_guest": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "invalid_request_error",
+        "message": "messages.0.content: this text is not accepted here: \"Hello, I'm Ada Lovelock in room 214, my card ends 4242. When is breakfast?\""
       }
     },
     "takes": 0.05

@@ -20,8 +20,10 @@ RECORDED = Path(__file__).with_name("recorded.json")
 # Our one layer of retries: three attempts in all, waiting half a second, then one second, each with up to half a
 # second of jitter (a random extra wait, so that many clients do not all try again at the same moment).
 ATTEMPTS = 3
-# Status codes worth another try: a request timeout, a conflict, a rate limit, a server error and an overload.
-RETRYABLE = frozenset({408, 409, 429, 500, 529})
+# Status codes worth another try: a request timeout, a conflict and a rate limit. Every status of 500 or more (a
+# server error, a bad gateway, a service unavailable, a gateway timeout, an overload) is worth one too, as both SDKs
+# decide for their own retries.
+RETRYABLE = frozenset({408, 409, 429})
 
 
 def recorded_anthropic(*names: str) -> tuple[anthropic.Anthropic, list[httpx2.Request]]:
@@ -54,13 +56,14 @@ def worth_retrying(error: BaseException) -> bool:
 
     - A connection that could not be made, or a reply that did not come in time (both SDKs' APIConnectionError,
       of which APITimeoutError is one kind): yes.
-    - An error status (both SDKs' APIStatusError): yes only when its `status_code` is in RETRYABLE.
+    - An error status (both SDKs' APIStatusError): yes only when its `status_code` is in RETRYABLE or is 500 or
+      more.
     - Anything else, such as a ValidationError of our own: no.
     """
     if isinstance(error, (anthropic.APIConnectionError, openai.APIConnectionError)):
         return True
     if isinstance(error, (anthropic.APIStatusError, openai.APIStatusError)):
-        return error.status_code in RETRYABLE
+        return error.status_code in RETRYABLE or error.status_code >= 500
     return False
 
 

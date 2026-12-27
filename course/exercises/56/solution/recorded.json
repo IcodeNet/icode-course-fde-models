@@ -83,6 +83,20 @@
       }
     }
   },
+  "server_error": {
+    "status": 500,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_09"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded api_error."
+      }
+    }
+  },
   "answered_by_haiku": {
     "status": 200,
     "headers": {

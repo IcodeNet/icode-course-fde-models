@@ -1,57 +1,64 @@
-"""Step 5.4: one deadline for the whole answer, with each attempt's timeout taken from the time that is left.
+"""Step 5.4: one deadline for the whole answer, with each attempt limited, in all, to the time that is left.
 
 Everything here is synthetic: acme-hotels is an invented hotel group, and no message comes from a real guest. No call
 leaves this computer: `recorded_client` plays the model with the replies saved in recorded.json, through httpx2's
-MockTransport, and a clock of its own stands in for time, so nothing waits. No network, no API key and no money. Run
-it with `python main.py`.
+MockTransport. The waits are real, but scaled down (SCALE), so the whole run takes about a second. No network, no API
+key and no money. Run it with `python main.py`.
 """
 
+import asyncio
 import json
-from collections.abc import Callable
-from dataclasses import dataclass, field
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 import anthropic
 import httpx2
-from tenacity import Retrying, retry_if_exception, stop_after_attempt, wait_fixed
+from tenacity import AsyncRetrying, RetryCallState, retry_if_exception, stop_after_attempt
 
 MODEL = "claude-haiku-5-5"
 MAX_TOKENS = 300
 RECORDED = Path(__file__).with_name("recorded.json")
-# How long the front desk waits for a draft in all, the most one attempt may take, and the least time worth starting
-# an attempt with. Three attempts at most, one second apart (step 5.2's rules).
-ANSWER_SECONDS = 20.0
-PER_ATTEMPT_SECONDS = 10.0
-LEAST_SECONDS = 1.0
-ATTEMPTS = 3
-WAIT_SECONDS = 1.0
-RETRYABLE = frozenset({408, 409, 429, 500, 529})
+# Step 5.2's rule: retry these statuses, and any status of 500 or more.
+RETRYABLE = frozenset({408, 409, 429})
+# The demo and the tests run every time at a twentieth of its size: 20 seconds take one.
+SCALE = 0.05
 
 
-@dataclass
-class FakeClock:
-    """The time, in seconds, as the tests decide it: each recorded reply moves it on by how long it took. Given."""
+@dataclass(frozen=True)
+class Policy:
+    """How long the front desk waits for a draft in all, the most one attempt may take, the least time worth starting
+    an attempt with, the wait before a retry, and the most attempts (step 5.2's rules). Seconds. Given.
+    """
 
-    now: float = 0.0
-    slept: list[float] = field(default_factory=list)
+    answer_seconds: float = 20.0
+    per_attempt_seconds: float = 10.0
+    least_seconds: float = 1.0
+    wait_seconds: float = 1.0
+    attempts: int = 3
 
-    def __call__(self) -> float:
-        return self.now
-
-    def sleep(self, seconds: float) -> None:
-        self.slept.append(seconds)
-        self.now += seconds
+    def scaled(self, factor: float) -> "Policy":
+        """The same policy with every time multiplied by `factor`."""
+        return Policy(
+            self.answer_seconds * factor,
+            self.per_attempt_seconds * factor,
+            self.least_seconds * factor,
+            self.wait_seconds * factor,
+            self.attempts,
+        )
 
 
 @dataclass(frozen=True)
 class Deadline:
-    """The moment the whole answer must be done by, on a clock. Given: nothing to write."""
+    """The moment the whole answer must be done by, on a clock (time.monotonic, the clock asyncio uses). Given."""
 
     clock: Callable[[], float]
     ends_at: float
 
     @classmethod
-    def starting_now(cls, clock: Callable[[], float], seconds: float) -> "Deadline":
+    def starting_now(cls, seconds: float, clock: Callable[[], float] = time.monotonic) -> "Deadline":
         return cls(clock, clock() + seconds)
 
     def left(self) -> float:
@@ -62,61 +69,114 @@ class DeadlineExceeded(Exception):
     """Too little time is left to start another attempt: the message goes to a person."""
 
 
-def recorded_client(clock: FakeClock, *names: str) -> tuple[anthropic.Anthropic, list[httpx2.Request]]:
-    """An Anthropic client whose replies take the time recorded.json gives them, on `clock`. Given: nothing to write.
+async def _arrives_after(seconds: float, request: httpx2.Request) -> None:
+    """Wait as httpx2 does for the next bytes: past the request's read timeout, raise ReadTimeout. Given."""
+    read = request.extensions["timeout"]["read"]
+    if read is not None and seconds > read:
+        await asyncio.sleep(read)
+        raise httpx2.ReadTimeout("no bytes came within the read timeout", request=request)
+    await asyncio.sleep(seconds)
 
-    A reply that takes longer than the request's read timeout never arrives: the clock moves on by the timeout, and
-    httpx2 raises ReadTimeout, which the SDK turns into APITimeoutError. The last reply answers any later request.
+
+@cache
+def _warm_up() -> None:
+    """Read a recorded answer and a recorded error, once. Given. The SDK builds its types the first time it reads
+    each, and that holds the event loop for a few hundredths of a second that no timeout can cut; at SCALE that would
+    look like a second or two.
     """
+    recorded = json.loads(RECORDED.read_text(encoding="utf-8"))
+    for name in ("quick_server_error", "quick_answer"):
+        reply = recorded[name]
+        response = httpx2.Response(reply["status"], headers=reply["headers"], json=reply["body"])
+        http_client = httpx2.Client(transport=httpx2.MockTransport(lambda _, response=response: response))
+        client = anthropic.Anthropic(api_key="test-key-not-real", http_client=http_client, max_retries=0)
+        try:
+            client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, messages=[{"role": "user", "content": "Hello"}])
+        except anthropic.APIStatusError:
+            pass
+
+
+def recorded_client(*names: str, scale: float = SCALE) -> tuple[anthropic.AsyncAnthropic, list[httpx2.Request]]:
+    """An async Anthropic client whose replies take the time recorded.json gives them, times `scale`. Given.
+
+    Each reply's headers come after `takes` seconds. A reply with `pieces` sends its body in that many pieces, `gap`
+    seconds apart. Like httpx2, the client gives up on a wait for bytes longer than the request's read timeout, but
+    not on a reply whose bytes keep coming. The last reply answers any later request.
+    """
+    _warm_up()
     recorded = json.loads(RECORDED.read_text(encoding="utf-8"))
     sent: list[httpx2.Request] = []
 
-    def replay(request: httpx2.Request) -> httpx2.Response:
+    async def replay(request: httpx2.Request) -> httpx2.Response:
         sent.append(request)
         reply = recorded[names[min(len(sent), len(names)) - 1]]
-        timeout = request.extensions["timeout"]["read"]
-        if reply["takes"] > timeout:
-            clock.now += timeout
-            raise httpx2.ReadTimeout("the reply did not come in time", request=request)
-        clock.now += reply["takes"]
-        return httpx2.Response(reply["status"], headers=reply["headers"], json=reply["body"])
+        await _arrives_after(reply["takes"] * scale, request)
+        body = json.dumps(reply["body"]).encode()
+        pieces = reply.get("pieces", 1)
+        if pieces == 1:
+            return httpx2.Response(reply["status"], headers=reply["headers"], content=body)
+        size = -(-len(body) // pieces)
+
+        async def dribble() -> AsyncIterator[bytes]:
+            for start in range(0, len(body), size):
+                await _arrives_after(reply["gap"] * scale, request)
+                yield body[start : start + size]
+
+        return httpx2.Response(reply["status"], headers=reply["headers"], content=dribble())
 
     transport = httpx2.MockTransport(replay)
-    return anthropic.Anthropic(api_key="test-key-not-real", http_client=httpx2.Client(transport=transport)), sent
+    client = anthropic.AsyncAnthropic(api_key="test-key-not-real", http_client=httpx2.AsyncClient(transport=transport))
+    return client, sent
 
 
 def worth_retrying(error: BaseException) -> bool:
-    """Step 5.2's rule, for the Anthropic SDK: a connection error or timeout, or a status in RETRYABLE. Given."""
-    if isinstance(error, anthropic.APIConnectionError):
+    """Step 5.2's rule, for the Anthropic SDK, and an attempt that ran out of its time (TimeoutError). Given."""
+    if isinstance(error, (anthropic.APIConnectionError, TimeoutError)):
         return True
-    return isinstance(error, anthropic.APIStatusError) and error.status_code in RETRYABLE
+    return isinstance(error, anthropic.APIStatusError) and (error.status_code in RETRYABLE or error.status_code >= 500)
 
 
-def attempt_timeout(deadline: Deadline, cap: float = PER_ATTEMPT_SECONDS) -> float:
-    """The timeout for the next attempt: `cap`, or the time left before the deadline if that is less.
+def attempt_timeout(deadline: Deadline, policy: Policy) -> float:
+    """The time the next attempt may take in all: the policy's per-attempt cap, or the time left if that is less.
 
-    When less than LEAST_SECONDS is left, raise DeadlineExceeded("too little time left for another attempt"): an
-    attempt that cannot finish is not worth starting.
+    When less than `policy.least_seconds` is left, raise DeadlineExceeded("too little time left for another
+    attempt"): an attempt that cannot finish is not worth starting.
     """
     raise NotImplementedError("Not implemented: attempt_timeout")
 
 
-def answer_by(
-    client: anthropic.Anthropic, text: str, deadline: Deadline, sleep: Callable[[float], None]
-) -> anthropic.types.Message:
-    """A draft within the deadline: step 5.2's retries, each attempt with its own timeout from the time left.
+def wait_before_retry(deadline: Deadline, policy: Policy) -> float:
+    """The wait before the next attempt: the policy's wait, or the time left if that is less (never below 0)."""
+    raise NotImplementedError("Not implemented: wait_before_retry")
 
-    Each attempt asks attempt_timeout for its timeout first (so DeadlineExceeded stops everything, and is never
-    retried), then makes one request with `client.with_options(timeout=<that timeout>, max_retries=0)`. Retry with
-    tenacity: `retry_if_exception(worth_retrying)`, `stop_after_attempt(ATTEMPTS)`, `wait_fixed(WAIT_SECONDS)`, the
-    `sleep` given and `reraise=True`.
+
+async def answer_by(
+    client: anthropic.AsyncAnthropic,
+    text: str,
+    deadline: Deadline,
+    policy: Policy,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+) -> anthropic.types.Message:
+    """A draft within the deadline: step 5.2's retries, each attempt limited in all to its time from attempt_timeout.
+
+    Each attempt asks attempt_timeout for its time first (so DeadlineExceeded stops everything, and is never
+    retried). Then it makes one request with `client.with_options(timeout=<that time>, max_retries=0)`, inside
+    `async with asyncio.timeout(<that time>)`: the SDK's timeout limits each wait for bytes, and asyncio.timeout
+    limits the whole attempt. Retry with tenacity's AsyncRetrying: `retry_if_exception(worth_retrying)`,
+    `stop_after_attempt(policy.attempts)`, a wait of wait_before_retry, the `sleep` given and `reraise=True`.
     """
     raise NotImplementedError("Not implemented: answer_by")
 
 
+async def main() -> None:
+    policy = Policy().scaled(SCALE)
+    client, sent = recorded_client("slow_server_error", "slower_server_error", "quick_answer")
+    started = time.monotonic()
+    message = await answer_by(client, "Hello", Deadline.starting_now(policy.answer_seconds), policy)
+    took = (time.monotonic() - started) / SCALE
+    timeouts = [round(request.extensions["timeout"]["read"] / SCALE, 1) for request in sent]
+    print(f"Answered after {took:.1f} seconds and {len(sent)} attempts, with timeouts {timeouts}: {message.content[0]}")
+
+
 if __name__ == "__main__":
-    clock = FakeClock()
-    client, sent = recorded_client(clock, "slow_server_error", "slower_server_error", "quick_answer")
-    message = answer_by(client, "Hello", Deadline.starting_now(clock, ANSWER_SECONDS), clock.sleep)
-    timeouts = [request.extensions["timeout"]["read"] for request in sent]
-    print(f"Answered at {clock.now} seconds, after {len(sent)} attempts with timeouts {timeouts}: {message.content[0]}")
+    asyncio.run(main())

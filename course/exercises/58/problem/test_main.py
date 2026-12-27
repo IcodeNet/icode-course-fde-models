@@ -8,7 +8,7 @@ import pytest
 import structlog
 from structlog.testing import capture_logs
 
-from main import DETAIL_CHARACTERS, MODEL, FakeClock, call_fields, logged_draft, recorded_client
+from main import MODEL, FakeClock, call_fields, logged_draft, recorded_client
 
 GUEST = "Hello, I'm Ada Lovelock in room 214, my card ends 4242. When is breakfast?"
 
@@ -62,9 +62,19 @@ def test_a_call_that_failed_is_one_warning_with_the_error_and_the_error_is_raise
         "OverloadedError",
         2,
     )
-    assert line["request_id"] == "req_acme_recorded_03"
-    assert "overloaded_error" in line["detail"] and len(line["detail"]) <= DETAIL_CHARACTERS
-    assert "input_tokens" not in line
+    assert line == {
+        "event": "model_call",
+        "log_level": "warning",
+        "provider": "anthropic",
+        "model": MODEL,
+        "latency_ms": 2900,
+        "retries": 2,
+        "outcome": "error",
+        "request_id": "req_acme_recorded_03",
+        "error": "OverloadedError",
+        "status_code": 529,
+        "error_code": "overloaded_error",
+    }
 
 
 def test_an_error_not_worth_retrying_is_one_line_with_no_retries():
@@ -73,7 +83,8 @@ def test_an_error_not_worth_retrying_is_one_line_with_no_retries():
 
 
 @pytest.mark.parametrize(
-    "names", [("answered",), ("overloaded", "answered_from_cache"), ("overloaded",), ("unauthorized",)]
+    "names",
+    [("answered",), ("overloaded", "answered_from_cache"), ("overloaded",), ("unauthorized",), ("echoes_the_guest",)],
 )
 def test_no_line_holds_any_part_of_the_guests_message(names):
     _, lines, sent = run(*names)
@@ -83,6 +94,15 @@ def test_no_line_holds_any_part_of_the_guests_message(names):
         assert words not in logged, words
 
 
-def test_the_detail_is_cut_to_its_limit():
-    error = ValueError("x" * 500)
-    assert call_fields(error, 0.0, 1)["detail"] == "x" * DETAIL_CHARACTERS
+def test_an_error_that_quotes_the_guest_back_is_logged_by_its_fixed_fields_only():
+    result, lines, _ = run("echoes_the_guest")
+    assert isinstance(result, anthropic.BadRequestError) and "Lovelock" in str(result)  # the message quotes the guest
+    (line,) = lines
+    assert (line["error"], line["status_code"], line["error_code"]) == ("BadRequestError", 400, "invalid_request_error")
+    assert "Lovelock" not in json.dumps(lines)
+
+
+def test_an_error_that_is_not_an_error_status_has_no_status_or_code():
+    fields = call_fields(ValueError("Ada Lovelock, room 214"), 0.0, 1)
+    assert (fields["error"], fields["status_code"], fields["error_code"]) == ("ValueError", None, None)
+    assert "Lovelock" not in json.dumps(fields)

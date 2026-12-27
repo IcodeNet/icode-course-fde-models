@@ -6,6 +6,7 @@ MockTransport, so it needs no network, no API key and no money. Run it with `pyt
 """
 
 import json
+import math
 from pathlib import Path
 
 import anthropic
@@ -65,14 +66,18 @@ def asked_wait(headers: httpx2.Headers) -> float | None:
     - Otherwise `retry-after`, a number of seconds (a decimal is allowed): that number.
     - Neither, or a value that is not a number: None. (The SDK also reads `retry-after` written as a date; this
       function does not.)
+    - The first header that is a number decides, as in the SDK, but only a wait of more than 0 that is finite counts:
+      "0", "-5", "nan" or "inf" give None. (The SDK then uses its own backoff, except for "inf", which it obeys up to
+      its platform limit of about 50 days.)
     """
     for name, divisor in (("retry-after-ms", 1000), ("retry-after", 1)):
         value = headers.get(name)
         if value is not None:
             try:
-                return float(value) / divisor
+                wait = float(value) / divisor
             except ValueError:
                 continue
+            return wait if math.isfinite(wait) and wait > 0 else None
     return None
 
 

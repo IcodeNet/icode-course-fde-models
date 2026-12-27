@@ -47,19 +47,27 @@ def test_an_overloaded_primary_falls_back_to_the_other_provider_when_the_setting
     assert (len(sent), models_asked(other_sent)) == (1, ["gpt-6.2-sol"])
 
 
-def test_a_deadline_that_ran_out_falls_back():
+def test_a_deadline_that_ran_out_does_not_fall_back_because_no_time_is_left_for_it():
     def too_slow(model: str, text: str) -> str:
         raise DeadlineExceeded("too little time left for another attempt")
 
-    other, _ = openai_asker("openai_answered")
-    assert answer(TO_OPENAI, {"anthropic": too_slow, "openai": other}, TEXT).provider == "openai"  # type: ignore[union-attr]
+    other, other_sent = openai_asker("openai_answered")
+    assert answer(TO_OPENAI, {"anthropic": too_slow, "openai": other}, TEXT) == ForAPerson(
+        "the model could not answer (DeadlineExceeded)"
+    )
+    assert other_sent == []
 
 
 @pytest.mark.parametrize(
     ("name", "error"),
-    [("bad_request", "BadRequestError"), ("unauthorized", "AuthenticationError"), ("rate_limited", "RateLimitError")],
+    [
+        ("bad_request", "BadRequestError"),
+        ("unauthorized", "AuthenticationError"),
+        ("rate_limited", "RateLimitError"),
+        ("server_error", "InternalServerError"),
+    ],
 )
-def test_an_error_the_fallback_would_meet_too_never_asks_it(name, error):
+def test_an_error_that_is_not_an_overload_never_asks_the_fallback(name, error):
     first, _ = anthropic_asker(name)
     other, other_sent = openai_asker("openai_answered")
     assert answer(TO_OPENAI, {"anthropic": first, "openai": other}, TEXT) == ForAPerson(
@@ -102,11 +110,13 @@ def error_of(name: str) -> BaseException:
     raise AssertionError("no error")
 
 
-def test_falls_back_only_for_an_overload_or_a_deadline():
-    assert falls_back(error_of("overloaded")) and falls_back(DeadlineExceeded("late"))
-    for name in ("bad_request", "unauthorized", "rate_limited"):
+def test_falls_back_only_for_an_overload():
+    assert falls_back(error_of("overloaded"))
+    assert not falls_back(DeadlineExceeded("late"))
+    for name in ("bad_request", "unauthorized", "rate_limited", "server_error"):
         assert not falls_back(error_of(name)), name
     assert not falls_back(ValueError("no"))
     assert isinstance(error_of("overloaded"), anthropic.OverloadedError)
+    assert type(error_of("server_error")) is anthropic.InternalServerError
     assert issubclass(anthropic.OverloadedError, anthropic.InternalServerError)
     assert not issubclass(openai.InternalServerError, anthropic.APIError)

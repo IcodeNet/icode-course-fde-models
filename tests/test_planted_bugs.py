@@ -1337,15 +1337,21 @@ PLANTED = [
         "            except ValueError:\n                return None\n",
     ),
     (
+        "50",
+        "a wait of inf, 0 or below kept",
+        "            return wait if math.isfinite(wait) and wait > 0 else None",
+        "            return wait",
+    ),
+    (
         "52",
         "401 retried",
-        "        return error.status_code in RETRYABLE",
-        "        return error.status_code in RETRYABLE | {401}",
+        "        return error.status_code in RETRYABLE or error.status_code >= 500",
+        "        return error.status_code in RETRYABLE | {401} or error.status_code >= 500",
     ),
     (
         "52",
         "every error status retried",
-        "        return error.status_code in RETRYABLE",
+        "        return error.status_code in RETRYABLE or error.status_code >= 500",
         "        return True",
     ),
     (
@@ -1383,6 +1389,12 @@ PLANTED = [
         "every error retried, our own included",
         "        retry=retry_if_exception(worth_retrying),\n",
         "",
+    ),
+    (
+        "52",
+        "only 500 and 529 retried among the server errors",
+        "        return error.status_code in RETRYABLE or error.status_code >= 500",
+        "        return error.status_code in RETRYABLE | {500, 529}",
     ),
     (
         "53",
@@ -1439,25 +1451,25 @@ PLANTED = [
     (
         "54",
         "each retry gets the full timeout again",
-        "    return min(cap, left)",
-        "    return cap",
+        "    return min(policy.per_attempt_seconds, left)",
+        "    return policy.per_attempt_seconds",
     ),
     (
         "54",
         "an attempt started with too little time left",
-        "    if left < LEAST_SECONDS:",
+        "    if left < policy.least_seconds:",
         "    if left <= 0:",
     ),
     (
         "54",
         "the deadline retried",
-        "        timeout = attempt_timeout(deadline)\n        return client",
+        "        timeout = attempt_timeout(deadline, policy)\n        async with",
         "        try:\n"
-        "            timeout = attempt_timeout(deadline)\n"
+        "            timeout = attempt_timeout(deadline, policy)\n"
         "        except DeadlineExceeded as error:\n"
         '            raise anthropic.APIConnectionError(request=httpx2.Request("POST",'
         ' "https://api.anthropic.com")) from error\n'
-        "        return client",
+        "        async with",
     ),
     (
         "54",
@@ -1468,38 +1480,50 @@ PLANTED = [
     (
         "54",
         "the timeout computed once, before the retries",
-        "    def attempt() -> anthropic.types.Message:\n        timeout = attempt_timeout(deadline)\n",
-        "    timeout = attempt_timeout(deadline)\n\n    def attempt() -> anthropic.types.Message:\n",
+        "    async def attempt() -> anthropic.types.Message:\n        timeout = attempt_timeout(deadline, policy)\n",
+        "    timeout = attempt_timeout(deadline, policy)\n\n    async def attempt() -> anthropic.types.Message:\n",
     ),
     (
         "54",
         "no cap on attempts",
-        "        stop=stop_after_attempt(ATTEMPTS),\n",
+        "        stop=stop_after_attempt(policy.attempts),\n",
         "        stop=stop_after_attempt(99),\n",
+    ),
+    (
+        "54",
+        "only the SDK's timeout, which limits each wait for bytes, not the attempt",
+        "        async with asyncio.timeout(timeout):\n",
+        "        if timeout:\n",
+    ),
+    (
+        "54",
+        "the wait before a retry not capped at the time left",
+        "    return min(policy.wait_seconds, max(deadline.left(), 0.0))",
+        "    return policy.wait_seconds",
+    ),
+    (
+        "54",
+        "a negative wait when the deadline has passed",
+        "    return min(policy.wait_seconds, max(deadline.left(), 0.0))",
+        "    return min(policy.wait_seconds, deadline.left())",
     ),
     (
         "56",
         "a fallback on 400, which fails the same way",
-        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
-        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded, anthropic.BadRequestError))",
+        "    return isinstance(error, anthropic.OverloadedError)",
+        "    return isinstance(error, (anthropic.OverloadedError, anthropic.BadRequestError))",
     ),
     (
         "56",
         "a fallback on any error",
-        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
+        "    return isinstance(error, anthropic.OverloadedError)",
         "    return True",
     ),
     (
         "56",
         "a fallback on a rate limit",
-        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
-        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded, anthropic.RateLimitError))",
-    ),
-    (
-        "56",
-        "no fallback on a deadline",
-        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
         "    return isinstance(error, anthropic.OverloadedError)",
+        "    return isinstance(error, (anthropic.OverloadedError, anthropic.RateLimitError))",
     ),
     (
         "56",
@@ -1520,6 +1544,18 @@ PLANTED = [
         '        return ForAPerson(f"neither model could answer ({type(error).__name__})")',
         "    except KeyError as error:\n"
         '        return ForAPerson(f"neither model could answer ({type(error).__name__})")',
+    ),
+    (
+        "56",
+        "a fallback after the deadline ran out, with no time left for it",
+        "    return isinstance(error, anthropic.OverloadedError)",
+        "    return isinstance(error, (anthropic.OverloadedError, DeadlineExceeded))",
+    ),
+    (
+        "56",
+        "a fallback on every server error, a plain 500 included",
+        "    return isinstance(error, anthropic.OverloadedError)",
+        "    return isinstance(error, anthropic.InternalServerError)",
     ),
     (
         "58",
@@ -1572,15 +1608,21 @@ PLANTED = [
     ),
     (
         "58",
-        "the detail not cut",
-        '            "detail": str(result)[:DETAIL_CHARACTERS],',
-        '            "detail": str(result),',
-    ),
-    (
-        "58",
         "a failure logged as information",
         '        log.warning("model_call", **call_fields(error, clock() - started, attempts))',
         '        log.info("model_call", **call_fields(error, clock() - started, attempts))',
+    ),
+    (
+        "58",
+        "the error's message, which can quote the guest, in the log line",
+        '            "error": type(result).__name__,\n',
+        '            "error": f"{type(result).__name__}: {result}",\n',
+    ),
+    (
+        "58",
+        "the status code missing",
+        '            "status_code": getattr(result, "status_code", None),\n',
+        '            "status_code": None,\n',
     ),
 ]
 

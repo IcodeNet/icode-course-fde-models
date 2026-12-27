@@ -22,9 +22,8 @@ MODEL = "claude-haiku-5-5"
 MAX_TOKENS = 300
 RECORDED = Path(__file__).with_name("recorded.json")
 ATTEMPTS = 3
-RETRYABLE = frozenset({408, 409, 429, 500, 529})
-# The longest `detail` a line keeps of an error's own message: enough to tell errors apart, short enough to scan.
-DETAIL_CHARACTERS = 200
+# Step 5.2's rule: retry these statuses, and any status of 500 or more.
+RETRYABLE = frozenset({408, 409, 429})
 
 
 @dataclass
@@ -64,7 +63,22 @@ def worth_retrying(error: BaseException) -> bool:
     """Step 5.2's rule, for the Anthropic SDK. Given: nothing to write."""
     if isinstance(error, anthropic.APIConnectionError):
         return True
-    return isinstance(error, anthropic.APIStatusError) and error.status_code in RETRYABLE
+    return isinstance(error, anthropic.APIStatusError) and (error.status_code in RETRYABLE or error.status_code >= 500)
+
+
+def error_code(error: BaseException) -> str | None:
+    """The `type` of the error in an Anthropic error body, such as "overloaded_error", read as step 4.2 reads it:
+    "unknown" when the body has none, and None for an error that is not an error status. Given: nothing to write.
+
+    Only this fixed code is logged, never the error's message: both SDKs build str(error) from the reply's body, and
+    a body can quote the request back, guest's words and all.
+    """
+    if not isinstance(error, anthropic.APIStatusError):
+        return None
+    body = error.body
+    if isinstance(body, dict) and isinstance(body.get("error"), dict):
+        return str(body["error"].get("type") or "unknown")
+    return "unknown"
 
 
 def call_fields(
@@ -77,7 +91,8 @@ def call_fields(
     For a Message: "request_id" (its `_request_id`, or None), "input_tokens" (input_tokens plus both cache counts, as
     in step 1.1), "output_tokens", and "cached_tokens" (cache_read_input_tokens, or 0).
     For an error: "request_id" (the error's `request_id` when it has one, otherwise None), "error" (the error's class
-    name) and "detail" (the first DETAIL_CHARACTERS characters of str(error)).
+    name), "status_code" (its `status_code` when it has one, otherwise None) and "error_code" (error_code(error)).
+    Never str(error): its message can repeat the guest's words.
     """
     raise NotImplementedError("Not implemented: call_fields")
 

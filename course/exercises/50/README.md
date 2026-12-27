@@ -25,7 +25,7 @@ Jitter is a small random change to each wait, so that many clients do not all tr
 - **`x-should-retry`.** `false` stops the retries, even for a 500; `true` makes the SDK retry, even a 400.
 - **`retry-after-ms` and `retry-after`.** How long to wait before the next try: milliseconds first, then seconds. The Anthropic SDK does what they say, however long: in its own words, "If the API asks us to wait a certain amount of time, just do what it says", so a `retry-after` of 120 makes it sleep for two minutes. The OpenAI SDK does not retry when the wait asked for is longer than two minutes (`MAX_RETRY_AFTER_DELAY = 2 * 60`).
 
-`asked_wait` reads the wait the same way as the Anthropic SDK, numbers only. Step 5.4 needs it: a wait that does not fit in the time left is not worth taking.
+`asked_wait` reads the wait the same way as the Anthropic SDK, numbers only, and keeps only a finite wait of more than 0: a reply that says `inf`, `0` or `-5` asks for nothing a guest could wait for. A team that obeys the asked wait in its own retries (step 5.2) reads it like this, and a wait that does not fit in the time left (step 5.4) is not worth taking.
 
 **A copy for calls a guest waits on.** `client.with_options(...)` returns a copy of the client with some settings changed, and leaves the client itself as it was. `guest_facing` makes one with 20 seconds to read and 5 to connect (`httpx2.Timeout(20, connect=5)`), and one retry. The timeout is per request: each attempt, the retry included, can take that long, so this is not yet a limit on the whole answer. Step 5.4 adds that. A call that can wait, such as the overnight re-triage of Module 6, keeps the defaults.
 

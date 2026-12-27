@@ -83,6 +83,10 @@ def test_one_failure_then_an_answer_is_the_answer():
         ({"retry-after-ms": "250", "retry-after": "9"}, 0.25),
         ({"retry-after-ms": "soon", "retry-after": "4"}, 4.0),
         ({"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"}, None),
+        ({"retry-after": "0"}, None),
+        ({"retry-after": "inf"}, None),
+        ({"retry-after-ms": "nan"}, None),
+        ({"retry-after-ms": "-5", "retry-after": "3"}, None),
         ({}, None),
     ],
 )

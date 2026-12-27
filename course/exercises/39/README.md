@@ -10,7 +10,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 
 - **The problem.** The model does not know the hotel's breakfast times; they are in the hotel's own system.
 - **Our approach.** A tool definition with a name, a description for the model, an input schema from a Pydantic class and `strict`. The model asks with a `tool_use` block; the code checks the name and validates the input before anything runs, then sends the result in a `tool_result` with the same id, in a second request that carries the whole conversation.
-- **In production?** Yes. Teams keep each tool's input class beside the function it calls, test the tool's own code like any other, and log each tool call with the request id (Module 5's log line).
+- **In production?** Yes. Teams keep each tool's input class beside the function it calls, test the tool's own code like any other, and log each tool call with the request id. Step 5.6 shows that pattern for model calls; logging tool calls and their failures is left to the team, or to the capstone.
 
 ### 3.2 · The same tool through the Responses API
 
@@ -55,7 +55,8 @@ options:
 answer: The model gets a tool_result with is_error and fixed words, and the conversation goes on
 explanation: >-
   The model can tell the guest it cannot help with that, or ask for something else. The exception's own message never
-  goes to the model; it belongs in the hotel's own log, such as step 5.6's line.
+  goes to the model; it belongs in the hotel's own log, by fixed fields such as its class, as step 5.6 shows for model
+  calls.
 ```
 
 ```question

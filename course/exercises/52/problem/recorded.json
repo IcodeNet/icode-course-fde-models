@@ -162,6 +162,51 @@
       }
     }
   },
+  "bad_gateway": {
+    "status": 502,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10b",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded 502."
+      }
+    }
+  },
+  "unavailable": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10c",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded 503."
+      }
+    }
+  },
+  "gateway_timeout": {
+    "status": 504,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_10d",
+      "retry-after-ms": "1"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Recorded 504."
+      }
+    }
+  },
   "overloaded": {
     "status": 529,
     "headers": {

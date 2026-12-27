@@ -1,4 +1,4 @@
-"""Step 5.5: a fallback model or provider, chosen in settings, when the first one is overloaded or too slow.
+"""Step 5.5: a fallback model or provider, chosen in settings, when the first one is overloaded.
 
 Everything here is synthetic: acme-hotels is an invented hotel group, and no message comes from a real guest. No call
 leaves this computer: the recorded clients play the models with the replies saved in recorded.json, through httpx2's
@@ -53,7 +53,7 @@ class ForAPerson:
 
 
 class DeadlineExceeded(Exception):
-    """Step 5.4's error: too little time is left for another attempt."""
+    """Step 5.4's error: too little time is left for another attempt, so none is left for a fallback either."""
 
 
 Ask = Callable[[str, str], str]
@@ -99,10 +99,12 @@ def openai_asker(*names: str) -> tuple[Ask, list[httpx2.Request]]:
 
 def falls_back(error: BaseException) -> bool:
     """Whether the other model or provider is worth asking after this error: only when the first one is overloaded
-    (`anthropic.OverloadedError`, status 529) or the deadline ran out (DeadlineExceeded).
+    (`anthropic.OverloadedError`, status 529).
 
-    Every other error fails the same way with any model: a bad request, a wrong key, a request too large. A 429 is a
-    limit on the hotel's own account, which step 5.3 paces; it is not a reason to fall back either.
+    Every other error fails the same way with any model, or leaves no time for one: a bad request, a wrong key, a
+    request too large, or DeadlineExceeded, which means the whole answer's time is used up. A plain server error (500)
+    is step 5.2's to retry, not a sign that the service is busy. And in this course a 429 counts as a limit on the
+    hotel's own account, which step 5.3 paces, so it is not a reason to fall back either.
     """
     raise NotImplementedError("Not implemented: falls_back")
 

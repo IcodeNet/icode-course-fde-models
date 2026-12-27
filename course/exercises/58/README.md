@@ -2,7 +2,7 @@
 
 ## Concept
 
-Steps 5.1 to 5.5 make decisions in code: retry, wait, stop, fall back. Each decision is invisible unless it is written down. When a guest's draft took 40 seconds last Tuesday, someone has to find out why: which model, how many retries, which request the provider can look up. Course 1's [step 5.5](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/58/README.md) builds structured logs for a service; this step writes **one log line for every model call**, with the facts a team needs and none of the guest's words. Step 3.3 keeps an exception's own message away from the model and sends it to the hotel's own log; this step builds that log line for model calls, with the error's class and a short `detail`, and a tool's failure can be written the same way.
+Steps 5.1 to 5.5 make decisions in code: retry, wait, stop, fall back. Each decision is invisible unless it is written down. When a guest's draft took 40 seconds last Tuesday, someone has to find out why: which model, how many retries, which request the provider can look up. Course 1's [step 5.5](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/58/README.md) builds structured logs for a service; this step writes **one log line for every model call**, with the facts a team needs and none of the guest's words. Step 3.3 keeps an exception's own message away from the model and sends it to the hotel's own log; this step shows the pattern for model calls: the error's class, its status and its fixed error code, never its message. Logging tool failures the same way is left to the team, or to the capstone.
 
 ## Theory
 
@@ -18,11 +18,13 @@ Steps 5.1 to 5.5 make decisions in code: retry, wait, stop, fall back. Each deci
 | `latency_ms` | how long the guest waited for this call, waits included, in whole milliseconds | the clock, before the first attempt and after the last |
 | `retries` | attempts after the first | counted in the code, as tenacity runs them |
 | `outcome` | `ok` or `error` | |
-| `error`, `detail` | for a failure: the error's class, and the first 200 characters of its message | the exception |
+| `error`, `status_code`, `error_code` | for a failure: the error's class, its HTTP status, and the fixed `type` code in the error's body, such as `overloaded_error` (None when the error is not an error status) | the exception, and `error_code`, which reads the body as step 4.2's `error_type` does |
 
 A successful call is written with `log.info`, a failed one with `log.warning`, and the failure is then raised again: logging it does not handle it.
 
-**No guest text.** The line never holds the guest's message, the draft, or anything from the booking. Logs are kept longer than conversations, read by more people, and copied into more systems. The request id is how a team points at a call without its content: the provider can look the request up by id. The tests send a message with a name, a room and the end of a card number, and check that none of it reaches any line. The `detail` of an error is the provider's or the hotel's own message about the failure, not the request; in these recordings it names no guest data, and a team checks what its providers' error messages can hold before it logs them.
+**No guest text.** The line never holds the guest's message, the draft, or anything from the booking. Logs are kept longer than conversations, read by more people, and copied into more systems. The request id is how a team points at a call without its content: the provider can look the request up by id. The tests send a message with a name, a room and the end of a card number, and check that none of it reaches any line.
+
+**Never the error's message.** `str(error)` is not a fixed sentence: both SDKs build an error's message from the body of the reply (`_make_status_error_from_response` in anthropic 2.25.0 and openai 3.76.1), and a provider's error body can quote the request back, the guest's words with it. The recording `echoes_the_guest` is an invented 400 whose message does exactly that, and the tests check that none of it reaches the line. So the line keeps only fixed fields of the error: its class, `status_code`, and the `type` code from the body, which is one of a short list of words the provider chose, not text from the request. A team that needs the full message to debug a failure looks the request up by its id, with the provider.
 
 **What it is for.** These lines are what Module 6 adds up into a cost ledger, and what a team reads first when the front desk says drafts are slow. Following one guest's conversation across many calls, with a trace, is the planned course 5's work.
 
@@ -70,9 +72,9 @@ id: warning-raise
 prompt: A call fails after its retries. What does logged_draft do?
 options:
   - Writes a warning line and returns None
-  - Writes a warning line with the error's class and detail, then raises the error again
+  - Writes a warning line with the error's class, status and code, then raises the error again
   - Writes nothing, because the error is raised
-answer: Writes a warning line with the error's class and detail, then raises the error again
+answer: Writes a warning line with the error's class, status and code, then raises the error again
 explanation: >-
   The line records the failure; the code above still decides what to do with it. Logging is not handling.
 ```
