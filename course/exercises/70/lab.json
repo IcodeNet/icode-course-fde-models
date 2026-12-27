@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "An interface of our own",
+  "description": "Put one interface of the hotel's own in front of both providers: a Protocol for sorting, drafting and streaming, an adapter for each SDK that returns only the hotel's types and raises only its own error, and the provider chosen in settings, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement AnthropicDesk.triage, AnthropicDesk.draft, OpenAIDesk.triage, OpenAIDesk.draft and make_desk in main.py, then run the tests."
+}

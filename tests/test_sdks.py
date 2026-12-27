@@ -4,6 +4,7 @@ import asyncio
 import importlib
 import inspect
 import json
+import os
 import typing
 
 import anthropic
@@ -1437,3 +1438,89 @@ def test_each_openai_batch_file_field_says_what_its_file_holds(field, text):
     # The description is the docstring right after the field, so each is checked against its own field.
     source = inspect.getsource(importlib.import_module("openai.types.batch"))
     assert f'    {field}: Optional[str] = None\n    """{text}"""' in source
+
+
+# Module 7: what the lessons state about LiteLLM (1.113.7) and the Ollama client (0.6.5). LiteLLM keeps to its own
+# price list when this is set, so importing it needs no network; step 7.3 sets it the same way.
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
+
+@pytest.fixture(scope="module")
+def litellm():
+    import litellm
+
+    litellm.suppress_debug_info = True
+    return litellm
+
+
+def test_litellm_errors_are_kinds_of_the_openai_sdks_errors(litellm):
+    for error in (
+        litellm.RateLimitError,
+        litellm.ServiceUnavailableError,
+        litellm.InternalServerError,
+        litellm.AuthenticationError,
+        litellm.ContentPolicyViolationError,
+        litellm.ContextWindowExceededError,
+    ):
+        assert issubclass(error, openai.APIStatusError), error
+    assert issubclass(litellm.ContentPolicyViolationError, litellm.BadRequestError)
+    assert issubclass(litellm.APIConnectionError, openai.APIConnectionError)
+
+
+def test_litellm_builds_a_mock_reply_and_needs_a_prefix_for_a_model_it_does_not_know(litellm):
+    messages = [{"role": "user", "content": "Hi"}]
+    reply = litellm.completion(model="ollama/llama3.2", messages=messages, mock_response="Hello")
+    assert (reply.choices[0].message.content, reply.choices[0].finish_reason) == ("Hello", "stop")
+    with pytest.raises(litellm.BadRequestError, match="LLM Provider NOT provided"):
+        litellm.completion(model="llama3.2", messages=messages, mock_response="Hello")
+    with pytest.raises(litellm.RateLimitError):
+        litellm.completion(
+            model="anthropic/claude-haiku-5-5", messages=messages, mock_response="litellm.RateLimitError"
+        )
+    assert (
+        litellm.responses(model="anthropic/claude-haiku-5-5", input="Hi", mock_response="Hello").output_text == "Hello"
+    )
+
+
+@pytest.mark.parametrize(
+    ("module", "text"),
+    [
+        ("litellm.main", "Generate a mock completion response for testing or debugging purposes."),
+        ("litellm.litellm_core_utils.get_model_cost_map", "at import on a background thread"),
+        (
+            "litellm.litellm_core_utils.get_model_cost_map",
+            "``LITELLM_LOCAL_MODEL_COST_MAP=True`` or offline mode turns the remote map off.",
+        ),
+        ("ollama._client", "os.getenv('OLLAMA_API_KEY', None)"),
+        ("ollama._client", "os.getenv('OLLAMA_HOST')"),
+        ("ollama._client", "raise ConnectionError(CONNECTION_ERROR_MESSAGE) from None"),
+    ],
+)
+def test_the_libraries_own_source_says_what_module_7_quotes(litellm, module, text):
+    assert text in inspect.getsource(importlib.import_module(module))
+
+
+def test_the_ollama_client_is_built_on_httpx_and_takes_a_json_schema_as_its_format():
+    import httpx as classic
+    import ollama
+
+    client = ollama.Client(host="http://127.0.0.1:11434", transport=classic.MockTransport(lambda r: None))
+    assert isinstance(client._client, classic.Client)
+    assert "format" in inspect.signature(ollama.Client.chat).parameters
+
+
+def test_litellms_catch_all_errors_have_no_status_class_and_some_of_its_exceptions_are_plain(litellm):
+    for error in (litellm.exceptions.APIError, litellm.exceptions.APIResponseValidationError):
+        assert issubclass(error, openai.APIError) and not issubclass(error, openai.APIStatusError), error
+    for error in (
+        litellm.exceptions.BudgetExceededError,
+        litellm.exceptions.GuardrailRaisedException,
+        litellm.exceptions.ModelNotMappedError,
+    ):
+        assert not issubclass(error, openai.OpenAIError), error
+
+
+def test_the_ollama_client_maps_a_failed_connection_only_outside_a_stream():
+    source = inspect.getsource(importlib.import_module("ollama._client"))
+    assert "    except httpx.ConnectError:\n      raise ConnectionError(CONNECTION_ERROR_MESSAGE) from None" in source
+    assert "          except httpx.HTTPStatusError as e:" in source  # the stream maps statuses, not connections

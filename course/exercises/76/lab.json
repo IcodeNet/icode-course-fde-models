@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A free local model with Ollama",
+  "description": "Put a local model behind the hotel's interface with the Ollama Python client: the schema asked for and then validated, Ollama's errors turned into the hotel's own, step 7.2's contract kept but for the refusal a local model cannot signal, and the local model measured against a hosted one on an invented recorded set.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement OllamaDesk.triage, OllamaDesk.draft and score in main.py, then run the tests."
+}

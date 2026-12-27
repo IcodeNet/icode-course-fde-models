@@ -313,6 +313,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "module-07-providers",
+      "title": "Module 7 · Switching providers",
+      "exercises": [
+        {
+          "id": "own-interface",
+          "title": "An interface of our own",
+          "steps": [
+            "70"
+          ]
+        },
+        {
+          "id": "contract-tests",
+          "title": "Contract tests: every adapter passes the same tests",
+          "steps": [
+            "72"
+          ]
+        },
+        {
+          "id": "litellm-adapter",
+          "title": "LiteLLM as an adapter",
+          "steps": [
+            "74"
+          ]
+        },
+        {
+          "id": "local-model",
+          "title": "A free local model with Ollama",
+          "steps": [
+            "76"
+          ]
+        },
+        {
+          "id": "module-07-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "79"
+          ]
+        }
+      ]
     }
   ]
 }
