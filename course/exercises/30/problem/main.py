@@ -129,8 +129,8 @@ def answer(client: anthropic.Anthropic, text: str, hotel: Hotel) -> str | ForAPe
     """A draft reply to one guest message, with at most one round trip to the tool.
 
     1. Ask, with the guest's text as the one user turn.
-    2. "end_turn": the draft is the reply's text, and the tool never ran. A reply with no text at all, in either
-       request, is "the reply holds no draft".
+    2. "end_turn": the draft is the reply's text, and the tool never ran. A reply with no text, or only spaces, in
+       either request, is "the reply holds no draft".
     3. "tool_use": run_tool for every tool_use block, in order; any ForAPerson is the answer. Then ask again with
        three turns: the guest's, the reply sent back as it came (`to_param()`), and one user turn holding the
        tool_result blocks. "end_turn" then gives the draft.

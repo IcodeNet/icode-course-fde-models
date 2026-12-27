@@ -106,6 +106,11 @@ def test_a_reply_with_no_text_is_not_a_draft():
     assert (result, hotel.calls) == (ForAPerson("the reply holds no draft"), [BreakfastQuery(day="sunday")])
 
 
+def test_a_reply_of_only_spaces_is_not_a_draft():
+    assert converse("answers_with_spaces")[0] == ForAPerson("the reply holds no draft")
+    assert converse("asks_for_sunday", "answers_with_spaces")[0] == ForAPerson("the reply holds no draft")
+
+
 # What does not run.
 
 

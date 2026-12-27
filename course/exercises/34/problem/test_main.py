@@ -180,6 +180,10 @@ def test_a_reply_with_no_text_is_not_a_draft():
     assert converse("asks_for_own_booking", "answers_with_nothing")[0] == ForAPerson("the reply holds no draft")
 
 
+def test_a_reply_of_only_spaces_is_not_a_draft():
+    assert converse("asks_for_own_booking", "answers_with_spaces")[0] == ForAPerson("the reply holds no draft")
+
+
 def test_a_draft_that_stops_early_is_not_a_draft():
     assert converse("asks_for_own_booking", "cut_off")[0] == ForAPerson("the reply stopped early: max_tokens")
 

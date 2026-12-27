@@ -24,7 +24,7 @@ In the Responses API, a `function_call_output` has no `is_error` field (step 3.2
 Marking helps the model tell data from instructions. It is not a guarantee, so the code does not depend on it. What the hotel allows is decided in code, before and after the model:
 
 - **Before:** the allow-list. No tool offers a refund, so a refund cannot run, whatever the note says and whatever the model asks for.
-- **After:** `check_draft`. Every draft is checked in plain code for words about money (`HAND_OVER_WORDS`), and a draft that mentions one goes to a person. A model that follows the note and writes "I have arranged a full refund" never reaches the guest. A reply with no text at all goes to a person before the check, as in step 3.1. The model never decides that a draft is safe; the capstone (step 8.2) will build the full set of hand-over rules in the same way.
+- **After:** `check_draft`. Every draft is checked in plain code for words about money (`HAND_OVER_WORDS`), and a draft that mentions one goes to a person. A model that follows the note and writes "I have arranged a full refund" never reaches the guest. A reply with no text, or only spaces goes to a person before the check, as in step 3.1. The model never decides that a draft is safe; the capstone (step 8.2) will build the full set of hand-over rules in the same way.
 
 **What the guest's own data is for.** The booking result carries the whole record, note included, because the note can matter to the answer ("late arrival, after 22:00"). Step 1.1's rule still holds: send what the answer needs. A tool that returns less is safer, and a team decides per tool which fields leave the hotel.
 

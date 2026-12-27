@@ -88,6 +88,40 @@ def test_a_booking_the_system_does_not_have_is_an_error_for_the_model_and_the_lo
     assert hotel.looked_up == ["ACME-RV-0999"]
 
 
+def test_a_reply_of_only_spaces_is_not_a_draft():
+    result, _, _, _ = run("looks_up_booking", "answers_with_spaces")
+    assert result == ForAPerson("the reply holds no draft")
+
+
+def test_a_booking_system_that_does_not_answer_is_an_error_for_the_model_in_fixed_words():
+    hotel = Hotel(down=True)
+    client, sent = recorded_client("looks_up_booking", "answers_cannot")
+    result = converse(client, ASKED, ADA, hotel, [])
+    assert result.startswith("Hello Ada, I can't change that booking")  # type: ignore[union-attr]
+    results = json.loads(sent[1].content)["messages"][2]["content"]
+    assert results == [
+        {
+            "type": "tool_result",
+            "tool_use_id": "toolu_acme_recorded_01_1",
+            "content": "the hotel's system did not answer",
+            "is_error": True,
+        }
+    ]
+
+
+def test_another_guests_booking_is_never_looked_up():
+    result, hotel, _, bodies = run("asks_for_other_booking", "answers_cannot")
+    assert hotel.looked_up == []
+    assert bodies[1]["messages"][2]["content"][0]["content"] == "that booking is not this guest's"
+    assert result.startswith("Hello Ada, I can't change that booking")  # type: ignore[union-attr]
+
+
+def test_a_tool_call_on_the_last_request_is_reported_as_that_even_past_the_call_cap():
+    # Six calls in three requests, then a seventh on the last: the last-request rule comes first.
+    result, _, _, _ = run("asks_for_four", "asks_for_breakfast", "asks_for_monday", "asks_for_breakfast")
+    assert result == ForAPerson(f"no answer within {MAX_REQUESTS} requests")
+
+
 def test_any_other_stop_is_not_a_draft():
     result, _, _, _ = run("looks_up_booking", "paused")
     assert result == ForAPerson("the reply stopped early: pause_turn")

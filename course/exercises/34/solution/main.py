@@ -249,7 +249,7 @@ def answer(client: anthropic.Anthropic, text: str, guest: Guest, hotel: Hotel) -
     """A draft reply to one guest message, with at most one round trip to the tools. Given: nothing to write.
 
     Step 3.1's round trip, with run_tool for every tool_use block (it never stops the conversation) and check_draft on
-    the draft. A reply with no text at all is "the reply holds no draft", as in step 3.1.
+    the draft. A reply with no text, or only spaces, is "the reply holds no draft", as in step 3.1.
     """
     turns: list[MessageParam] = [{"role": "user", "content": text}]
     first = ask(client, turns)
@@ -260,7 +260,7 @@ def answer(client: anthropic.Anthropic, text: str, guest: Guest, hotel: Hotel) -
     if first.stop_reason != "end_turn":
         return ForAPerson(f"the reply stopped early: {first.stop_reason}")
     draft = "".join(block.text for block in first.content if block.type == "text")
-    return check_draft(draft) if draft else ForAPerson("the reply holds no draft")
+    return check_draft(draft) if draft.strip() else ForAPerson("the reply holds no draft")
 
 
 if __name__ == "__main__":

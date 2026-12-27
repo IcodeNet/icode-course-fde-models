@@ -15,21 +15,36 @@ EXERCISES = Path(__file__).resolve().parents[1] / "course" / "exercises"
 
 # (step, what the bug is, text in the solution's main.py, the text that replaces it)
 PLANTED = [
-    ("01", "versions compared as text", "if version < oldest:", "if text < str(oldest):"),
+    (
+        "01",
+        "versions compared as text",
+        "if version < oldest:",
+        "if text < str(oldest):",
+    ),
     (
         "01",
         "an unreadable version passes",
         "version = Version(text)\n",
         "version = Version(text) if text[:1].isdigit() else oldest\n",
     ),
-    ("01", "a key of only spaces counts as set", 'if env.get(name, "").strip():', 'if env.get(name, ""):'),
+    (
+        "01",
+        "a key of only spaces counts as set",
+        'if env.get(name, "").strip():',
+        'if env.get(name, ""):',
+    ),
     (
         "01",
         "the key's value is shown",
         'lines.append(f"{name}: set. Only',
         'lines.append(f"{name}: set ({env[name][-4:]}). Only',
     ),
-    ("02", "stop_reason is not read", 'if message.stop_reason != "end_turn":', 'if message.stop_reason == "refusal":'),
+    (
+        "02",
+        "stop_reason is not read",
+        'if message.stop_reason != "end_turn":',
+        'if message.stop_reason == "refusal":',
+    ),
     (
         "02",
         "the JSON is dug out of a code fence",
@@ -78,12 +93,17 @@ PLANTED = [
         'for block in message.content if block.type == "text")',
         'for block in message.content[:1] if block.type == "text")',
     ),
-    ("10", "the output tokens are not read from usage", "output_tokens=usage.output_tokens,", "output_tokens=0,"),
+    (
+        "10",
+        "the output tokens are not read from usage",
+        "output_tokens=usage.output_tokens,",
+        "output_tokens=0,",
+    ),
     (
         "10",
         "the cache tokens are left out of the input",
-        "input_tokens = usage.input_tokens + (usage.cache_creation_input_tokens or 0)"
-        " + (usage.cache_read_input_tokens or 0)",
+        "input_tokens = usage.input_tokens + (usage.cache_creation_input_tokens or 0) +"
+        " (usage.cache_read_input_tokens or 0)",
         "input_tokens = usage.input_tokens",
     ),
     (
@@ -114,8 +134,8 @@ PLANTED = [
         "12",
         "a reasoning item is read as text",
         'text = response.output_text if finished else ""',
-        'text = "".join(part.text for item in response.output for part in getattr(item, "content", None) or []'
-        ' if hasattr(part, "text")) if finished else ""',
+        'text = "".join(part.text for item in response.output for part in getattr(item, "content",'
+        ' None) or [] if hasattr(part, "text")) if finished else ""',
     ),
     (
         "12",
@@ -129,7 +149,12 @@ PLANTED = [
         "input_tokens=usage.input_tokens if usage else 0,",
         "input_tokens=usage.input_tokens + usage.input_tokens_details.cached_tokens if usage else 0,",
     ),
-    ("12", "store is left to its default", "        store=False,\n", ""),
+    (
+        "12",
+        "store is left to its default",
+        "        store=False,\n",
+        "",
+    ),
     (
         "14",
         "the request's headers, with the key, are saved",
@@ -160,7 +185,12 @@ PLANTED = [
         '"path": self.clean_path(request.url.path),',
         '"path": request.url.path,',
     ),
-    ("14", "the reply's body is saved uncleaned", '"body": self.clean(response.json()),', '"body": response.json(),'),
+    (
+        "14",
+        "the reply's body is saved uncleaned",
+        '"body": self.clean(response.json()),',
+        '"body": response.json(),',
+    ),
     (
         "14",
         "a key-shaped value is not looked for",
@@ -173,7 +203,12 @@ PLANTED = [
         'if recording["request"] == wanted:',
         "if True:",
     ),
-    ("14", "a recording answers more than once", "                del unused[index]\n", ""),
+    (
+        "14",
+        "a recording answers more than once",
+        "                del unused[index]\n",
+        "",
+    ),
     (
         "14",
         "the replayer's refusal shows the request body",
@@ -210,13 +245,18 @@ PLANTED = [
         'if (key == "id" or key.endswith("_id")) and isinstance(item, str)',
         'if key == "id" or key.endswith("_id")',
     ),
-    ("14", "APPDATA is ignored on Windows", 'appdata = env.get("APPDATA", "").strip()', 'appdata = ""'),
+    (
+        "14",
+        "APPDATA is ignored on Windows",
+        'appdata = env.get("APPDATA", "").strip()',
+        'appdata = ""',
+    ),
     (
         "14",
         "the credential report misses the custom-headers variable",
         'lines = [line(name) for name in CREDENTIALS if name.startswith("ANTHROPIC_") and is_set(name)]',
-        'lines = [line(name) for name in CREDENTIALS if name.startswith("ANTHROPIC_") and is_set(name)'
-        ' and not name.endswith("_HEADERS")]',
+        'lines = [line(name) for name in CREDENTIALS if name.startswith("ANTHROPIC_") and'
+        ' is_set(name) and not name.endswith("_HEADERS")]',
     ),
     (
         "14",
@@ -268,8 +308,18 @@ PLANTED = [
         "instructions=INSTRUCTIONS,\n            input=text,",
         "instructions=INSTRUCTIONS if self.previous_id is None else omit,\n            input=text,",
     ),
-    ("16", "the response is not stored", "store=True,", "store=False,"),
-    ("16", "the previous response's id is never kept", "        self.previous_id = response.id\n", ""),
+    (
+        "16",
+        "the response is not stored",
+        "store=True,",
+        "store=False,",
+    ),
+    (
+        "16",
+        "the previous response's id is never kept",
+        "        self.previous_id = response.id\n",
+        "",
+    ),
     (
         "20",
         "the class allows extra fields",
@@ -300,7 +350,12 @@ PLANTED = [
         'intent: Literal["booking", "parking", "breakfast", "complaint", "other"]',
         "intent: str",
     ),
-    ("20", "no output_format is sent", "        output_format=Triage,\n", ""),
+    (
+        "20",
+        "no output_format is sent",
+        "        output_format=Triage,\n",
+        "",
+    ),
     (
         "20",
         "stop_reason is not read before parsed_output",
@@ -337,7 +392,12 @@ PLANTED = [
         "        store=False,\n        text_format=Triage,",
         "        text_format=Triage,",
     ),
-    ("22", "no text_format is sent", "        text_format=Triage,\n", ""),
+    (
+        "22",
+        "no text_format is sent",
+        "        text_format=Triage,\n",
+        "",
+    ),
     (
         "22",
         "the ValidationError that parse raises is not caught",
@@ -404,7 +464,8 @@ PLANTED = [
         "24",
         "the stop reason is read after the text",
         '    if message.stop_reason == "refusal":',
-        '    parsed = validate("".join(block.text for block in message.content if block.type == "text"))\n'
+        '    parsed = validate("".join(block.text for block in message.content if block.type =='
+        ' "text"))\n'
         "    if isinstance(parsed, Triage):\n"
         "        return parsed\n"
         '    if message.stop_reason == "refusal":',
@@ -457,7 +518,12 @@ PLANTED = [
         "if day < hotel_facts(info).today:",
         "if day < date.today():",
     ),
-    ("26", "today counts as the past", "if day < hotel_facts(info).today:", "if day <= hotel_facts(info).today:"),
+    (
+        "26",
+        "today counts as the past",
+        "if day < hotel_facts(info).today:",
+        "if day <= hotel_facts(info).today:",
+    ),
     (
         "26",
         "a date passes when no facts are given",
@@ -567,7 +633,12 @@ PLANTED = [
         '        return ForAPerson("the tool input is not valid")\n'
         '    return {"type": "tool_result", "tool_use_id": block.id, "content": content}',
     ),
-    ("30", "a tool the model was not given is run", "    if block.name != TOOL_NAME:\n", "    if False:\n"),
+    (
+        "30",
+        "a tool the model was not given is run",
+        "    if block.name != TOOL_NAME:\n",
+        "    if False:\n",
+    ),
     (
         "30",
         "the reply that asked for the tool is not sent back",
@@ -580,12 +651,17 @@ PLANTED = [
         "            results.append(result)\n",
         "            results.append(result)\n            break\n",
     ),
-    ("30", "the tool is not marked strict", '        "strict": True,\n', ""),
+    (
+        "30",
+        "the tool is not marked strict",
+        '        "strict": True,\n',
+        "",
+    ),
     (
         "30",
         "the text before the tool call is added to the draft",
-        "    return text_of(second)",
-        "    return text_of(first) + text_of(second)",
+        "    draft = text_of(second)\n",
+        "    draft = text_of(first) + text_of(second)\n",
     ),
     (
         "32",
@@ -657,14 +733,24 @@ PLANTED = [
         '        return failed(block, "the hotel\'s system did not answer")',
         "        return failed(block, \"the hotel's system did not answer: \" + str(__import__('sys').exc_info()[1]))",
     ),
-    ("34", "a note can close the data marker", '.replace("<", "\\\\u003c")', ""),
+    (
+        "34",
+        "a note can close the data marker",
+        '.replace("<", "\\\\u003c")',
+        "",
+    ),
     (
         "34",
         "the result is passed unmarked",
         "    return f'<tool_data tool=\"{tool}\">\\n{body}\\n</tool_data>'",
         "    return body",
     ),
-    ("34", "an error is not flagged as one", '"is_error": True}', '"is_error": False}'),
+    (
+        "34",
+        "an error is not flagged as one",
+        '"is_error": True}',
+        '"is_error": False}',
+    ),
     (
         "34",
         "the draft check misses capital letters",
@@ -706,8 +792,8 @@ PLANTED = [
         '        if message.stop_reason == "end_turn":\n'
         '            draft = "".join(block.text for block in message.content if block.type =='
         ' "text")\n'
-        '            return check_draft(draft) if draft else ForAPerson("the reply holds no'
-        ' draft")\n'
+        '            return check_draft(draft) if draft.strip() else ForAPerson("the reply holds'
+        ' no draft")\n'
         '        if message.stop_reason != "tool_use":\n'
         '            return ForAPerson(f"the reply stopped early: {message.stop_reason}")\n'
         "        if number == MAX_REQUESTS:\n"
@@ -717,8 +803,8 @@ PLANTED = [
         '        if message.stop_reason == "end_turn":\n'
         '            draft = "".join(block.text for block in message.content if block.type =='
         ' "text")\n'
-        '            return check_draft(draft) if draft else ForAPerson("the reply holds no'
-        ' draft")\n'
+        '            return check_draft(draft) if draft.strip() else ForAPerson("the reply holds'
+        ' no draft")\n'
         '        if message.stop_reason != "tool_use":\n'
         '            return ForAPerson(f"the reply stopped early: {message.stop_reason}")\n',
     ),
@@ -755,8 +841,8 @@ PLANTED = [
     (
         "36",
         "the draft is not checked",
-        "return check_draft(draft) if draft else",
-        "return draft if draft else",
+        "return check_draft(draft) if draft.strip() else",
+        "return draft if draft.strip() else",
     ),
     (
         "36",
@@ -796,13 +882,14 @@ PLANTED = [
     (
         "30",
         "a first reply with no text is the draft",
-        '        return text_of(first) or ForAPerson("the reply holds no draft")',
+        "        draft = text_of(first)\n"
+        '        return draft if draft.strip() else ForAPerson("the reply holds no draft")',
         "        return text_of(first)",
     ),
     (
         "30",
         "a second reply with no text is the draft",
-        '    return text_of(second) or ForAPerson("the reply holds no draft")',
+        '    draft = text_of(second)\n    return draft if draft.strip() else ForAPerson("the reply holds no draft")',
         "    return text_of(second)",
     ),
     (
@@ -820,7 +907,7 @@ PLANTED = [
     (
         "32",
         "a response with no text is the draft",
-        '        return first.output_text or ForAPerson("the reply holds no draft")',
+        '        return first.output_text if first.output_text.strip() else ForAPerson("the reply holds no draft")',
         "        return first.output_text",
     ),
     (
@@ -832,14 +919,80 @@ PLANTED = [
     (
         "36",
         "a reply with no text is the draft",
-        'return check_draft(draft) if draft else ForAPerson("the reply holds no draft")',
+        'return check_draft(draft) if draft.strip() else ForAPerson("the reply holds no draft")',
         "return check_draft(draft)",
     ),
     (
         "34",
         "a reply with no text is the draft",
-        'return check_draft(draft) if draft else ForAPerson("the reply holds no draft")',
+        'return check_draft(draft) if draft.strip() else ForAPerson("the reply holds no draft")',
         "return check_draft(draft)",
+    ),
+    (
+        "30",
+        "a reply of only spaces is the draft",
+        "        draft = text_of(first)\n        return draft if draft.strip() else",
+        "        draft = text_of(first)\n        return draft if draft else",
+    ),
+    (
+        "32",
+        "a response of only spaces is the draft",
+        "        return first.output_text if first.output_text.strip() else",
+        "        return first.output_text if first.output_text else",
+    ),
+    (
+        "32",
+        "a refusal beside a call is not looked for",
+        "    if refused(first):\n",
+        '    if refused(first) and not any(item.type == "function_call" for item in first.output):\n',
+    ),
+    (
+        "34",
+        "a reply of only spaces is the draft",
+        "return check_draft(draft) if draft.strip() else",
+        "return check_draft(draft) if draft else",
+    ),
+    (
+        "36",
+        "a reply of only spaces is the draft",
+        "return check_draft(draft) if draft.strip() else",
+        "return check_draft(draft) if draft else",
+    ),
+    (
+        "36",
+        "the call cap is checked before the last-request rule",
+        "        if number == MAX_REQUESTS:\n"
+        '            return ForAPerson(f"no answer within {MAX_REQUESTS} requests")\n'
+        '        blocks = [block for block in message.content if block.type == "tool_use"]\n'
+        "        calls += len(blocks)\n"
+        "        if calls > MAX_TOOL_CALLS:\n"
+        '            return ForAPerson(f"more than {MAX_TOOL_CALLS} tool calls")\n',
+        '        blocks = [block for block in message.content if block.type == "tool_use"]\n'
+        "        calls += len(blocks)\n"
+        "        if calls > MAX_TOOL_CALLS:\n"
+        '            return ForAPerson(f"more than {MAX_TOOL_CALLS} tool calls")\n'
+        "        if number == MAX_REQUESTS:\n"
+        '            return ForAPerson(f"no answer within {MAX_REQUESTS} requests")\n',
+    ),
+    (
+        "36",
+        "another error's own message goes to the model",
+        '        return failed(block, "the hotel\'s system did not answer")',
+        '        return failed(block, "the hotel\'s system did not answer: " + str(__import__("sys").exc_info()[1]))',
+    ),
+    (
+        "36",
+        "a booking is looked up before the check of whose it is",
+        "    if isinstance(query, BookingQuery) and query.booking_id not in guest.booking_ids:\n"
+        '        return failed(block, "that booking is not this guest\'s")\n'
+        "    try:\n"
+        "        if isinstance(query, BookingQuery):\n"
+        "            result: object = hotel.find_booking(query)\n",
+        "    try:\n"
+        "        if isinstance(query, BookingQuery):\n"
+        "            result: object = hotel.find_booking(query)\n"
+        "            if query.booking_id not in guest.booking_ids:\n"
+        '                return failed(block, "that booking is not this guest\'s")\n',
     ),
 ]
 

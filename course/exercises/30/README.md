@@ -44,7 +44,7 @@ The assistant turn is the first reply sent back as it came, with `to_param()` (s
 
 In this step either failure sends the message to a person. Step 3.3 gives the error back to the model instead, so the conversation can go on.
 
-**A draft needs text.** A reply that ends with `end_turn` and holds no text at all, in either request, is not a draft: it goes to a person as "the reply holds no draft".
+**A draft needs text.** A reply that ends with `end_turn` and holds no text, or only spaces, in either request, is not a draft: it goes to a person as "the reply holds no draft".
 
 **One round trip only.** If the second reply asks for another tool, this step does not answer it: the message goes to a person. A loop that keeps answering needs limits, and step 3.4 builds it. Each round trip is one more request, and the tool definitions go with every request, so they are part of what every request carries.
 
