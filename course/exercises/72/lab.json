@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Contract tests: every adapter passes the same tests",
+  "description": "Write the interface's promises once, as a contract of nine rules played in the same scenarios for every adapter, check that both real adapters keep them all, and test the contract itself against adapters broken on purpose, played by recorded replies.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement raises_kind, kept and contract_failures in main.py, then run the tests."
+}

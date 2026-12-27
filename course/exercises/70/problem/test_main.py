@@ -1,0 +1,132 @@
+"""Tests for step 7.1. Both providers are played by recorded replies (recorded.json): no network, no key, no cost."""
+
+import json
+
+import anthropic
+import openai
+import pytest
+
+from main import (
+    AnthropicDesk,
+    DeskError,
+    Draft,
+    OpenAIDesk,
+    Settings,
+    Triage,
+    make_desk,
+    recorded_anthropic,
+    recorded_openai,
+)
+
+TEXT = "The car park barrier is stuck and I cannot get out."
+SORTED = Triage(intent="parking", urgent=True, room_number=None)
+REPLY = "Hello, I am sorry about the barrier: a member of staff is on the way to open it."
+
+
+def anthropic_desk(*names: str):
+    client, sent = recorded_anthropic(*names)
+    return AnthropicDesk(client, "claude-haiku-5-5"), sent
+
+
+def openai_desk(*names: str):
+    client, sent = recorded_openai(*names)
+    return OpenAIDesk(client, "gpt-6.2-sol"), sent
+
+
+def provider_free(value) -> bool:
+    """True when nothing in the value comes from either SDK's modules."""
+    return not type(value).__module__.startswith(("anthropic", "openai"))
+
+
+# What comes out: the hotel's own types, whichever provider answered.
+
+
+def test_the_anthropic_desk_returns_our_triage_and_draft():
+    desk, sent = anthropic_desk("triaged", "drafted")
+    triage, draft = desk.triage(TEXT), desk.draft(TEXT)
+    assert type(triage) is Triage and triage == SORTED
+    assert type(draft) is Draft and draft == Draft(REPLY, "anthropic", "claude-haiku-5-5")
+    assert provider_free(triage) and provider_free(draft) and type(draft.text) is str
+    assert [request.url.path for request in sent] == ["/v1/messages", "/v1/messages"]
+    assert json.loads(sent[0].content)["messages"] == [{"role": "user", "content": TEXT}]
+
+
+def test_the_openai_desk_returns_the_same_types():
+    desk, sent = openai_desk("openai_triaged", "openai_drafted")
+    triage, draft = desk.triage(TEXT), desk.draft(TEXT)
+    assert type(triage) is Triage and triage == SORTED
+    assert type(draft) is Draft and draft == Draft(REPLY, "openai", "gpt-6.2-sol")
+    assert type(draft.text) is str
+    assert all(json.loads(request.content)["store"] is False for request in sent)
+
+
+def test_both_desks_stream_plain_text():
+    for desk, _ in (anthropic_desk("anthropic_streamed"), openai_desk("openai_streamed")):
+        pieces = list(desk.stream(TEXT))
+        assert pieces and all(type(piece) is str for piece in pieces)
+
+
+# What goes wrong: one error of our own, whichever provider failed.
+
+
+@pytest.mark.parametrize(
+    ("make", "name", "kind"),
+    [
+        (anthropic_desk, "overloaded", "unavailable"),
+        (anthropic_desk, "unauthorized", "rejected"),
+        (openai_desk, "openai_overloaded", "unavailable"),
+        (openai_desk, "openai_unauthorized", "rejected"),
+    ],
+)
+def test_a_provider_error_becomes_our_error_for_both_triage_and_draft(make, name, kind):
+    for method in ("triage", "draft"):
+        desk, _ = make(name)
+        with pytest.raises(DeskError) as raised:
+            getattr(desk, method)(TEXT)
+        assert raised.value.kind == kind and raised.value.provider == desk.provider
+        assert not isinstance(raised.value, (anthropic.APIError, openai.APIError))
+
+
+@pytest.mark.parametrize(
+    ("make", "name", "kind"),
+    [
+        (anthropic_desk, "refused", "refused"),
+        (anthropic_desk, "cut_off", "bad_reply"),
+        (openai_desk, "openai_refused", "refused"),
+        (openai_desk, "openai_incomplete", "bad_reply"),
+    ],
+)
+def test_a_reply_that_is_not_a_whole_answer_is_our_error_too(make, name, kind):
+    for method in ("triage", "draft"):
+        desk, _ = make(name)
+        with pytest.raises(DeskError) as raised:
+            getattr(desk, method)(TEXT)
+        assert raised.value.kind == kind
+
+
+@pytest.mark.parametrize(("make", "name"), [(anthropic_desk, "not_a_triage"), (openai_desk, "openai_not_a_triage")])
+def test_a_reply_that_does_not_fit_triage_is_a_bad_reply(make, name):
+    desk, _ = make(name)
+    with pytest.raises(DeskError) as raised:
+        desk.triage(TEXT)
+    assert raised.value.kind == "bad_reply"
+
+
+# Chosen in settings.
+
+
+def test_the_settings_choose_the_desk_and_its_model():
+    claude, _ = recorded_anthropic("drafted")
+    gpt, _ = recorded_openai("openai_drafted")
+    first = make_desk(Settings(), claude, gpt)
+    other = make_desk(Settings(provider="openai", model="gpt-6.2-sol"), claude, gpt)
+    assert (type(first), first.model) == (AnthropicDesk, "claude-haiku-5-5")
+    assert (type(other), other.model, other.draft(TEXT).provider) == (OpenAIDesk, "gpt-6.2-sol", "openai")
+
+
+def test_the_settings_come_from_the_environment(monkeypatch):
+    monkeypatch.setenv("ACME_DESK_PROVIDER", "openai")
+    monkeypatch.setenv("ACME_DESK_MODEL", "gpt-6.2-sol")
+    claude, _ = recorded_anthropic("drafted")
+    gpt, _ = recorded_openai("openai_drafted")
+    assert make_desk(Settings(), claude, gpt).draft(TEXT) == Draft(REPLY, "openai", "gpt-6.2-sol")

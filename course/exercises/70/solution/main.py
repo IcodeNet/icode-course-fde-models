@@ -1,0 +1,274 @@
+"""Step 7.1: one interface of our own in front of both providers, so the hotel's code names neither SDK.
+
+Everything here is synthetic: acme-hotels is an invented hotel group, and no message comes from a real guest. No call
+leaves this computer: the recorded clients play both providers with the replies saved in recorded.json, through
+httpx2's MockTransport, so they need no network, no API key and no money. Run it with `python main.py`.
+"""
+
+import json
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal, Protocol
+
+import anthropic
+import httpx2
+import openai
+from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+MAX_TOKENS = 300
+SYSTEM = "You sort guest messages and draft replies for the front desk of the Acme Riverside Hotel."
+RECORDED = Path(__file__).with_name("recorded.json")
+Provider = Literal["anthropic", "openai"]
+Kind = Literal["unavailable", "rejected", "refused", "bad_reply"]
+
+
+class Triage(BaseModel):
+    """A guest message sorted for the front desk of the Acme Riverside Hotel."""
+
+    # Step 2.1's class, unchanged: the interface returns it whichever provider answered.
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    intent: Literal["booking", "parking", "breakfast", "complaint", "other"]
+    urgent: bool
+    room_number: str | None
+
+
+@dataclass(frozen=True)
+class Draft:
+    """A reply for a member of staff to read, and who wrote it: plain types only, nothing from an SDK."""
+
+    text: str
+    provider: str
+    model: str
+
+
+class DeskError(Exception):
+    """The one error the hotel's code catches, whichever provider failed. `kind` says what a person can do about it:
+
+    - "unavailable": the service is busy, down or out of reach; another try or another model may help (Module 5).
+    - "rejected": the request itself was refused (a bad request, a wrong key); trying again will not help.
+    - "refused": the model declined to answer.
+    - "bad_reply": a reply came, but it is not what was asked for (cut off, or not a triage).
+    """
+
+    def __init__(self, kind: Kind, provider: str, detail: str) -> None:
+        super().__init__(f"{provider}: {kind} ({detail})")
+        self.kind: Kind = kind
+        self.provider = provider
+
+
+class DeskModel(Protocol):
+    """What the front desk needs from a model, in the hotel's own words and types. Given: the interface itself."""
+
+    provider: str
+    model: str
+
+    def triage(self, text: str) -> Triage: ...
+
+    def draft(self, text: str) -> Draft: ...
+
+    def stream(self, text: str) -> Iterator[str]: ...
+
+
+class Settings(BaseSettings):
+    """Which provider and model answer, from ACME_DESK_PROVIDER and ACME_DESK_MODEL. Given."""
+
+    model_config = SettingsConfigDict(env_prefix="ACME_DESK_", extra="forbid")
+
+    provider: Provider = "anthropic"
+    model: str = "claude-haiku-5-5"
+
+
+def recorded(*names: str) -> tuple[httpx2.Client, list[httpx2.Request]]:
+    """An httpx2 client answered by the named replies in turn; a reply with "events" is a stream. Given."""
+    replies = json.loads(RECORDED.read_text(encoding="utf-8"))
+    sent: list[httpx2.Request] = []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        reply = replies[names[min(len(sent), len(names)) - 1]]
+        if "events" in reply:
+            wire = "".join(f"event: {e['event']}\ndata: {json.dumps(e['data'])}\n\n" for e in reply["events"])
+            return httpx2.Response(reply["status"], headers=reply["headers"], content=wire.encode())
+        return httpx2.Response(reply["status"], headers=reply["headers"], json=reply["body"])
+
+    return httpx2.Client(transport=httpx2.MockTransport(answer)), sent
+
+
+def recorded_anthropic(*names: str) -> tuple[anthropic.Anthropic, list[httpx2.Request]]:
+    """An Anthropic client played by the named replies, with no retries of the SDK's own. Given."""
+    http_client, sent = recorded(*names)
+    return anthropic.Anthropic(api_key="test-key-not-real", http_client=http_client, max_retries=0), sent
+
+
+def recorded_openai(*names: str) -> tuple[openai.OpenAI, list[httpx2.Request]]:
+    """An OpenAI client played by the named replies, with no retries of the SDK's own. Given."""
+    http_client, sent = recorded(*names)
+    return openai.OpenAI(api_key="test-key-not-real", http_client=http_client, max_retries=0), sent
+
+
+def kind_of_status(status: int) -> Kind:
+    """Module 5's rule, in the interface's words: 408, 409, 429 and 500 or more may pass; the rest will not."""
+    return "unavailable" if status in (408, 409, 429) or status >= 500 else "rejected"
+
+
+@contextmanager
+def mapped_errors(provider: str) -> Iterator[None]:
+    """Turn either SDK's errors, and a reply that does not fit Triage, into DeskError, so nothing provider-shaped
+    leaves an adapter. Given: nothing to write."""
+    try:
+        yield
+    except (anthropic.APIConnectionError, openai.APIConnectionError) as error:
+        raise DeskError("unavailable", provider, type(error).__name__) from error
+    except (anthropic.APIStatusError, openai.APIStatusError) as error:
+        raise DeskError(kind_of_status(error.status_code), provider, f"status {error.status_code}") from error
+    except ValidationError as error:
+        raise DeskError("bad_reply", provider, "not a triage") from error
+
+
+class AnthropicDesk:
+    """The interface on the Messages API (steps 1.1, 2.1 and 4.1)."""
+
+    provider = "anthropic"
+
+    def __init__(self, client: anthropic.Anthropic, model: str) -> None:
+        self.client, self.model = client, model
+
+    def triage(self, text: str) -> Triage:
+        """`messages.parse` with Triage as the `output_format` (step 2.1), inside mapped_errors. A `stop_reason` of
+        "refusal" raises DeskError("refused", ...), any other but "end_turn" DeskError("bad_reply", ...), and so does a
+        reply with no `parsed_output`. Return the Triage itself, never the message."""
+        with mapped_errors(self.provider):
+            message = self.client.messages.parse(
+                model=self.model,
+                max_tokens=MAX_TOKENS,
+                system=SYSTEM,
+                messages=[{"role": "user", "content": text}],
+                output_format=Triage,
+            )
+        check_stop(self.provider, message.stop_reason)
+        if message.parsed_output is None:
+            raise DeskError("bad_reply", self.provider, "no triage")
+        return message.parsed_output
+
+    def draft(self, text: str) -> Draft:
+        """`messages.create` for a reply (step 1.1), inside mapped_errors, judged like triage by its `stop_reason`.
+        Return Draft(<the text blocks joined>, "anthropic", <the model>)."""
+        with mapped_errors(self.provider):
+            message = self.client.messages.create(
+                model=self.model, max_tokens=MAX_TOKENS, system=SYSTEM, messages=[{"role": "user", "content": text}]
+            )
+        check_stop(self.provider, message.stop_reason)
+        return Draft(
+            "".join(block.text for block in message.content if block.type == "text"), self.provider, self.model
+        )
+
+    def stream(self, text: str) -> Iterator[str]:
+        """The reply's text as it arrives (step 4.1), then DeskError if it did not end with "end_turn". Given."""
+        with mapped_errors(self.provider):
+            events = self.client.messages.create(
+                model=self.model,
+                max_tokens=MAX_TOKENS,
+                system=SYSTEM,
+                messages=[{"role": "user", "content": text}],
+                stream=True,
+            )
+            stop_reason = None
+            for event in events:
+                if event.type == "content_block_delta" and event.delta.type == "text_delta":
+                    yield event.delta.text
+                elif event.type == "message_delta":
+                    stop_reason = event.delta.stop_reason
+        check_stop(self.provider, stop_reason)
+
+
+def check_stop(provider: str, stop_reason: str | None) -> None:
+    """Step 2.3's rule: "refusal" is refused, anything but "end_turn" is not a whole reply. Given."""
+    if stop_reason == "refusal":
+        raise DeskError("refused", provider, "refusal")
+    if stop_reason != "end_turn":
+        raise DeskError("bad_reply", provider, f"stopped: {stop_reason}")
+
+
+class OpenAIDesk:
+    """The interface on the Responses API (steps 1.2, 2.2 and 4.2)."""
+
+    provider = "openai"
+
+    def __init__(self, client: openai.OpenAI, model: str) -> None:
+        self.client, self.model = client, model
+
+    def triage(self, text: str) -> Triage:
+        """`responses.parse` with Triage as the `text_format` (step 2.2), with `store=False`, inside mapped_errors,
+        judged by check_response; then DeskError("bad_reply", ...) when there is no `output_parsed`. Return the
+        Triage."""
+        with mapped_errors(self.provider):
+            response = self.client.responses.parse(
+                model=self.model,
+                instructions=SYSTEM,
+                input=text,
+                max_output_tokens=MAX_TOKENS,
+                store=False,
+                text_format=Triage,
+            )
+        check_response(self.provider, response)
+        if response.output_parsed is None:
+            raise DeskError("bad_reply", self.provider, "no triage")
+        return response.output_parsed
+
+    def draft(self, text: str) -> Draft:
+        """`responses.create` for a reply (step 1.2), with `store=False`, inside mapped_errors, judged by
+        check_response. Return Draft(<output_text>, "openai", <the model>)."""
+        with mapped_errors(self.provider):
+            response = self.client.responses.create(
+                model=self.model, instructions=SYSTEM, input=text, max_output_tokens=MAX_TOKENS, store=False
+            )
+        check_response(self.provider, response)
+        return Draft(response.output_text, self.provider, self.model)
+
+    def stream(self, text: str) -> Iterator[str]:
+        """The reply's text as it arrives (step 4.2), then DeskError unless the stream completed. Given."""
+        with mapped_errors(self.provider):
+            events = self.client.responses.create(
+                model=self.model,
+                instructions=SYSTEM,
+                input=text,
+                max_output_tokens=MAX_TOKENS,
+                store=False,
+                stream=True,
+            )
+            end = None
+            for event in events:
+                if event.type == "response.output_text.delta":
+                    yield event.delta
+                elif event.type in ("response.completed", "response.incomplete", "response.failed", "error"):
+                    end = event.type
+        if end != "response.completed":
+            raise DeskError("bad_reply", self.provider, f"stream ended with {end}")
+
+
+def check_response(provider: str, response: openai.types.responses.Response) -> None:
+    """Step 2.2's order: a status other than "completed" is not a whole reply, and a refusal part is refused. Given."""
+    if response.status != "completed":
+        raise DeskError("bad_reply", provider, f"status {response.status}")
+    if any(part.type == "refusal" for item in response.output if item.type == "message" for part in item.content):
+        raise DeskError("refused", provider, "refusal")
+
+
+def make_desk(settings: Settings, anthropic_client: anthropic.Anthropic, openai_client: openai.OpenAI) -> DeskModel:
+    """The desk the settings name: AnthropicDesk or OpenAIDesk, with the settings' model and the matching client.
+    The rest of the hotel's code gets a DeskModel and never asks which one."""
+    if settings.provider == "anthropic":
+        return AnthropicDesk(anthropic_client, settings.model)
+    return OpenAIDesk(openai_client, settings.model)
+
+
+if __name__ == "__main__":
+    claude, _ = recorded_anthropic("triaged", "drafted")
+    gpt, _ = recorded_openai("openai_triaged", "openai_drafted")
+    for settings in (Settings(), Settings(provider="openai", model="gpt-6.2-sol")):
+        desk = make_desk(settings, claude, gpt)
+        print(desk.provider, desk.triage("The car park barrier is stuck."), desk.draft("When is breakfast?"))

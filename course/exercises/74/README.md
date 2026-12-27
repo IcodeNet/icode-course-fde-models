@@ -1,0 +1,94 @@
+# LiteLLM as an adapter
+
+## Concept
+
+Steps 7.1 and 7.2 give the hotel its own interface, two adapters and a contract that holds them to the same promises. Each new provider still means writing a new adapter by hand. A **gateway** library does that work once for many providers: [LiteLLM](https://docs.litellm.ai/) calls more than a hundred of them through one function, in the shape of OpenAI's Chat Completions. This step puts LiteLLM behind the hotel's interface as one more adapter, holds it to step 7.2's contract, and looks hard at what a gateway adds, what it hides and what it costs to depend on one.
+
+## Theory
+
+**One function, a prefix for the provider.** `litellm.completion(model="anthropic/claude-haiku-5-5", messages=[...])` calls Anthropic; `"ollama/llama3.2"` calls a local Ollama. The part before the slash is the provider. LiteLLM can guess the provider of a model it knows by name, but not of one it does not: `model="llama3.2"` with no prefix raises `BadRequestError` "LLM Provider NOT provided" (shown in the tests). So `model_id` always puts the prefix in front, from the settings, and never relies on the guess. LiteLLM also has `litellm.responses`, in the shape of OpenAI's Responses API; this adapter uses `completion`, the shape LiteLLM gives every provider.
+
+**Tested without a call.** Every call here passes `mock_response`: LiteLLM then builds the reply itself, "for testing or debugging purposes", and sends nothing (`litellm/main.py`'s `mock_completion`, in litellm 1.113.7). A text becomes the reply's content; a whole reply, as a dict, sets its `finish_reason`; an error passed in, or a name such as `"litellm.RateLimitError"`, is raised; `"Exception: mock_streaming_error"` breaks a stream halfway. That is how `SCENARIOS` plays step 7.2's nine scenarios, and how the adapter passes the same contract as the other two.
+
+**What a gateway hides.** Every reply comes back in one shape, whatever the provider: `choices[0].message.content` and a `finish_reason` of `stop`, `length` or `content_filter`. Anthropic's `stop_reason`, OpenAI's `status`, their usage fields and their error bodies are translated on the way. The errors are translated too: every LiteLLM error is a kind of the OpenAI SDK's (`litellm.ServiceUnavailableError` is an `openai.APIStatusError`, checked in `tests/test_sdks.py`), so an Anthropic overload arrives looking like an OpenAI error. That is why `litellm_errors` maps LiteLLM's errors to `DeskError` itself: a caller that caught `openai.APIStatusError` would be catching a provider it may not be using. What the translation drops, such as a provider's own request id or a field LiteLLM does not carry, is gone for the log line of step 5.6; a team checks what it needs is still there before it chooses a gateway.
+
+**What it costs to depend on one.** LiteLLM is large: its wheel alone is over 50 MB, and it brings boto3, tokenizers, huggingface-hub and aiohttp, among others. It also fetches a price list from the internet when it is imported, on a background thread, unless `LITELLM_LOCAL_MODEL_COST_MAP` is `True` (its own `get_model_cost_map.py`); `main.py` sets that before the import, so the tests stay offline. And it has been a target: compromised releases of it were published on PyPI in 2026, which stole credentials from the computers that installed them ([LiteLLM's own report on 1.107.0](https://docs.litellm.ai/blog/security-incident-oct-21-2026), [and on the earlier one](https://docs.litellm.ai/blog/security-update-march-2026)). So this course pins it exactly (`litellm==1.113.7`, a release more than a week old, after both incidents), and `requirements.lock` holds a hash for every file of every package: `npm run setup` installs only from the lock, and pip refuses a file whose hash differs from the one recorded. A team that adds a gateway decides who reviews its upgrades, as for any package that sees every key.
+
+**Your own adapter or a gateway?** Both, often: the hotel's code depends on `DeskModel`, never on LiteLLM, so LiteLLM is one adapter that can be swapped out like the others. It earns its place for many providers and quick changes; the hand-written adapters of step 7.1 earn theirs where a provider's own features, fields and errors matter.
+
+## Check questions
+
+```question
+id: prefix
+prompt: Why does model_id always put the provider in front of the model's name?
+options:
+  - Because LiteLLM charges less with a prefix
+  - Because the prefix tells LiteLLM which provider to call, and a model it does not know by name has no other way to say it
+  - Because the provider's API needs it
+answer: Because the prefix tells LiteLLM which provider to call, and a model it does not know by name has no other way to say it
+explanation: >-
+  LiteLLM can guess for a model it knows, and refuses one it does not. Putting the prefix in from the settings never
+  relies on the guess.
+```
+
+```question
+id: openai-shaped
+prompt: An Anthropic model is overloaded behind LiteLLM. What does LiteLLM raise?
+options:
+  - anthropic.OverloadedError
+  - One of LiteLLM's errors, which are kinds of the OpenAI SDK's errors
+  - Nothing, it retries for ever
+answer: One of LiteLLM's errors, which are kinds of the OpenAI SDK's errors
+explanation: >-
+  The gateway translates errors into OpenAI's hierarchy, whatever the provider. litellm_errors turns them into
+  DeskError, so the hotel's code never depends on that translation.
+```
+
+```question
+id: mock
+prompt: What does mock_response do?
+options:
+  - It sends the request and replaces the answer
+  - It makes LiteLLM build the reply, or raise the error, itself, without sending anything
+  - It records a real reply for later
+answer: It makes LiteLLM build the reply, or raise the error, itself, without sending anything
+explanation: >-
+  No network, no key and no cost, like the recorded replies of the other adapters, so the same contract runs on it.
+```
+
+```question
+id: pin
+prompt: Why is LiteLLM pinned exactly, with a hash for every file?
+options:
+  - Because newer releases are slower
+  - Because compromised releases of it have been published, and an exact pin with hashes installs only the files that were checked
+  - Because uv requires it
+answer: Because compromised releases of it have been published, and an exact pin with hashes installs only the files that were checked
+explanation: >-
+  A loose version range would install whatever the newest release is, good or bad. The lock's hashes make pip refuse
+  any other file.
+```
+
+## Hands-on
+
+`main.py` holds the interface and step 7.2's contract, unchanged, `check_finish`, the `stream` method, and `SCENARIOS`, which plays step 7.2's scenarios with `mock_response`. Read `test_main.py` first, then write four functions:
+
+- `model_id(provider, model)`, the provider in front;
+- `litellm_errors(provider)`, LiteLLM's errors as ours;
+- `LiteLLMDesk.triage` and `LiteLLMDesk.draft`.
+
+Press **Run tests**. Red at the start is normal.
+
+**Then run it.** In your second terminal, in the `course` folder:
+
+```sh
+source .venv/bin/activate
+cd .workshop/tracks/python/playgrounds/74   # this step's folder: 74 is step 7.3
+python main.py
+```
+
+It drafts a reply through LiteLLM's mock, and runs step 7.2's contract against the LiteLLM adapter.
+
+## Recap and next
+
+LiteLLM is one more adapter: the provider always in front of the model's name, its OpenAI-shaped replies and errors turned into the hotel's own, tested with `mock_response`, held to the same contract, and pinned exactly with hashes. **Next:** step 7.4 runs the interface on a free local model with Ollama, and measures what a small model does worse.
