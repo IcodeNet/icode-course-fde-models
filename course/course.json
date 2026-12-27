@@ -354,6 +354,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "module-08-capstone",
+      "title": "Module 8 · Capstone (advanced): the acme-hotels guest message assistant",
+      "exercises": [
+        {
+          "id": "brief-and-contract",
+          "title": "The brief and the contract",
+          "steps": [
+            "80"
+          ]
+        },
+        {
+          "id": "handover-rules-then-triage",
+          "title": "Hand-over rules in code, then triage",
+          "steps": [
+            "81"
+          ]
+        },
+        {
+          "id": "module-08-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "89"
+          ]
+        }
+      ]
     }
   ]
 }

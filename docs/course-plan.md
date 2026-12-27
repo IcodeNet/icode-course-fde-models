@@ -188,6 +188,8 @@ The first version of **Hotels 1, the guest message assistant**, from iCode's hot
 | 8.8 | `87` | Delivery and handover | A pre-flight check, the CI workflow and a handover note, as in course 1's step 6.8 | A handover note out of step with the settings |
 | 8.9 | `89` | Recap: what we learned | | |
 
+**Written so far:** steps 8.1 (`80`) and 8.2 (`81`), and the recap (`89`), which covers them. Until the other steps are written, the workshop numbers the recap 8.3, by its place in the module; the step ids above do not change. Step 8.2 also holds the rule for places outside the hotel and its planted bugs (the rules skipped before the call, the rules not run on the draft, a hand-over the triage adds ignored, a place outside the hotel answered, a failing model stopping the assistant, capitals slipping past the rules, a term matched inside another word, and only the first topic reported). Step 8.1's planted bugs also hold a citation to a passage not in the pack, any id-shaped word counted as a citation, a citation counted twice, expected citations not compared, a draft where a person was expected not reported, and an error stopping the release check. Steps 8.3 to 8.8 are still to write.
+
 ## Ends with
 
 The acme-hotels guest message assistant: a FastAPI service that sorts each guest message with structured output, finds the answer in the hotel's pack with a tool, streams a cited draft to the staff screen for approval, hands every sensitive or unanswerable message to a person, stays inside a deadline and a budget, runs on Anthropic, OpenAI or a free local model by a setting, and is tested offline on recorded conversations. When HQ builds the portfolio repository, it starts from the reviewed capstone solution.
