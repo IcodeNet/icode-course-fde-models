@@ -139,12 +139,19 @@ def sent_back(call: ResponseFunctionToolCall) -> ResponseInputItemParam:
     return {"type": "function_call", "call_id": call.call_id, "name": call.name, "arguments": call.arguments}
 
 
+def refused(response: Response) -> bool:
+    """Whether a message in the output holds a refusal part, as in step 1.2. Given: nothing to write."""
+    return any(part.type == "refusal" for item in response.output if item.type == "message" for part in item.content)
+
+
 def answer(client: openai.OpenAI, text: str, hotel: Hotel) -> str | ForAPerson:
     """A draft reply to one guest message, with at most one round trip to the tool.
 
     1. Ask, with the guest's text as the input.
     2. A `status` other than "completed", in either response: "the reply did not complete: <status>".
     3. No function_call item in the output: the draft is `output_text`, and nothing ran.
+    In either response, a refusal part (`refused`) is "the model refused", and a draft with no text at all is
+    "the reply holds no draft", as in step 1.2.
     4. Otherwise, run_call for every function_call item, in order; any ForAPerson is the answer. Then ask again with
        `store` still off, so the input carries the whole conversation: the guest's turn as {"role": "user",
        "content": text}, each call sent back with sent_back, then each output, in the same order.
@@ -154,9 +161,11 @@ def answer(client: openai.OpenAI, text: str, hotel: Hotel) -> str | ForAPerson:
     first = ask(client, text)
     if first.status != "completed":
         return ForAPerson(f"the reply did not complete: {first.status}")
+    if refused(first):
+        return ForAPerson("the model refused")
     calls = [item for item in first.output if item.type == "function_call"]
     if not calls:
-        return first.output_text
+        return first.output_text or ForAPerson("the reply holds no draft")
     outputs: list[ResponseInputItemParam] = []
     for call in calls:
         output = run_call(call, hotel)
@@ -166,9 +175,11 @@ def answer(client: openai.OpenAI, text: str, hotel: Hotel) -> str | ForAPerson:
     second = ask(client, [{"role": "user", "content": text}, *(sent_back(call) for call in calls), *outputs])
     if second.status != "completed":
         return ForAPerson(f"the reply did not complete: {second.status}")
+    if refused(second):
+        return ForAPerson("the model refused")
     if any(item.type == "function_call" for item in second.output):
         return ForAPerson("the model asked for another tool")
-    return second.output_text
+    return second.output_text or ForAPerson("the reply holds no draft")
 
 
 if __name__ == "__main__":

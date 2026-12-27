@@ -95,6 +95,16 @@ def test_a_reply_that_needs_no_tool_is_the_draft_and_nothing_runs():
     assert (hotel.calls, len(bodies)) == ([], 1)
 
 
+def test_a_refusal_is_not_a_draft_in_either_response():
+    assert converse("refused")[0] == ForAPerson("the model refused")
+    assert converse("asks_for_sunday", "refused")[0] == ForAPerson("the model refused")
+
+
+def test_a_reply_with_no_text_is_not_a_draft():
+    assert converse("answers_with_nothing")[0] == ForAPerson("the reply holds no draft")
+    assert converse("asks_for_sunday", "answers_with_nothing")[0] == ForAPerson("the reply holds no draft")
+
+
 # Arguments are a JSON string the model wrote: parsed and validated before anything runs.
 
 

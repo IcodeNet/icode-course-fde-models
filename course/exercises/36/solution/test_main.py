@@ -80,6 +80,15 @@ def test_the_loop_stops_after_the_last_request_even_if_the_model_keeps_asking():
     assert (result, len(bodies)) == (ForAPerson(f"no answer within {MAX_REQUESTS} requests"), MAX_REQUESTS)
 
 
+def test_a_tool_asked_for_on_the_last_request_never_runs_and_nothing_is_queued():
+    # The last request is sent with tool_choice "none"; a reply that still asks for a tool ends the loop at once.
+    first = ("asks_for_breakfast", "asks_for_breakfast_again", "asks_for_monday")
+    result, hotel, queue, _ = run(*first, "asks_to_add_night")
+    assert (result, queue, hotel.nights_added) == (ForAPerson(f"no answer within {MAX_REQUESTS} requests"), [], [])
+    result, hotel, queue, _ = run(*first, "looks_up_booking")
+    assert (result, hotel.looked_up, queue) == (ForAPerson(f"no answer within {MAX_REQUESTS} requests"), [], [])
+
+
 def test_too_many_tool_calls_in_one_reply_run_none_of_them():
     hotel = Hotel()
     client, sent = recorded_client("asks_for_seven")

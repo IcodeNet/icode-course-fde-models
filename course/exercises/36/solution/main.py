@@ -235,7 +235,8 @@ def converse(
       "more than <MAX_TOOL_CALLS> tool calls", and none of this reply's tools run. Otherwise handle each block, in
       order, and ask again.
     - Any other stop: "the reply stopped early: <stop_reason>".
-    - No "end_turn" after MAX_REQUESTS requests: "no answer within <MAX_REQUESTS> requests".
+    - "tool_use" in the reply to the last request: "no answer within <MAX_REQUESTS> requests", and none of its tools
+      run and nothing is queued: the model would never see their results.
     """
     turns: list[MessageParam] = [{"role": "user", "content": text}]
     calls = 0
@@ -245,6 +246,8 @@ def converse(
             return check_draft("".join(block.text for block in message.content if block.type == "text"))
         if message.stop_reason != "tool_use":
             return ForAPerson(f"the reply stopped early: {message.stop_reason}")
+        if number == MAX_REQUESTS:
+            return ForAPerson(f"no answer within {MAX_REQUESTS} requests")
         blocks = [block for block in message.content if block.type == "tool_use"]
         calls += len(blocks)
         if calls > MAX_TOOL_CALLS:

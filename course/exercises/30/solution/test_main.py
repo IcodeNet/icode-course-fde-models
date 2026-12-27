@@ -100,6 +100,12 @@ def test_a_reply_that_needs_no_tool_is_the_draft_and_nothing_runs():
     assert (hotel.calls, len(bodies)) == ([], 1)
 
 
+def test_a_reply_with_no_text_is_not_a_draft():
+    assert converse("answers_with_nothing")[0] == ForAPerson("the reply holds no draft")
+    result, hotel, _ = converse("asks_for_sunday", "answers_with_nothing")
+    assert (result, hotel.calls) == (ForAPerson("the reply holds no draft"), [BreakfastQuery(day="sunday")])
+
+
 # What does not run.
 
 

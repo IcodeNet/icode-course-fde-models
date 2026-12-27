@@ -140,7 +140,8 @@ def answer(client: anthropic.Anthropic, text: str, hotel: Hotel) -> str | ForAPe
     """A draft reply to one guest message, with at most one round trip to the tool.
 
     1. Ask, with the guest's text as the one user turn.
-    2. "end_turn": the draft is the reply's text, and the tool never ran.
+    2. "end_turn": the draft is the reply's text, and the tool never ran. A reply with no text at all, in either
+       request, is "the reply holds no draft".
     3. "tool_use": run_tool for every tool_use block, in order; any ForAPerson is the answer. Then ask again with
        three turns: the guest's, the reply sent back as it came (`to_param()`), and one user turn holding the
        tool_result blocks. "end_turn" then gives the draft.
@@ -150,7 +151,7 @@ def answer(client: anthropic.Anthropic, text: str, hotel: Hotel) -> str | ForAPe
     turns: list[MessageParam] = [{"role": "user", "content": text}]
     first = ask(client, turns)
     if first.stop_reason == "end_turn":
-        return text_of(first)
+        return text_of(first) or ForAPerson("the reply holds no draft")
     if first.stop_reason != "tool_use":
         return ForAPerson(f"the reply stopped early: {first.stop_reason}")
     results: list[ToolResultBlockParam] = []
@@ -163,7 +164,7 @@ def answer(client: anthropic.Anthropic, text: str, hotel: Hotel) -> str | ForAPe
     second = ask(client, [*turns, first.to_param(), {"role": "user", "content": results}])
     if second.stop_reason != "end_turn":
         return ForAPerson(f"the reply stopped early: {second.stop_reason}")
-    return text_of(second)
+    return text_of(second) or ForAPerson("the reply holds no draft")
 
 
 if __name__ == "__main__":

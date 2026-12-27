@@ -127,12 +127,19 @@ def sent_back(call: ResponseFunctionToolCall) -> ResponseInputItemParam:
     return {"type": "function_call", "call_id": call.call_id, "name": call.name, "arguments": call.arguments}
 
 
+def refused(response: Response) -> bool:
+    """Whether a message in the output holds a refusal part, as in step 1.2. Given: nothing to write."""
+    return any(part.type == "refusal" for item in response.output if item.type == "message" for part in item.content)
+
+
 def answer(client: openai.OpenAI, text: str, hotel: Hotel) -> str | ForAPerson:
     """A draft reply to one guest message, with at most one round trip to the tool.
 
     1. Ask, with the guest's text as the input.
     2. A `status` other than "completed", in either response: "the reply did not complete: <status>".
     3. No function_call item in the output: the draft is `output_text`, and nothing ran.
+    In either response, a refusal part (`refused`) is "the model refused", and a draft with no text at all is
+    "the reply holds no draft", as in step 1.2.
     4. Otherwise, run_call for every function_call item, in order; any ForAPerson is the answer. Then ask again with
        `store` still off, so the input carries the whole conversation: the guest's turn as {"role": "user",
        "content": text}, each call sent back with sent_back, then each output, in the same order.

@@ -226,7 +226,8 @@ def converse(
       "more than <MAX_TOOL_CALLS> tool calls", and none of this reply's tools run. Otherwise handle each block, in
       order, and ask again.
     - Any other stop: "the reply stopped early: <stop_reason>".
-    - No "end_turn" after MAX_REQUESTS requests: "no answer within <MAX_REQUESTS> requests".
+    - "tool_use" in the reply to the last request: "no answer within <MAX_REQUESTS> requests", and none of its tools
+      run and nothing is queued: the model would never see their results.
     """
     raise NotImplementedError("Not implemented: converse")
 

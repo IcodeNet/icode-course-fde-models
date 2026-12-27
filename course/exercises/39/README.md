@@ -47,7 +47,7 @@ explanation: >-
 
 ```question
 id: recap-errors
-prompt: What happens when a tool fails in steps 3.3 and 3.4?
+prompt: What happens when a tool fails in step 3.3?
 options:
   - The exception ends the conversation
   - The model gets a tool_result with is_error and fixed words, and the conversation goes on

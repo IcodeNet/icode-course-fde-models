@@ -700,8 +700,23 @@ PLANTED = [
     (
         "36",
         "no cap on requests",
-        "    for number in range(1, MAX_REQUESTS + 1):",
-        "    for number in __import__('itertools').count(1):",
+        "    for number in range(1, MAX_REQUESTS + 1):\n"
+        '        message = ask(client, turns, {"type": "none"} if number == MAX_REQUESTS else'
+        ' {"type": "auto"})\n'
+        '        if message.stop_reason == "end_turn":\n'
+        '            return check_draft("".join(block.text for block in message.content if'
+        ' block.type == "text"))\n'
+        '        if message.stop_reason != "tool_use":\n'
+        '            return ForAPerson(f"the reply stopped early: {message.stop_reason}")\n'
+        "        if number == MAX_REQUESTS:\n"
+        '            return ForAPerson(f"no answer within {MAX_REQUESTS} requests")\n',
+        "    while True:\n"
+        '        message = ask(client, turns, {"type": "auto"})\n'
+        '        if message.stop_reason == "end_turn":\n'
+        '            return check_draft("".join(block.text for block in message.content if'
+        ' block.type == "text"))\n'
+        '        if message.stop_reason != "tool_use":\n'
+        '            return ForAPerson(f"the reply stopped early: {message.stop_reason}")\n',
     ),
     (
         "36",
@@ -766,6 +781,43 @@ PLANTED = [
         "a queued change is reported as an error",
         '    return {"type": "tool_result", "tool_use_id": block.id, "content": QUEUED}',
         '    return {"type": "tool_result", "tool_use_id": block.id, "content": QUEUED, "is_error": True}',
+    ),
+    (
+        "36",
+        "the tools run on the last request",
+        "        if number == MAX_REQUESTS:\n"
+        '            return ForAPerson(f"no answer within {MAX_REQUESTS} requests")\n',
+        "",
+    ),
+    (
+        "30",
+        "a first reply with no text is the draft",
+        '        return text_of(first) or ForAPerson("the reply holds no draft")',
+        "        return text_of(first)",
+    ),
+    (
+        "30",
+        "a second reply with no text is the draft",
+        '    return text_of(second) or ForAPerson("the reply holds no draft")',
+        "    return text_of(second)",
+    ),
+    (
+        "32",
+        "a refusal is the draft",
+        '    if refused(first):\n        return ForAPerson("the model refused")\n',
+        "",
+    ),
+    (
+        "32",
+        "a refusal after the tool is the draft",
+        '    if refused(second):\n        return ForAPerson("the model refused")\n',
+        "",
+    ),
+    (
+        "32",
+        "a response with no text is the draft",
+        '        return first.output_text or ForAPerson("the reply holds no draft")',
+        "        return first.output_text",
     ),
 ]
 
