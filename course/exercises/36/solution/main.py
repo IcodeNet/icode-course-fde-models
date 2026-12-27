@@ -164,13 +164,18 @@ def run_read(block: ToolUseBlock, guest: Guest, hotel: Hotel) -> ToolResultBlock
         query = model.model_validate(block.input)
     except ValidationError:
         return failed(block, "the input is not valid")
-    if isinstance(query, BookingQuery):
-        if query.booking_id not in guest.booking_ids:
-            return failed(block, "that booking is not this guest's")
-        result: object = hotel.find_booking(query)
-    else:
-        assert isinstance(query, BreakfastQuery)
-        result = {"day": query.day, "times": hotel.breakfast_times(query)}
+    if isinstance(query, BookingQuery) and query.booking_id not in guest.booking_ids:
+        return failed(block, "that booking is not this guest's")
+    try:
+        if isinstance(query, BookingQuery):
+            result: object = hotel.find_booking(query)
+        else:
+            assert isinstance(query, BreakfastQuery)
+            result = {"day": query.day, "times": hotel.breakfast_times(query)}
+    except LookupError:
+        return failed(block, "no booking with that id")
+    except Exception:
+        return failed(block, "the hotel's system did not answer")
     body = json.dumps(result, ensure_ascii=False).replace("<", "\\u003c")
     return {
         "type": "tool_result",
@@ -230,7 +235,8 @@ def converse(
     and a user turn with the results of its tool calls. Every request but the last is sent with tool_choice
     {"type": "auto"}; the last with {"type": "none"}, so the model is asked to answer.
 
-    - "end_turn": check_draft on the text of every text block, joined in order.
+    - "end_turn": check_draft on the text of every text block, joined in order; with no text at all, "the reply holds
+      no draft".
     - "tool_use": count its tool_use blocks first; if the count so far passes MAX_TOOL_CALLS, the answer is
       "more than <MAX_TOOL_CALLS> tool calls", and none of this reply's tools run. Otherwise handle each block, in
       order, and ask again.
@@ -243,7 +249,8 @@ def converse(
     for number in range(1, MAX_REQUESTS + 1):
         message = ask(client, turns, {"type": "none"} if number == MAX_REQUESTS else {"type": "auto"})
         if message.stop_reason == "end_turn":
-            return check_draft("".join(block.text for block in message.content if block.type == "text"))
+            draft = "".join(block.text for block in message.content if block.type == "text")
+            return check_draft(draft) if draft else ForAPerson("the reply holds no draft")
         if message.stop_reason != "tool_use":
             return ForAPerson(f"the reply stopped early: {message.stop_reason}")
         if number == MAX_REQUESTS:

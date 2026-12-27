@@ -47,15 +47,15 @@ explanation: >-
 
 ```question
 id: recap-errors
-prompt: What happens when a tool fails in step 3.3?
+prompt: What happens when a tool fails in steps 3.3 and 3.4?
 options:
   - The exception ends the conversation
   - The model gets a tool_result with is_error and fixed words, and the conversation goes on
   - The tool is run again until it works
 answer: The model gets a tool_result with is_error and fixed words, and the conversation goes on
 explanation: >-
-  The model can tell the guest it cannot help with that, or ask for something else. The exception's own message stays
-  in the hotel's logs.
+  The model can tell the guest it cannot help with that, or ask for something else. The exception's own message never
+  goes to the model; Module 5 will log it.
 ```
 
 ```question

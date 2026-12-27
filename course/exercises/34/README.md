@@ -15,7 +15,7 @@ This step treats both as untrusted. The hotel's code decides which tools exist, 
 **Errors go back to the model.** A refused tool, input that does not validate, a booking that is not the guest's, a booking the system does not have, and a system that does not answer each become a `tool_result` with `is_error` set to true and a fixed, plain sentence. In anthropic 2.25.0, `ToolResultBlockParam` describes it: without a `status`, "the call ends as `failed` if `is_error` is true". The model can then tell the guest it cannot help with that, or ask for something else, and the conversation goes on. Two rules keep the error safe:
 
 - **`run_tool` never raises.** An exception from the booking system would otherwise end the conversation with nothing for the guest.
-- **The words are fixed.** The exception's own message can name a server, a table or a file; it stays in the hotel's logs (Module 5's log line), and the model gets "the hotel's system did not answer".
+- **The words are fixed.** The exception's own message can name a server, a table or a file, so it never goes to the model, which gets "the hotel's system did not answer". Module 5 will write it to the hotel's own log instead.
 
 In the Responses API, a `function_call_output` has no `is_error` field (step 3.2), so the same sentence is the output itself.
 
@@ -24,7 +24,7 @@ In the Responses API, a `function_call_output` has no `is_error` field (step 3.2
 Marking helps the model tell data from instructions. It is not a guarantee, so the code does not depend on it. What the hotel allows is decided in code, before and after the model:
 
 - **Before:** the allow-list. No tool offers a refund, so a refund cannot run, whatever the note says and whatever the model asks for.
-- **After:** `check_draft`. Every draft is checked in plain code for words about money (`HAND_OVER_WORDS`), and a draft that mentions one goes to a person. A model that follows the note and writes "I have arranged a full refund" never reaches the guest. The model never decides that a draft is safe; the capstone (step 8.2) will build the full set of hand-over rules in the same way.
+- **After:** `check_draft`. Every draft is checked in plain code for words about money (`HAND_OVER_WORDS`), and a draft that mentions one goes to a person. A model that follows the note and writes "I have arranged a full refund" never reaches the guest. A reply with no text at all goes to a person before the check, as in step 3.1. The model never decides that a draft is safe; the capstone (step 8.2) will build the full set of hand-over rules in the same way.
 
 **What the guest's own data is for.** The booking result carries the whole record, note included, because the note can matter to the answer ("late arrival, after 22:00"). Step 1.1's rule still holds: send what the answer needs. A tool that returns less is safer, and a team decides per tool which fields leave the hotel.
 
@@ -66,7 +66,7 @@ options:
 answer: A tool_result with is_error true and the sentence "the hotel's system did not answer"
 explanation: >-
   The model can then tell the guest it cannot check right now, and the conversation goes on. The exception's message
-  stays in the hotel's logs: it can name the hotel's own servers.
+  never goes to the model, because it can name the hotel's own servers; Module 5 will log it.
 ```
 
 ```question

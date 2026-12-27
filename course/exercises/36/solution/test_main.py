@@ -10,6 +10,7 @@ from main import (
     MAX_TOOL_CALLS,
     QUEUED,
     ForAPerson,
+    Guest,
     Hotel,
     Proposal,
     approve,
@@ -63,6 +64,28 @@ def test_every_request_but_the_last_lets_the_model_choose_and_the_last_asks_for_
 def test_a_draft_is_still_checked_in_plain_code():
     result, _, _, _ = run("asks_to_add_night", "promises_refund")
     assert result == ForAPerson("the draft mentions discount")
+
+
+def test_a_reply_with_no_text_is_not_a_draft():
+    result, _, _, _ = run("looks_up_booking", "answers_with_nothing")
+    assert result == ForAPerson("the reply holds no draft")
+
+
+def test_a_booking_the_system_does_not_have_is_an_error_for_the_model_and_the_loop_goes_on():
+    guest = Guest(guest_id="guest_acme_ada", booking_ids=frozenset({"ACME-RV-0417", "ACME-RV-0999"}))
+    hotel = Hotel()
+    client, sent = recorded_client("looks_up_missing_booking", "answers_cannot")
+    result = converse(client, ASKED, guest, hotel, [])
+    assert result.startswith("Hello Ada, I can't change that booking")  # type: ignore[union-attr]
+    assert json.loads(sent[1].content)["messages"][2]["content"] == [
+        {
+            "type": "tool_result",
+            "tool_use_id": "toolu_acme_recorded_18_1",
+            "content": "no booking with that id",
+            "is_error": True,
+        }
+    ]
+    assert hotel.looked_up == ["ACME-RV-0999"]
 
 
 def test_any_other_stop_is_not_a_draft():

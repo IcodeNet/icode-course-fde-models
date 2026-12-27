@@ -704,8 +704,10 @@ PLANTED = [
         '        message = ask(client, turns, {"type": "none"} if number == MAX_REQUESTS else'
         ' {"type": "auto"})\n'
         '        if message.stop_reason == "end_turn":\n'
-        '            return check_draft("".join(block.text for block in message.content if'
-        ' block.type == "text"))\n'
+        '            draft = "".join(block.text for block in message.content if block.type =='
+        ' "text")\n'
+        '            return check_draft(draft) if draft else ForAPerson("the reply holds no'
+        ' draft")\n'
         '        if message.stop_reason != "tool_use":\n'
         '            return ForAPerson(f"the reply stopped early: {message.stop_reason}")\n'
         "        if number == MAX_REQUESTS:\n"
@@ -713,8 +715,10 @@ PLANTED = [
         "    while True:\n"
         '        message = ask(client, turns, {"type": "auto"})\n'
         '        if message.stop_reason == "end_turn":\n'
-        '            return check_draft("".join(block.text for block in message.content if'
-        ' block.type == "text"))\n'
+        '            draft = "".join(block.text for block in message.content if block.type =='
+        ' "text")\n'
+        '            return check_draft(draft) if draft else ForAPerson("the reply holds no'
+        ' draft")\n'
         '        if message.stop_reason != "tool_use":\n'
         '            return ForAPerson(f"the reply stopped early: {message.stop_reason}")\n',
     ),
@@ -751,8 +755,8 @@ PLANTED = [
     (
         "36",
         "the draft is not checked",
-        '            return check_draft("".join(block.text for block in message.content if block.type == "text"))',
-        '            return "".join(block.text for block in message.content if block.type == "text")',
+        "return check_draft(draft) if draft else",
+        "return draft if draft else",
     ),
     (
         "36",
@@ -818,6 +822,24 @@ PLANTED = [
         "a response with no text is the draft",
         '        return first.output_text or ForAPerson("the reply holds no draft")',
         "        return first.output_text",
+    ),
+    (
+        "36",
+        "a failure of the booking system is not caught",
+        '    except LookupError:\n        return failed(block, "no booking with that id")\n',
+        "",
+    ),
+    (
+        "36",
+        "a reply with no text is the draft",
+        'return check_draft(draft) if draft else ForAPerson("the reply holds no draft")',
+        "return check_draft(draft)",
+    ),
+    (
+        "34",
+        "a reply with no text is the draft",
+        'return check_draft(draft) if draft else ForAPerson("the reply holds no draft")',
+        "return check_draft(draft)",
     ),
 ]
 

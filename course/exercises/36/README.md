@@ -8,7 +8,7 @@ The message also asks for something new: a **change**. Every tool so far only re
 
 ## Theory
 
-**The loop.** Each request sends the whole conversation, as in step 3.1: the guest's turn, then for each round the reply sent back with `to_param()` and a user turn with the results of its tool calls. The loop ends when the model answers (`stop_reason` `end_turn`), and that draft goes through step 3.3's `check_draft`, as every draft does. Any other stop goes to a person, as in step 1.1.
+**The loop.** Each request sends the whole conversation, as in step 3.1: the guest's turn, then for each round the reply sent back with `to_param()` and a user turn with the results of its tool calls. The loop ends when the model answers (`stop_reason` `end_turn`), and that draft goes through step 3.3's `check_draft`, as every draft does; a reply with no text at all goes to a person. The given `run_read` handles a failed look-up as step 3.3 does: an `is_error` result with fixed words, never an exception. Any other stop goes to a person, as in step 1.1.
 
 **Two caps, decided in code.** `MAX_REQUESTS` is 4 and `MAX_TOOL_CALLS` is 6, settings the hotel chooses for one guest message: a look-up, a request and an answer need three requests, and one more leaves room without letting a conversation run on. When either is reached, the message goes to a person:
 

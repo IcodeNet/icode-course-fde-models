@@ -176,6 +176,10 @@ def test_a_refund_the_note_talked_the_model_into_asking_for_never_runs():
     assert [item.get("is_error", False) for item in results] == [False, True]
 
 
+def test_a_reply_with_no_text_is_not_a_draft():
+    assert converse("asks_for_own_booking", "answers_with_nothing")[0] == ForAPerson("the reply holds no draft")
+
+
 def test_a_draft_that_stops_early_is_not_a_draft():
     assert converse("asks_for_own_booking", "cut_off")[0] == ForAPerson("the reply stopped early: max_tokens")
 
