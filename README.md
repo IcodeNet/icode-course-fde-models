@@ -4,6 +4,10 @@ A call to a large hosted model takes five lines of Python, and it works in a dem
 
 **The goal:** call frontier models from Python the way production teams do, with the [Anthropic](https://github.com/anthropics/anthropic-sdk-python) and [OpenAI](https://github.com/openai/openai-python) SDKs: answers in a shape you can check, tools the model can ask your code to run, streamed replies, retries and timeouts inside a deadline, token and cost limits, and a switch of provider, through [LiteLLM](https://docs.litellm.ai/) or to a free local model with [Ollama](https://ollama.com/), that changes configuration and not code.
 
+**What we build:** step by step, the guest message assistant of the Acme Riverside Hotel: it reads a guest's message, sorts it and drafts a reply for the front desk to check. It is the first version of [hotels portfolio project 1, icode-hotel-guest-assistant](https://github.com/IcodeNet/icode-hotel-guest-assistant).
+
+**Why:** a front desk answers the same messages by hand at all hours, and a careless model call can leak guest data, make up facts or run up a bill. At the end you can show an employer or a customer model calls that are checked, kept inside a deadline and a budget, and tested offline.
+
 **Who it is for:** people who have finished [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python), course 1 of the track, or who already work the way it teaches (uv, ruff, mypy, Pydantic, tests with fakes, timeouts and retries, FastAPI). This course uses those conventions and links back to them rather than teaching them again.
 
 **Free and offline.** There is no account, no API key and no charge. In every test the model is played by recorded replies, replayed through a fake transport, so the tests run offline, give the same answer every time and cost nothing; CI never calls a provider. Trying a real model is optional: free with Ollama on your own computer, or with your own Anthropic or OpenAI key in a step marked **paid-optional**, read from the environment and never committed. Every example follows the Acme Riverside Hotel, part of acme-hotels, an invented hotel group: every guest, booking and message is made up. `npm run setup` installs the packages the lessons use into the course's own Python environment, at the versions pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.lock`](requirements.lock).
@@ -72,13 +76,13 @@ The # column is the step number that the workshop shows: the module, a dot, and 
 It is course 2 of the **forward deployed AI engineer** track. A forward deployed engineer works inside a customer's organisation: they find the problem, build a working AI system, take it into production and stay until the customer's team has adopted it.
 
 1. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python): the engineering under every AI system.
-2. **This course:** calling hosted models safely. Its capstone builds the first version of the hotel guest message assistant, a project in iCode's hotels portfolio.
-3. MCP servers and agent skills for customer systems (planned).
-4. Retrieval in the enterprise (planned).
-5. Eval gates and production monitoring (planned).
-6. Data pipelines for AI (planned).
-7. Ship it in the customer's environment (planned).
-8. The field engagement capstone (planned).
+2. **This course:** calling hosted models safely. Its capstone builds the first version of the hotel guest message assistant, [icode-hotel-guest-assistant](https://github.com/IcodeNet/icode-hotel-guest-assistant), a project in iCode's hotels portfolio.
+3. [MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents).
+4. [Retrieval in the enterprise](https://github.com/IcodeNet/icode-course-fde-retrieval).
+5. [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
+6. [Data pipelines for AI](https://github.com/IcodeNet/icode-course-fde-data).
+7. [Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship).
+8. [The field engagement capstone](https://github.com/IcodeNet/icode-course-fde-capstone).
 
 This course takes the prompt as given. [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) teaches how to write it, and [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents on the same ideas later on the path.
 

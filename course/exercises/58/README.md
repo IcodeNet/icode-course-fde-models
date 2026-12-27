@@ -26,7 +26,7 @@ A successful call is written with `log.info`, a failed one with `log.warning`, a
 
 **Never the error's message.** `str(error)` is not a fixed sentence: both SDKs build an error's message from the body of the reply (`_make_status_error_from_response` in anthropic 2.25.0 and openai 3.76.1), and a provider's error body can quote the request back, the guest's words with it. The recording `echoes_the_guest` is an invented 400 whose message does exactly that, and the tests check that none of it reaches the line. So the line keeps only fixed fields of the error: its class, `status_code`, and the `type` code from the body. That code is kept only when it is one of the twelve the pinned SDK names in `anthropic.types.shared.ErrorType` (`KNOWN_CODES`), and logged as `other` otherwise, so the field is safe by construction whatever a body holds; the invented recording `strange_code` puts guest words in it, and the tests check they never reach the line. A team that needs the full message to debug a failure looks the request up by its id, with the provider.
 
-**What it is for.** These lines are what Module 6 adds up into a cost ledger, and what a team reads first when the front desk says drafts are slow. Following one guest's conversation across many calls, with a trace, is the planned course 5's work.
+**What it is for.** These lines are what Module 6 adds up into a cost ledger, and what a team reads first when the front desk says drafts are slow. Following one guest's conversation across many calls, with a trace, is the work of [course 5, Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
 
 ## Check questions
 

@@ -3,7 +3,7 @@ invented: no network, no key, no cost.
 
 With the invented prices, Sonnet costs 6 credits per million input tokens, 7.5 per million written to the cache and 30
 per million output tokens, and Haiku 2, 2.5 and 10. A plan prices the input at the higher of the first two, so a request
-of 100 input tokens is planned at 0.00075 credits for Sonnet before any output.
+of 100 input tokens is budgeted at 0.00075 credits for Sonnet before any output.
 """
 
 import json
@@ -114,7 +114,7 @@ def test_a_budget_that_cannot_pay_for_a_useful_reply_refuses_and_says_which():
 
 
 def test_the_shortest_useful_reply_is_allowed_and_one_token_less_is_not():
-    # Haiku: 100 input tokens are planned at 0.00025, and LEAST_TOKENS output tokens cost 0.001.
+    # Haiku: 100 input tokens are budgeted at 0.00025, and LEAST_TOKENS output tokens cost 0.001.
     exactly = Budgets(per_call=Decimal("0.00125"))
     assert plan_call([], GUEST, TODAY, 100, exactly, PRICES) == Call(CHEAPER, LEAST_TOKENS)
     short = Budgets(per_call=Decimal("0.00124"))
@@ -122,14 +122,14 @@ def test_the_shortest_useful_reply_is_allowed_and_one_token_less_is_not():
 
 
 def test_a_bigger_request_leaves_less_for_the_reply():
-    # 400 input tokens are planned at 0.003 for Sonnet, leaving 66 output tokens, too few; Haiku pays for it all.
+    # 400 input tokens are budgeted at 0.003 for Sonnet, leaving 66 output tokens, too few; Haiku pays for it all.
     assert plan_call(spent_by(GUEST, "0.025"), GUEST, TODAY, 400, BUDGETS, PRICES) == Call(CHEAPER, MAX_TOKENS)
 
 
 # draft_within: decided before the call, recorded after it.
 
 
-def test_a_call_the_budget_allows_sends_the_planned_model_and_max_tokens_and_records_its_cost():
+def test_a_call_the_budget_allows_sends_the_chosen_model_and_max_tokens_and_records_its_cost():
     client, sent = recorded_client("answered_by_sonnet")
     spent = spent_by(GUEST, "0.025")
     assert draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES).startswith("Hello")  # type: ignore[union-attr]
@@ -170,7 +170,7 @@ def test_a_reply_that_is_not_a_draft_is_never_passed_off_as_one_and_is_still_pai
     assert spent == [Spend(GUEST, TODAY, Decimal("0.00075"))]  # 100 * 6 + 5 * 30 credits per million
 
 
-def test_a_reply_is_priced_by_the_model_it_names_not_the_one_planned():
+def test_a_reply_is_priced_by_the_model_it_names_not_the_one_in_the_plan():
     client, sent = recorded_client("answered_by_haiku")
     spent: list[Spend] = []
     draft_within(client, spent, GUEST, TODAY, "Hello", 100, BUDGETS, PRICES)

@@ -14,7 +14,7 @@ Step 7.1 gives the hotel one interface and two adapters, each with tests of its 
 
 **Nothing but our error.** `raises_kind` is the heart of the error rules: a call keeps the promise only if it raises a `DeskError` of the right kind. A call that returns, or raises anything else, an SDK error included, breaks it. That is how the contract catches the most common adapter mistake: a provider error that escapes.
 
-**Where the contract stops.** It checks behaviour that the recordings can show. It cannot show that a real model's answers are good, or that a provider's live API still sends what the recordings hold: a recorded reply tests the code, and a real model tests the prompt and the model (step 0.1). The planned course 5, on eval gates, measures the answers.
+**Where the contract stops.** It checks behaviour that the recordings can show. It cannot show that a real model's answers are good, or that a provider's live API still sends what the recordings hold: a recorded reply tests the code, and a real model tests the prompt and the model (step 0.1). [Course 5, Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals) measures the answers.
 
 ## Check questions
 
