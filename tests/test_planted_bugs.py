@@ -994,6 +994,223 @@ PLANTED = [
         "            if query.booking_id not in guest.booking_ids:\n"
         '                return failed(block, "that booking is not this guest\'s")\n',
     ),
+    (
+        "44",
+        "the provider's stream is left open after the screen goes away",
+        "    async with aclosing(pieces):\n"
+        "        async for piece in pieces:\n"
+        "            if await is_disconnected():\n"
+        "                return\n"
+        "            if isinstance(piece, End):\n"
+        '                yield sse("end", asdict(piece))\n'
+        "                return\n"
+        '            yield sse("delta", {"text": piece.text})',
+        "    async for piece in pieces:\n"
+        "        if await is_disconnected():\n"
+        "            return\n"
+        "        if isinstance(piece, End):\n"
+        '            yield sse("end", asdict(piece))\n'
+        "            return\n"
+        '        yield sse("delta", {"text": piece.text})',
+    ),
+    (
+        "44",
+        "the screen going away is never noticed",
+        "            if await is_disconnected():\n                return\n",
+        "",
+    ),
+    (
+        "44",
+        "the relay keeps reading after the screen has gone",
+        "            if await is_disconnected():\n                return\n",
+        "            if await is_disconnected():\n                continue\n",
+    ),
+    (
+        "44",
+        "pieces are read after the end",
+        '                yield sse("end", asdict(piece))\n                return\n',
+        '                yield sse("end", asdict(piece))\n',
+    ),
+    (
+        "44",
+        "the data line is not JSON",
+        'return f"event: {event}\\ndata: {json.dumps(data)}\\n\\n"',
+        'return f"event: {event}\\ndata: {data}\\n\\n"',
+    ),
+    (
+        "44",
+        "an event is not ended with a blank line",
+        'return f"event: {event}\\ndata: {json.dumps(data)}\\n\\n"',
+        'return f"event: {event}\\ndata: {json.dumps(data)}\\n"',
+    ),
+    (
+        "40",
+        "the output tokens are read from message_start only",
+        "            output_tokens = event.usage.output_tokens\n",
+        "",
+    ),
+    (
+        "40",
+        "an event the reader does not know is treated as text",
+        '        elif event.type == "message_stop":\n            complete = True\n',
+        '        elif event.type == "message_stop":\n'
+        "            complete = True\n"
+        '        elif hasattr(event, "delta"):\n'
+        '            screen.append(getattr(event.delta, "text", ""))\n'
+        '            text += getattr(event.delta, "text", "")\n',
+    ),
+    (
+        "40",
+        "a tool's JSON is shown on the screen",
+        "                tools[event.index] = (tool_id, name, partial + event.delta.partial_json)\n",
+        "                tools[event.index] = (tool_id, name, partial + event.delta.partial_json)\n"
+        "                screen.append(event.delta.partial_json)\n",
+    ),
+    (
+        "40",
+        "the cache tokens are left out of the input",
+        "                usage.input_tokens + (usage.cache_creation_input_tokens or 0) +"
+        " (usage.cache_read_input_tokens or 0)",
+        "                usage.input_tokens",
+    ),
+    (
+        "40",
+        "the input total at the end is ignored",
+        "            if event.usage.input_tokens is not None:\n"
+        "                input_tokens = event.usage.input_tokens\n",
+        "",
+    ),
+    (
+        "40",
+        "output tokens added instead of replaced",
+        "            output_tokens = event.usage.output_tokens\n",
+        "            output_tokens += event.usage.output_tokens\n",
+    ),
+    (
+        "40",
+        "finished without message_stop",
+        '        finished=complete and stop_reason == "end_turn",',
+        '        finished=stop_reason == "end_turn",',
+    ),
+    (
+        "40",
+        "the error event is not caught",
+        "    except anthropic.APIStatusError:\n",
+        "    except anthropic.APIConnectionError:\n",
+    ),
+    (
+        "40",
+        "the request is not streamed",
+        "        stream=True,\n",
+        "",
+    ),
+    (
+        "40",
+        "tool JSON parsed per piece",
+        "                tools[event.index] = (tool_id, name, partial + event.delta.partial_json)\n",
+        "                tools[event.index] = (tool_id, name, event.delta.partial_json)\n",
+    ),
+    (
+        "42",
+        "a failed stream is reported as complete",
+        '                yield End(False, f"failed: {response.error.code if response.error else'
+        " 'unknown'}\", *tokens)",
+        '                yield End(True, "completed", *tokens)',
+    ),
+    (
+        "42",
+        "an error event is ignored",
+        '        elif event.type == "error":\n'
+        "            yield End(False, f\"error: {event.code or 'unknown'}\", 0, 0)\n"
+        "            return\n",
+        "",
+    ),
+    (
+        "42",
+        "an incomplete stream is finished",
+        '                yield End(False, f"incomplete: {details.reason if details and'
+        " details.reason else 'unknown'}\", *tokens)",
+        '                yield End(True, "completed", *tokens)',
+    ),
+    (
+        "42",
+        "no end when the stream runs out",
+        '    yield End(False, "the stream ended without a final event", 0, 0)\n\n\ndef show',
+        "\n\ndef show",
+    ),
+    (
+        "42",
+        "show reads after the end",
+        "        if isinstance(piece, End):\n            return piece\n        screen.append(piece.text)",
+        "        if isinstance(piece, End):\n"
+        "            end = piece\n"
+        "            continue\n"
+        "        screen.append(piece.text)",
+    ),
+    (
+        "42",
+        "the stream is not ended at the first end",
+        '                yield End(True, "completed", *tokens)\n            elif',
+        '                yield End(True, "completed", *tokens)\n                continue\n            elif',
+    ),
+    (
+        "46",
+        "half a reply is saved as a finished draft",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError):\n        screen.append(NOTICE)\n",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError):\n"
+        "        drafts.append(Draft(text))\n"
+        "        screen.append(NOTICE)\n",
+    ),
+    (
+        "46",
+        "only the Anthropic SDK's connection error is caught",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError):",
+        "    except anthropic.APIConnectionError:",
+    ),
+    (
+        "46",
+        "the notice is not shown when the stream breaks",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError):\n        screen.append(NOTICE)\n",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError):\n",
+    ),
+    (
+        "46",
+        "the screen is cleared when the stream breaks",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError):\n        screen.append(NOTICE)\n",
+        "    except (anthropic.APIConnectionError, openai.APIConnectionError):\n"
+        "        screen.clear()\n"
+        "        screen.append(NOTICE)\n",
+    ),
+    (
+        "46",
+        "an unfinished reply is saved",
+        "            elif piece.finished and text.strip():",
+        "            elif text.strip():",
+    ),
+    (
+        "46",
+        "a reply of only spaces is saved",
+        "            elif piece.finished and text.strip():",
+        "            elif piece.finished and text:",
+    ),
+    (
+        "46",
+        "the draft is the last piece only",
+        "                text += piece.text\n",
+        "                text = piece.text\n",
+    ),
+    (
+        "46",
+        "the guest's draft text in the reason",
+        '        return ForAPerson(f"the stream broke after {len(text)} characters")',
+        '        return ForAPerson(f"the stream broke after {len(text)} characters: {text}")',
+    ),
+    (
+        "46",
+        "pieces that run out are saved",
+        '    screen.append(NOTICE)\n    return ForAPerson("the reply did not finish: no end")',
+        "    drafts.append(Draft(text))\n    return Draft(text)",
+    ),
 ]
 
 

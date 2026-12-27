@@ -1,5 +1,6 @@
 """The SDK behaviour that the lessons state, checked with the pinned SDKs and fake transports: no network, no key."""
 
+import asyncio
 import importlib
 import inspect
 import json
@@ -750,4 +751,204 @@ def test_the_openai_sdk_sends_function_tools_and_outputs_as_given():
     ],
 )
 def test_the_sdks_own_source_says_what_module_3_quotes(module, text):
+    assert text in inspect.getsource(importlib.import_module(module))
+
+
+# Module 4: what the lessons state about streams, read from anthropic 2.25.0, openai 3.76.1 and fastapi 0.168.5.
+
+
+def wire_events(events):
+    return b"".join(f"event: {name}\ndata: {json.dumps(data)}\n\n".encode() for name, data in events)
+
+
+MESSAGE_START = {
+    "type": "message_start",
+    "message": {
+        **ANTHROPIC_REPLY,
+        "content": [],
+        "stop_reason": None,
+        "usage": {"input_tokens": 12, "output_tokens": 1},
+    },
+}
+TEXT_EVENTS = [
+    ("message_start", MESSAGE_START),
+    ("ping", {"type": "ping"}),
+    ("content_block_start", {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}),
+    ("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Hi"}}),
+]
+
+
+def streaming_anthropic(body, sent, retries=2):
+    def answer(request):
+        sent.append(request)
+        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, content=body)
+
+    return anthropic.Anthropic(
+        api_key="test-key-not-real",
+        http_client=httpx2.Client(transport=httpx2.MockTransport(answer)),
+        max_retries=retries,
+    )
+
+
+def streaming_openai(stream, sent, retries=2):
+    def answer(request):
+        sent.append(request)
+        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, stream=stream)
+
+    return openai.OpenAI(
+        api_key="test-key-not-real",
+        http_client=httpx2.Client(transport=httpx2.MockTransport(answer)),
+        max_retries=retries,
+    )
+
+
+def test_the_anthropic_sdk_drops_ping_events_and_yields_six_kinds_of_event():
+    ending = [
+        ("content_block_stop", {"type": "content_block_stop", "index": 0}),
+        (
+            "message_delta",
+            {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 5}},
+        ),
+        ("message_stop", {"type": "message_stop"}),
+    ]
+    sent = []
+    events = streaming_anthropic(wire_events(TEXT_EVENTS + ending), sent).messages.create(
+        model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}], stream=True
+    )
+    assert [event.type for event in events] == [
+        "message_start",
+        "content_block_start",
+        "content_block_delta",
+        "content_block_stop",
+        "message_delta",
+        "message_stop",
+    ]
+    union = typing.get_args(typing.get_args(anthropic.types.RawMessageStreamEvent)[0])
+    assert len(union) == 6
+
+
+def test_an_error_event_makes_the_anthropic_sdk_raise_an_api_status_error_with_no_retry():
+    error = ("error", {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}})
+    sent = []
+    events = streaming_anthropic(wire_events([*TEXT_EVENTS, error]), sent).messages.create(
+        model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}], stream=True
+    )
+    seen = []
+    with pytest.raises(anthropic.APIStatusError) as raised:
+        for event in events:
+            seen.append(event.type)
+    assert seen == ["message_start", "content_block_start", "content_block_delta"]
+    assert (raised.value.status_code, raised.value.body["error"]["type"], len(sent)) == (200, "overloaded_error", 1)
+
+
+def test_the_openai_sdk_passes_an_error_event_on_without_raising():
+    events = [
+        (
+            "response.created",
+            {
+                "type": "response.created",
+                "sequence_number": 0,
+                "response": {
+                    **OPENAI_REPLY,
+                    "status": "in_progress",
+                    "parallel_tool_calls": True,
+                    "tool_choice": "auto",
+                    "tools": [],
+                },
+            },
+        ),
+        (
+            "error",
+            {"type": "error", "sequence_number": 1, "code": "server_error", "message": "Recorded.", "param": None},
+        ),
+    ]
+    sent = []
+    stream = httpx2.ByteStream(wire_events(events))
+    got = list(streaming_openai(stream, sent).responses.create(model="m", input="Hi", stream=True))
+    assert [event.type for event in got] == ["response.created", "error"]
+    assert got[1].code == "server_error"
+
+
+def test_a_responses_stream_that_breaks_raises_a_connection_error_and_is_not_sent_again():
+    created = {
+        "type": "response.created",
+        "sequence_number": 0,
+        "response": {
+            **OPENAI_REPLY,
+            "status": "in_progress",
+            "parallel_tool_calls": True,
+            "tool_choice": "auto",
+            "tools": [],
+        },
+    }
+    delta = {
+        "type": "response.output_text.delta",
+        "sequence_number": 1,
+        "item_id": "msg_acme_test",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": "Hi",
+        "logprobs": [],
+    }
+
+    class Breaks(httpx2.SyncByteStream):
+        def __iter__(self):
+            yield wire_events([("response.created", created), ("response.output_text.delta", delta)])
+            raise httpx2.ReadError("connection lost")
+
+    sent, seen = [], []
+    with pytest.raises(openai.APIConnectionError):
+        for event in streaming_openai(Breaks(), sent).responses.create(model="m", input="Hi", stream=True):
+            seen.append(event.type)
+    assert (seen, len(sent)) == (["response.created", "response.output_text.delta"], 1)
+
+
+def test_async_with_on_an_async_stream_closes_the_connection():
+    closed = []
+
+    class Body(httpx2.AsyncByteStream):
+        async def __aiter__(self):
+            yield wire_events(TEXT_EVENTS)
+
+        async def aclose(self):
+            closed.append(True)
+
+    async def run():
+        transport = httpx2.MockTransport(
+            lambda request: httpx2.Response(200, headers={"content-type": "text/event-stream"}, stream=Body())
+        )
+        client = anthropic.AsyncAnthropic(
+            api_key="test-key-not-real", http_client=httpx2.AsyncClient(transport=transport), max_retries=0
+        )
+        stream = await client.messages.create(
+            model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}], stream=True
+        )
+        async with stream:
+            async for _ in stream:
+                break
+        return list(closed)
+
+    assert asyncio.run(run()) == [True]
+
+
+@pytest.mark.parametrize(
+    ("module", "text"),
+    [
+        # Step 4.1: usage in message_delta is a running total, and a tool's input arrives as partial JSON.
+        ("anthropic.types.message_delta_usage", "The cumulative number of output tokens which were used."),
+        ("anthropic.lib.streaming._messages", "Usage counts on a message_delta are cumulative totals"),
+        ("anthropic.types.input_json_delta", "partial_json: str"),
+        ("anthropic._streaming", 'if sse.event == "ping":\n                    continue'),
+        # Step 4.2: the lifecycle events of a Responses API stream.
+        ("openai.types.responses.response_completed_event", "Emitted when the model response is complete."),
+        ("openai.types.responses.response_incomplete_event", "emitted when a response finishes as incomplete"),
+        ("openai.types.responses.response_failed_event", "An event that is emitted when a response fails."),
+        ("openai.types.responses.response_text_delta_event", "Emitted when there is an additional text delta."),
+        ("openai.types.responses.response_error_event", "Emitted when an error occurs."),
+        # Step 4.3: FastAPI's own server-sent events response, which the step does not use.
+        ("fastapi.sse", 'media_type = "text/event-stream"'),
+        ("starlette.requests", "# If message isn't immediately available, move on"),
+    ],
+)
+def test_the_sdks_own_source_says_what_module_4_quotes(module, text):
     assert text in inspect.getsource(importlib.import_module(module))

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import anthropic
 import openai
+import pydantic
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -230,6 +231,42 @@ def test_only_a_step_marked_paid_optional_can_reach_a_provider():
             assert reads_credentials(source) or clients_that_can_find_real_credentials(source), step
 
 
+ANTHROPIC_EVENT = pydantic.TypeAdapter(anthropic.types.RawMessageStreamEvent)
+OPENAI_EVENT = pydantic.TypeAdapter(openai.types.responses.ResponseStreamEvent)
+
+
+def check_stream(step, name, reply):
+    """A recorded stream: each event in the shape its SDK reads, with synthetic ids and no credential in its headers.
+
+    A `ping` and an Anthropic `error` event are what the API writes on the wire; the Anthropic SDK drops the first and
+    raises on the second, so they are checked by hand. `breaks_after`, when given, is how many events reach the client
+    before the connection is lost.
+    """
+    assert reply["status"] == 200 and reply["headers"]["content-type"] == "text/event-stream", f"{step}: {name}"
+    assert not {"authorization", "x-api-key"} & {key.lower() for key in reply["headers"]}
+    for header in ("request-id", "x-request-id"):
+        if header in reply["headers"]:
+            assert reply["headers"][header].startswith("req_acme_"), f"{step}: {name} {header}"
+    for event in reply["events"]:
+        data = event["data"]
+        assert event["event"] == data["type"], f"{step}: {name} names its event twice, differently"
+        if data["type"] == "ping":
+            continue
+        if data["type"] == "error" and "error" in data:
+            assert data["error"]["type"], f"{step}: {name}"
+        elif data["type"].startswith("response.") or data["type"] == "error":
+            parsed = OPENAI_EVENT.validate_python(data)
+            response = getattr(parsed, "response", None)
+            if response is not None:
+                assert response.id.startswith("resp_acme_"), f"{step}: {name} uses a synthetic id"
+        else:
+            parsed = ANTHROPIC_EVENT.validate_python(data)
+            if parsed.type == "message_start":
+                assert parsed.message.id.startswith("msg_acme_"), f"{step}: {name} uses a synthetic id"
+    if "breaks_after" in reply:
+        assert 0 < reply["breaks_after"] < len(reply["events"]), f"{step}: {name}"
+
+
 @pytest.mark.parametrize(
     "step", [step for step in HANDS_ON if (EXERCISES / step / "problem" / "recorded.json").exists()]
 )
@@ -238,6 +275,9 @@ def test_every_recorded_reply_has_the_shape_the_sdk_reads(step):
     # Each file says what it holds: invented replies, in the provider's shape, never a real model's words.
     assert "Invented" in recorded.pop("_about", ""), f"{step}: recorded.json has no _about note"
     for name, reply in recorded.items():
+        if "events" in reply:
+            check_stream(step, name, reply)
+            continue
         body = reply["body"]
         if reply["status"] == 200 and body.get("object") == "response":
             openai.types.responses.Response.model_validate(body, strict=False)

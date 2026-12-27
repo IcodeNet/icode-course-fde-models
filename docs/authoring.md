@@ -48,8 +48,13 @@ Every folder ID this course uses, with its learner number. Add a line when a ste
 | `34` | 3.3 | Tool input and tool results are untrusted |
 | `36` | 3.4 | A bounded loop |
 | `39` | 3.5 | Recap: what we learned (Module 3) |
+| `40` | 4.1 | Server-sent events from the Messages API |
+| `42` | 4.2 | Streaming events from the Responses API |
+| `44` | 4.3 | A stream through a FastAPI service |
+| `46` | 4.4 | A stream that breaks |
+| `49` | 4.5 | Recap: what we learned (Module 4) |
 
-The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37` and `38` leave room for a step added to Modules 0 to 3 later. [The course plan](course-plan.md) gives the planned IDs of Modules 4 to 8; they are reserved here as each module is written.
+The free IDs `03`–`08`, `11`, `13`, `15`, `17`, `18`, `21`, `23`, `25`, `27`, `28`, `31`, `33`, `35`, `37`, `38`, `41`, `43`, `45`, `47` and `48` leave room for a step added to Modules 0 to 4 later. [The course plan](course-plan.md) gives the planned IDs of Modules 5 to 8; they are reserved here as each module is written.
 
 ## Plan the course
 

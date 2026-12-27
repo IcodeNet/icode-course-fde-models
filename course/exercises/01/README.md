@@ -22,7 +22,7 @@ Module 7   switching providers: an interface of our own, LiteLLM and Ollama
 Module 8   capstone (advanced): the acme-hotels guest message assistant
 ```
 
-Modules 0 to 3 are written. Modules 4 to 8 are planned in the course plan, `docs/course-plan.md` in [the course's repository](https://github.com/IcodeNet/icode-course-fde-models). Each module starts with what the module before it leaves unsolved.
+Modules 0 to 4 are written. Modules 5 to 8 are planned in the course plan, `docs/course-plan.md` in [the course's repository](https://github.com/IcodeNet/icode-course-fde-models). Each module starts with what the module before it leaves unsolved.
 
 **New to Icode Workshop?** Watch how it works before you go on: the [short video](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-90s.mp4) (1 minute 24 seconds) or the [full tour](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-3min.mp4) (3 minutes 20 seconds). Both show how to read a lesson, run the tests, reset your code and compare it with the solution. They are filmed in another iCode course, so the lessons look different and the buttons are the same. The voice is AI-generated, and [captions](https://github.com/IcodeNet/Icode-workshop/tree/main/docs/video) are available.
 
@@ -56,7 +56,7 @@ How they differ:
 | Course | What it adds | Status |
 |---|---|---|
 | 1. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python) | Projects, checks, validation, tests, calls to other systems and a service | Written |
-| **2. Calling frontier models in production (this course)** | Calling hosted models safely: shapes, tools, streams, failures, cost and a switch of provider | Modules 0 to 3 written |
+| **2. Calling frontier models in production (this course)** | Calling hosted models safely: shapes, tools, streams, failures, cost and a switch of provider | Modules 0 to 4 written |
 | 3. MCP servers and agent skills for customer systems | Giving agents safe access to a customer's systems | Planned |
 | 4. Retrieval in the enterprise | Finding the right passage in a customer's own documents | Planned |
 | 5. Eval gates and production monitoring | Measuring an AI system before release, and watching it after | Planned |

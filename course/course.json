@@ -169,6 +169,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "module-04-streaming",
+      "title": "Module 4 · Streaming",
+      "exercises": [
+        {
+          "id": "messages-stream",
+          "title": "Server-sent events from the Messages API",
+          "steps": [
+            "40"
+          ]
+        },
+        {
+          "id": "responses-stream",
+          "title": "Streaming events from the Responses API",
+          "steps": [
+            "42"
+          ]
+        },
+        {
+          "id": "service-stream",
+          "title": "A stream through a FastAPI service",
+          "steps": [
+            "44"
+          ]
+        },
+        {
+          "id": "broken-stream",
+          "title": "A stream that breaks",
+          "steps": [
+            "46"
+          ]
+        },
+        {
+          "id": "module-04-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "49"
+          ]
+        }
+      ]
     }
   ]
 }

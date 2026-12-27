@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A stream through a FastAPI service",
+  "description": "Pass a draft from the async SDK clients to the synthetic Acme Riverside Hotel's front desk screen as server-sent events, through a FastAPI service, and close the model's stream at once when the screen goes away, played by recorded streams on an httpx2.AsyncClient.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement sse and relay in main.py, then run the tests."
+}

@@ -1,6 +1,6 @@
 # Course plan: Calling frontier models in production
 
-Course 2 of the forward deployed AI engineer track, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop). It follows the shape of the worked examples in [AGENTS.md](../AGENTS.md#plan-a-course-from-these-examples) and the course 1 plan, [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python/blob/main/docs/course-plan.md). Modules 0 to 3 are written; Modules 4 to 8 follow this plan.
+Course 2 of the forward deployed AI engineer track, in [Icode Workshop](https://github.com/IcodeNet/Icode-workshop). It follows the shape of the worked examples in [AGENTS.md](../AGENTS.md#plan-a-course-from-these-examples) and the course 1 plan, [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python/blob/main/docs/course-plan.md). Modules 0 to 4 are written; Modules 5 to 8 follow this plan.
 
 Every example follows the Acme Riverside Hotel, part of acme-hotels, the invented hotel group of course 1. Every guest, booking, message and price is made up.
 
@@ -47,7 +47,7 @@ Prompting itself is taught in [Prompt engineering with local models](https://git
 ## How it runs: £0, offline by default
 
 - **Every test plays the model.** Lessons replay recorded replies (`recorded.json` beside `main.py`) or build replies in the test, through `httpx2.MockTransport`. Both SDKs are built on [httpx2](https://github.com/pydantic/httpx2), so the fake comes from `httpx2`: the Anthropic SDK refuses an `httpx` client, and RESPX, which patches `httpx`, does not see the SDKs' requests ([Anthropic SDK MIGRATION.md](https://github.com/anthropics/anthropic-sdk-python/blob/main/MIGRATION.md), [OpenAI SDK httpx2.md](https://github.com/openai/openai-python/blob/main/httpx2.md)). The Ollama Python client is built on `httpx`, so its fakes use `httpx.MockTransport` (Module 7). LiteLLM's tests use its own `mock_response` argument (Module 7).
-- **Trying a real model is optional, and free by default.** [Ollama](https://ollama.com/download) runs llama3.2 on the learner's computer (`npm run local-model`, copied from the prompt engineering course). Ollama also answers the Anthropic Messages API and the OpenAI API on the same port ([Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility), [OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility)), so a lesson's own SDK code can point at it with a `base_url`. Module 1 relies on plain text replies only, through both endpoints (step 1.3). Which other features each compatible endpoint supports is **to check** in the module that first relies on it: streaming events in Module 4, and structured output and tool use in Module 7 (step 7.4). Modules 2 and 3 send no structured-output or tool request to Ollama: their lessons say only that an endpoint which does not enforce the schema or `tool_choice` can send a reply that breaks it, and their code refuses such a reply.
+- **Trying a real model is optional, and free by default.** [Ollama](https://ollama.com/download) runs llama3.2 on the learner's computer (`npm run local-model`, copied from the prompt engineering course). Ollama also answers the Anthropic Messages API and the OpenAI API on the same port ([Anthropic compatibility](https://docs.ollama.com/api/anthropic-compatibility), [OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility)), so a lesson's own SDK code can point at it with a `base_url`. Module 1 relies on plain text replies only, through both endpoints (step 1.3). Which other features each compatible endpoint supports is **to check** in the module that first relies on it: structured output, tool use and streaming events in Module 7 (step 7.4). Modules 2 to 4 send no structured-output, tool or streaming request to Ollama: their lessons say only that an endpoint which does not enforce the schema or `tool_choice` can send a reply that breaks it, and their code refuses such a reply.
 - **A paid key is an extra.** A step that can use one declares `"cost": {"kind": "paid-optional", ...}` in `lab.json`, reads the key from `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, says what a call costs, and its tests pass without the key. No key is ever committed; `.env` is ignored by git.
 - **CI never calls a provider.** It has no key and no Ollama.
 - **What leaves the hotel.** Every request sends the guest's message, and whatever the code adds, to the provider. Step 1.1 keeps it to what the answer needs (no full booking record, no card details), step 5.6 keeps guest text out of logs, and recorded replies are scrubbed (step 1.3). How long each provider keeps requests, and where the data is processed, are named in step 1.1 and taught in the planned course 7.
@@ -109,19 +109,19 @@ Module 2's answers come only from what the model already has. Here the model ask
 
 Agents built on tools, and MCP servers that expose a customer's systems as tools, are the work of [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) and the planned course 3; this module stops at one bounded loop.
 
-### Module 4 · Streaming
+### Module 4 · Streaming (written)
 
 A twenty-second reply looks broken to the person waiting. This module shows the reply as it is written, and deals with a stream that breaks halfway.
 
 | Step | ID | Title | Goal | Libraries | Planted bugs |
 |---|---|---|---|---|---|
-| 4.1 | `40` | Server-sent events from the Messages API | `message_start`, `content_block_start`, `content_block_delta` (text and `input_json_delta`), `content_block_stop`, `message_delta` (the final `stop_reason` and `usage`), `message_stop`, `ping` and `error`, replayed from a recorded stream | anthropic, httpx2 | Usage read from `message_start` only; `ping` treated as text |
-| 4.2 | `42` | Streaming events from the Responses API | `response.created`, `response.output_text.delta`, `response.completed`, `response.incomplete` and `response.failed`; one stream type of our own for both | openai | A failed stream reported as complete |
-| 4.3 | `44` | A stream through a FastAPI service | The async clients, `AsyncAnthropic` and `AsyncOpenAI`, faked with `httpx2.MockTransport` on an `httpx2.AsyncClient`, inside course 1's async service; passing the deltas to the front desk's screen as server-sent events; stopping the model's stream when the browser goes away | anthropic, openai, fastapi | The provider's stream left open after the client disconnects |
-| 4.4 | `46` | A stream that breaks | A connection lost mid-stream raises `APIConnectionError`, and the SDK does not send the request again (shown for anthropic 2.25.0 in `tests/test_sdks.py`; the same for openai is **to check**); what the guest's screen shows, and what is saved | anthropic, openai | Half a reply saved as a finished draft |
+| 4.1 | `40` | Server-sent events from the Messages API | `message_start`, `content_block_start`, `content_block_delta` (text and `input_json_delta`), `content_block_stop`, `message_delta` (the final `stop_reason` and the running total of `usage`), `message_stop`, replayed from a recorded stream; `ping`, which the SDK drops, and `error`, on which it raises `APIStatusError` | anthropic, httpx2 | Usage read from `message_start` only, added instead of replaced, or without the cache or the later input total; an event the reader does not know (such as `ping`) treated as text; a tool's JSON shown or read per piece; finished without `message_stop`; the error event not caught; the request not streamed |
+| 4.2 | `42` | Streaming events from the Responses API | `response.output_text.delta`, `response.completed`, `response.incomplete`, `response.failed` and the `error` event, which the SDK passes on without raising; one stream type of our own for both, `Delta` pieces and exactly one `End` | openai | A failed stream reported as complete; an incomplete one as finished; the error event ignored; no `End` when the stream runs out; reading past the first `End` |
+| 4.3 | `44` | A stream through a FastAPI service | The async clients, `AsyncAnthropic` and `AsyncOpenAI`, faked with `httpx2.MockTransport` on an `httpx2.AsyncClient`; the deltas passed to the front desk's screen as server-sent events through a FastAPI route with Starlette's `StreamingResponse`; a disconnect noticed before each piece, and the provider's stream closed at once with `aclosing` and `async with` | anthropic, openai, fastapi | The provider's stream left open after the client disconnects; the disconnect never noticed, or noticed and ignored; pieces read after the end; data not sent as JSON, or an event not ended with a blank line |
+| 4.4 | `46` | A stream that breaks | A connection lost mid-stream raises `APIConnectionError`, and neither SDK sends the request again (shown for anthropic 2.25.0 and openai 3.76.1 in `tests/test_sdks.py`); the screen keeps what arrived with a notice, and only a finished draft with text is saved | anthropic, openai | Half a reply saved as a finished draft; only one SDK's error caught; the notice not shown; the screen cleared; an unfinished or blank reply saved; the draft as its last piece only; the draft's text in the reason; pieces with no end saved |
 | 4.5 | `49` | Recap: what we learned | | | |
 
-The event names are taken from the pinned SDKs' types; their exact order in the current API version is **to check** against the providers' streaming guides when the module is written.
+The event names are taken from the pinned SDKs' types. Their exact order in the current API version is **open**: the recordings use the order the SDKs' own readers handle, and the code depends on it only for the stop reason in `message_delta` and the final event of a Responses API stream (see Module 4's items to check).
 
 ### Module 5 · Failures: retries, timeouts, a deadline and a fallback
 
@@ -226,7 +226,8 @@ Pinned exactly in `pyproject.toml` and `requirements.lock`, as course 1 does. Th
 | packaging | 26.4 | Module 0 | [PyPI](https://pypi.org/project/packaging/26.4/) |
 | pytest, uv, ruff, mypy | 9.2.0, 0.14.0, 0.17.8, 2.5.0 | Module 0, as course 1 | course 1's [pyproject.toml](https://github.com/IcodeNet/icode-course-fde-python/blob/main/pyproject.toml) |
 | tenacity | 9.2.1 | Module 5 | [PyPI](https://pypi.org/project/tenacity/9.2.1/) |
-| fastapi, uvicorn | 0.168.5, 0.58.0 | Module 4 | course 1's pins |
+| fastapi | 0.168.5 (with starlette 1.11.2 from the lock) | Module 4 | course 1's pins |
+| uvicorn | 0.58.0 | when a step runs the service on a port | course 1's pins |
 | pydantic-settings | 2.16.4 | Module 5 | course 1's pins |
 | structlog | 26.1.0 | Module 5 | course 1's pins |
 | litellm | 1.115.1 (25 Dec 2026) | Module 7 | [PyPI](https://pypi.org/project/litellm/1.115.1/) |
@@ -263,7 +264,7 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 
 **Module 1's items to check, and their state.**
 
-- Ollama's compatible endpoints: resolved for Module 1, which relies on plain text replies only; the other features are checked in the modules named above (Modules 4 and 7).
+- Ollama's compatible endpoints: resolved for Module 1, which relies on plain text replies only; the other features are checked in the modules named above (Module 7).
 - The `2026-10-21` migration guide: resolved for Module 1 from the pinned SDK (above); open for any later module that relies on another change.
 - Current models and prices for step 1.3's paid recording: **open**, with the reason above. Web pages were not read for this PR (no page fetches, only search result titles), so the lesson states no price or model claim beyond the SDKs' own names.
 - How long Anthropic keeps a request: **open**. Step 1.1 names where it is decided (the provider's terms and the organisation's data settings) and states no period; the planned course 7 covers it.
@@ -297,6 +298,21 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 
 - Whether Ollama's compatible endpoints support tool use: moved to Module 7 (step 7.4). Module 3 sends no tool request to Ollama and has no paid-optional step.
 - What the providers' tool-use guides say beyond the SDKs (for example, where in a user turn tool results must go): **open**. No web page was fetched for this PR; the lessons state only what the SDKs say, and the code always answers every tool call, in order, in one user turn.
+
+**Module 4's facts**, from anthropic 2.25.0, openai 3.76.1, fastapi 0.168.5 and starlette 1.11.2 (wheels from `pip download --no-deps`, read with `python -I`), each tested in `tests/test_sdks.py` or quoted there from the installed package's source:
+
+- `RawMessageStreamEvent` has six kinds; the Anthropic SDK drops `ping` events (`_streaming.py`) and raises `APIStatusError` on an `error` event, with the stream's own HTTP status (200), and sends nothing again.
+- `message_delta`'s `output_tokens` is "The cumulative number of output tokens which were used", and the SDK's own reader replaces rather than adds ("Usage counts on a message_delta are cumulative totals"); `input_json_delta` carries `partial_json`, a string.
+- The Responses API's lifecycle events are described in their own types; the OpenAI SDK passes an `error` event on without raising.
+- A stream that loses its connection raises `APIConnectionError` with both SDKs, and neither sends the request again, even with retries on; for openai this resolves the item that Module 4 had **to check**.
+- `async with` on an async stream closes the connection; FastAPI has its own `EventSourceResponse` (`fastapi/sse.py`), which step 4.3 does not use; Starlette's `Request.is_disconnected` reads a disconnect without waiting.
+
+**Module 4's items to check, and their state.**
+
+- Whether the openai SDK sends a broken stream again: resolved, it does not (above).
+- The exact order of the events in the current API versions, against the providers' streaming guides: **open**. No web page was fetched for this PR; the code depends on the order only as said above.
+- Whether Ollama's compatible endpoints stream the same events: moved to Module 7 (step 7.4). Module 4 sends no streaming request to Ollama.
+- How much a provider charges for a stream closed before it ends: **open**, and stated nowhere as fact; step 4.3 says it is the provider's to say, and Module 6 counts tokens from what the code receives.
 
 ## Departures from fde-track.md
 

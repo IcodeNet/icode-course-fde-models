@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "A stream that breaks",
+  "description": "Lose the connection halfway through a stream from either SDK: the SDK raises APIConnectionError and sends nothing again, the synthetic Acme Riverside Hotel's front desk screen keeps what arrived and says the draft was cut off, and only a finished draft is ever saved, played by recorded streams that break on purpose.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement stream_draft in main.py, then run the tests."
+}
