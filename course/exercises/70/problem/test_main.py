@@ -157,6 +157,7 @@ def test_a_draft_with_no_text_is_a_bad_reply(make, name):
     ("make", "name", "kind"),
     [
         (anthropic_desk, "anthropic_overloaded_midway", "unavailable"),
+        (openai_desk, "openai_failed_midway", "unavailable"),
         (openai_desk, "openai_streamed_refusal", "refused"),
     ],
 )
@@ -172,3 +173,10 @@ def test_the_triage_asks_for_the_schema_the_sdk_would_send():
     desk.triage(TEXT)
     sent_format = json.loads(sent[0].content)["output_config"]["format"]
     assert sent_format == {"type": "json_schema", "schema": anthropic.transform_schema(Triage)}
+
+
+def test_the_given_rule_keeps_module_5s_statuses():
+    from main import kind_of_status
+
+    assert [kind_of_status(status) for status in (408, 409, 429, 500, 503, 529)] == ["unavailable"] * 6
+    assert [kind_of_status(status) for status in (400, 401, 403, 404)] == ["rejected"] * 4

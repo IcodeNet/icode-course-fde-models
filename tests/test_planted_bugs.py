@@ -2091,6 +2091,12 @@ PLANTED = [
         "    if False:\n        raise DeskError(",
     ),
     (
+        "70",
+        "a failed OpenAI stream on the provider's side called a bad reply",
+        "                    if failure is not None and failure.code in BUSY_CODES:",
+        "                    if False:",
+    ),
+    (
         "72",
         "an adapter that passes only its own tests",
         '    if any(part.type == "refusal" for item in response.output if item.type == "message"'
@@ -2135,6 +2141,24 @@ PLANTED = [
         "a factory that cannot build the desk stops the contract",
         "    try:\n        desk = make(RULES[rule])\n",
         "    desk = make(RULES[rule])\n    try:\n",
+    ),
+    (
+        "72",
+        "a subclass of Draft accepted",
+        "                type(draft) is Draft\n",
+        "                isinstance(draft, Draft)\n",
+    ),
+    (
+        "72",
+        "the draft's author not compared",
+        "                and (draft.provider, draft.model) == (desk.provider, desk.model)\n",
+        "",
+    ),
+    (
+        "72",
+        "an empty stream accepted",
+        '            return all(type(piece) is str for piece in pieces) and bool("".join(pieces))',
+        "            return all(type(piece) is str for piece in pieces)",
     ),
     (
         "74",
@@ -2189,6 +2213,31 @@ PLANTED = [
         "        return Draft(text, self.provider, self.model)",
     ),
     (
+        "74",
+        "LiteLLM's catch-all error escapes the adapter",
+        "    except openai.APIError as error:\n        status =",
+        "    except ZeroDivisionError as error:\n        status =",
+    ),
+    (
+        "74",
+        "a chunk with no choice breaks the stream",
+        "                if not chunk.choices:  # a chunk can carry only usage, with no choice\n"
+        "                    continue\n",
+        "",
+    ),
+    (
+        "74",
+        "the triage's schema not sent",
+        "                response_format=Triage,\n",
+        "",
+    ),
+    (
+        "74",
+        "the triage sent with no limit on its reply",
+        "                max_tokens=MAX_TOKENS,\n                response_format=Triage,",
+        "                response_format=Triage,",
+    ),
+    (
         "76",
         "a local model trusted to keep a schema without validation",
         '            return Triage.model_validate_json(response.message.content or "")',
@@ -2225,6 +2274,18 @@ PLANTED = [
         '            raise DeskError("bad_reply", self.provider, "the reply holds no draft")\n'
         "        return Draft(text, self.provider, self.model)",
         "        return Draft(text, self.provider, self.model)",
+    ),
+    (
+        "76",
+        "a stream that cannot reach Ollama escapes the adapter",
+        "    except (ConnectionError, httpx.TransportError) as error:",
+        "    except ConnectionError as error:",
+    ),
+    (
+        "76",
+        "the draft sent with no limit on its reply",
+        '                model=self.model, messages=self.messages(text), options={"num_predict": MAX_TOKENS}\n',
+        "                model=self.model, messages=self.messages(text)\n",
     ),
 ]
 

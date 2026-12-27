@@ -119,13 +119,15 @@ def recorded_ollama(*names: str) -> tuple[ollama.Client, list[httpx.Request]]:
 def ollama_errors(provider: str) -> Iterator[None]:
     """Turn the Ollama client's errors into DeskError. Given: nothing to write.
 
-    It raises the built-in ConnectionError when Ollama is not running, and `ollama.ResponseError`, with the HTTP
-    status, when it answers with an error (and a status of -1 for an error inside a stream).
+    Ollama 0.6.5's client turns a failed connection into the built-in ConnectionError only for a request that is not
+    a stream; a stream, a timeout or a broken reply raise httpx's own errors, all kinds of `httpx.TransportError`.
+    Both mean Ollama could not be reached or did not answer: "unavailable". It raises `ollama.ResponseError`, with
+    the HTTP status, when it answers with an error (and a status of -1 for an error inside a stream).
     """
     try:
         yield
-    except ConnectionError as error:
-        raise DeskError("unavailable", provider, "Ollama is not running") from error
+    except (ConnectionError, httpx.TransportError) as error:
+        raise DeskError("unavailable", provider, type(error).__name__) from error
     except ollama.ResponseError as error:
         raise DeskError(kind_of_status(error.status_code), provider, f"status {error.status_code}") from error
 

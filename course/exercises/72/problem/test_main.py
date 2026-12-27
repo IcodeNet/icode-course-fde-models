@@ -207,6 +207,46 @@ def test_the_contract_plays_each_rule_on_a_fresh_desk():
     assert OpenAIDesk(client, "gpt-6.2-sol").draft(TEXT).provider == "openai"
 
 
+class DraftOfAKind(Draft):
+    pass
+
+
+class DraftSubclass(AnthropicDesk):
+    def draft(self, text):
+        draft = super().draft(text)
+        return DraftOfAKind(draft.text, draft.provider, draft.model)
+
+
+class WrongProvider(OpenAIDesk):
+    def draft(self, text):
+        draft = super().draft(text)
+        return Draft(draft.text, "someone-else", draft.model)
+
+
+class WrongModel(AnthropicDesk):
+    def draft(self, text):
+        draft = super().draft(text)
+        return Draft(draft.text, draft.provider, "another-model")
+
+
+class StreamsNothing(OpenAIDesk):
+    def stream(self, text):
+        return iter([])
+
+
+@pytest.mark.parametrize(
+    ("make", "rule"),
+    [
+        (anthropic_as(DraftSubclass), "draft returns a Draft of plain text"),
+        (openai_as(WrongProvider), "draft returns a Draft of plain text"),
+        (anthropic_as(WrongModel), "draft returns a Draft of plain text"),
+        (openai_as(StreamsNothing), "stream yields plain text"),
+    ],
+)
+def test_a_draft_of_another_type_or_author_or_an_empty_stream_is_reported(make, rule):
+    assert rule in contract_failures(make)
+
+
 def test_a_factory_that_fails_to_build_the_desk_breaks_every_rule_and_the_check_does_not_crash():
     def make(name):
         raise RuntimeError("no such adapter")

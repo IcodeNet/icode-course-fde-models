@@ -6,6 +6,7 @@ import json
 import pytest
 
 from main import (
+    MAX_TOKENS,
     MODEL,
     OLLAMA_URL,
     RULES,
@@ -68,17 +69,39 @@ def test_ollamas_errors_and_cut_off_replies_are_our_error(name, kind):
         assert raised.value.kind == kind
 
 
-def test_ollama_not_running_is_unavailable():
+def refusing_client(error_class):
     import httpx
     import ollama
 
     def refuse(request):
-        raise httpx.ConnectError("connection refused", request=request)
+        raise error_class("recorded failure", request=request)
 
-    client = ollama.Client(host=OLLAMA_URL, transport=httpx.MockTransport(refuse))
-    with pytest.raises(DeskError) as raised:
-        OllamaDesk(client).draft(TEXT)
-    assert raised.value.kind == "unavailable"
+    return ollama.Client(host=OLLAMA_URL, transport=httpx.MockTransport(refuse))
+
+
+@pytest.mark.parametrize("method", ["triage", "draft", "stream"])
+@pytest.mark.parametrize("error_name", ["ConnectError", "ReadTimeout", "RemoteProtocolError"])
+def test_ollama_out_of_reach_is_unavailable_for_every_method(method, error_name):
+    import httpx
+
+    desk = OllamaDesk(refusing_client(getattr(httpx, error_name)))
+    try:
+        result = getattr(desk, method)(TEXT)
+        if method == "stream":
+            list(result)
+    except Exception as error:
+        raised = error
+    else:
+        pytest.fail("no error raised")
+    assert isinstance(raised, DeskError), f"{type(raised).__name__} left the adapter"
+    assert raised.kind == "unavailable"
+
+
+@pytest.mark.parametrize("method", ["triage", "draft"])
+def test_the_reply_is_limited_to_max_tokens(method):
+    ollama_desk, sent = desk("triaged" if method == "triage" else "drafted")
+    getattr(ollama_desk, method)(TEXT)
+    assert json.loads(sent[0].content).get("options") == {"num_predict": MAX_TOKENS}
 
 
 # Step 7.2's contract: kept, except where a local model has nothing to give.

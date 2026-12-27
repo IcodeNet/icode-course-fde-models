@@ -113,3 +113,67 @@ def test_the_mapping_works_on_its_own_and_keeps_the_cause():
 
 def test_litellm_keeps_every_rule_of_the_contract():
     assert contract_failures(litellm_scenario) == []
+
+
+@pytest.mark.parametrize(
+    ("error", "kind"),
+    [
+        (litellm.exceptions.APIError(status_code=500, message="m", llm_provider="anthropic", model="m"), "unavailable"),
+        (litellm.exceptions.APIError(status_code=400, message="m", llm_provider="anthropic", model="m"), "rejected"),
+        (
+            litellm.exceptions.APIResponseValidationError(message="m", llm_provider="anthropic", model="m"),
+            "unavailable",
+        ),
+        (litellm.exceptions.APIConnectionError(message="m", llm_provider="anthropic", model="m"), "unavailable"),
+        (litellm.exceptions.Timeout(message="m", llm_provider="anthropic", model="m"), "unavailable"),
+    ],
+)
+def test_litellms_catch_all_connection_and_timeout_errors_become_ours(error, kind):
+    for method in ("draft", "triage"):
+        try:
+            getattr(desk(error), method)(TEXT)
+        except Exception as raised_error:
+            raised = raised_error
+        else:
+            pytest.fail("no error raised")
+        assert isinstance(raised, DeskError), f"{type(raised).__name__} left the adapter"
+        assert raised.kind == kind
+
+
+def test_the_triage_sends_its_schema_and_both_methods_limit_the_reply(monkeypatch):
+    import main
+
+    calls = []
+    real = litellm.completion
+
+    def recording(**kwargs):
+        calls.append(kwargs)
+        return real(**kwargs)
+
+    monkeypatch.setattr(main.litellm, "completion", recording)
+    desk('{"intent": "parking", "urgent": true, "room_number": null}').triage(TEXT)
+    desk(REPLY).draft(TEXT)
+    assert calls[0].get("response_format") is Triage
+    assert [call.get("max_tokens") for call in calls] == [main.MAX_TOKENS, main.MAX_TOKENS]
+
+
+def test_a_stream_chunk_with_no_choice_is_skipped(monkeypatch):
+    import main
+
+    class Chunk:
+        def __init__(self, choices):
+            self.choices = choices
+
+    class Delta:
+        content = "Hello"
+
+    class Choice:
+        delta = Delta()
+        finish_reason = "stop"
+
+    monkeypatch.setattr(main.litellm, "completion", lambda **kwargs: iter([Chunk([]), Chunk([Choice()])]))
+    try:
+        pieces = list(desk(REPLY).stream(TEXT))
+    except IndexError:
+        pytest.fail("a chunk with no choice broke the stream")
+    assert pieces == ["Hello"]

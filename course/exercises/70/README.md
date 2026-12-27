@@ -8,13 +8,13 @@ Every step so far has written each idea twice, once per SDK: the Messages API an
 
 **An interface in the hotel's words.** `DeskModel` is a Python `Protocol`: a list of what the front desk needs, with no code of its own. It has three methods, `triage(text)`, `draft(text)` and `stream(text)`, and they return the hotel's own types: step 2.1's `Triage`, a `Draft` (the text, and which provider and model wrote it), and plain strings. Any class with those methods is a `DeskModel`; nothing has to inherit from it, so the type checker checks the fit and the code stays free of a shared base class. This is structural typing, from [PEP 544](https://peps.python.org/pep-0544/); here it draws the line between the hotel and the SDKs.
 
-**An adapter per provider.** `AnthropicDesk` and `OpenAIDesk` are **adapters**: each turns the interface into one SDK's calls, and turns the SDK's replies back into the hotel's types. Each one holds what earlier modules taught about its provider: `messages.parse` and `responses.parse` for the triage (steps 2.1 and 2.2), `stop_reason` and `status` for whether a reply is whole (step 2.3), the stream readers of Module 4. None of that is new here; what is new is where it lives. Outside the adapter, no `Message`, no `Response`, no `ParsedResponse` and no SDK error is ever seen.
+**An adapter per provider.** `AnthropicDesk` and `OpenAIDesk` are **adapters**: each turns the interface into one SDK's calls, and turns the SDK's replies back into the hotel's types. Each one holds what earlier modules taught about its provider: for the triage, Triage's schema sent as step 2.1's `messages.parse` sends it (here `messages.create` with `output_config` and `anthropic.transform_schema(Triage)`, so that `stop_reason` is read before the text) and step 2.2's `responses.parse`, `stop_reason` and `status` for whether a reply is whole (step 2.3), the stream readers of Module 4. None of that is new here; what is new is where it lives. Outside the adapter, no `Message`, no `Response`, no `ParsedResponse` and no SDK error is ever seen.
 
 **One error of our own.** An SDK error that leaves an adapter makes the caller import that SDK to catch it, and then the caller knows the provider again. So every failure becomes `DeskError`, with a `kind` that says what a person or the code can do about it:
 
 | `kind` | From | What helps |
 |---|---|---|
-| `unavailable` | a connection error; a status of 408, 409, 429 or 500 or more (step 5.2's rule) | another try, or another model (Module 5) |
+| `unavailable` | a connection error; a status of 408, 409, 429 or 500 or more (step 5.2's rule); inside a stream, an Anthropic error event of a busy or failed service, or an OpenAI `response.failed` with `server_error` or `rate_limit_exceeded` | another try, or another model (Module 5) |
 | `rejected` | any other status: a bad request, a wrong key | nothing at run time: a person fixes the request or the key |
 | `refused` | Anthropic's `stop_reason` `refusal`, or a `refusal` part in a Response | a person answers |
 | `bad_reply` | a reply cut off, not completed, or that does not fit `Triage` | a person answers, or one repair (step 2.3) |

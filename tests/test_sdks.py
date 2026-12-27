@@ -1507,3 +1507,20 @@ def test_the_ollama_client_is_built_on_httpx_and_takes_a_json_schema_as_its_form
     client = ollama.Client(host="http://127.0.0.1:11434", transport=classic.MockTransport(lambda r: None))
     assert isinstance(client._client, classic.Client)
     assert "format" in inspect.signature(ollama.Client.chat).parameters
+
+
+def test_litellms_catch_all_errors_have_no_status_class_and_some_of_its_exceptions_are_plain(litellm):
+    for error in (litellm.exceptions.APIError, litellm.exceptions.APIResponseValidationError):
+        assert issubclass(error, openai.APIError) and not issubclass(error, openai.APIStatusError), error
+    for error in (
+        litellm.exceptions.BudgetExceededError,
+        litellm.exceptions.GuardrailRaisedException,
+        litellm.exceptions.ModelNotMappedError,
+    ):
+        assert not issubclass(error, openai.OpenAIError), error
+
+
+def test_the_ollama_client_maps_a_failed_connection_only_outside_a_stream():
+    source = inspect.getsource(importlib.import_module("ollama._client"))
+    assert "    except httpx.ConnectError:\n      raise ConnectionError(CONNECTION_ERROR_MESSAGE) from None" in source
+    assert "          except httpx.HTTPStatusError as e:" in source  # the stream maps statuses, not connections

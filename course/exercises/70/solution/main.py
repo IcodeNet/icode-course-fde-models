@@ -132,6 +132,8 @@ def mapped_errors(provider: str) -> Iterator[None]:
 # The error types inside a stream that say the service is busy or failed, not that the request was wrong (the
 # Anthropic SDK raises an error event with the stream's own status, 200, so the status alone cannot tell).
 BUSY_TYPES = frozenset({"overloaded_error", "api_error", "rate_limit_error", "timeout_error"})
+# The same for a Responses API stream that fails: a failure on the provider's side, as Module 5 judges a 5xx or a 429.
+BUSY_CODES = frozenset({"server_error", "rate_limit_exceeded"})
 
 
 def kind_of_error(error: anthropic.APIStatusError | openai.APIStatusError) -> Kind:
@@ -269,7 +271,12 @@ class OpenAIDesk:
                 elif event.type == "response.completed":
                     end = event.type
                     check_response(self.provider, event.response)
-                elif event.type in ("response.incomplete", "response.failed", "error"):
+                elif event.type == "response.failed":
+                    end = event.type
+                    failure = event.response.error
+                    if failure is not None and failure.code in BUSY_CODES:
+                        raise DeskError("unavailable", self.provider, f"failed: {failure.code}")
+                elif event.type in ("response.incomplete", "error"):
                     end = event.type
         if end != "response.completed":
             raise DeskError("bad_reply", self.provider, f"stream ended with {end}")

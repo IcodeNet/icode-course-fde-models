@@ -113,6 +113,9 @@ def litellm_errors(provider: str) -> Iterator[None]:
     - A connection error or a timeout (`openai.APIConnectionError`, of which LiteLLM's are kinds): "unavailable".
     - Any other error with a status (`openai.APIStatusError`, of which LiteLLM's are kinds): kind_of_status.
     - Pydantic's ValidationError: "bad_reply".
+    - Any other error of the OpenAI SDK's kind (`openai.APIError`, which LiteLLM's catch-all APIError and its reply
+      validation errors are, with no status of their own sometimes): kind_of_status of its `status_code` when it has
+      one, otherwise "unavailable".
     The detail is the error's class name; the original error stays as the cause.
     """
     raise NotImplementedError("Not implemented: litellm_errors")
@@ -163,6 +166,8 @@ class LiteLLMDesk:
                 **self.extra,
             )
             for chunk in chunks:
+                if not chunk.choices:  # a chunk can carry only usage, with no choice
+                    continue
                 choice = chunk.choices[0]
                 if choice.delta.content:
                     yield choice.delta.content
