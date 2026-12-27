@@ -101,7 +101,14 @@ def test_a_setting_missing_from_the_note_and_one_the_code_no_longer_has_are_repo
 
 
 def test_the_sections_must_be_the_five_in_order():
-    swapped = NOTE_TEXT.replace("## Run it", "## Start it")
+    renamed = NOTE_TEXT.replace("## Run it", "## Start it")
+    assert note_problems(renamed) == [f"the sections are not {', '.join(SECTIONS)}"]
+
+
+def test_the_five_sections_in_another_order_are_reported():
+    # The same five headings, with "Operate it" and "Known limits" swapped: the set is right, the order is not.
+    swapped = NOTE_TEXT.replace("## Operate it", "## @").replace("## Known limits", "## Operate it")
+    swapped = swapped.replace("## @", "## Known limits")
     assert note_problems(swapped) == [f"the sections are not {', '.join(SECTIONS)}"]
 
 

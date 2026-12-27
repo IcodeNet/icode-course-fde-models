@@ -1,4 +1,4 @@
-"""Step 8.7: a regression set of about a hundred recorded conversations, replayed on both providers.
+"""Step 8.7: a regression set of 104 recorded conversations, replayed on both providers.
 
 Everything here is synthetic: acme-hotels is an invented hotel group, the pack in pack.md is invented, and no message
 comes from a real guest. No call leaves this computer: the recorded clients play both providers with the invented
@@ -625,7 +625,7 @@ def answer(text: str, desk: DeskModel, pack: dict[str, Passage], note: str | Non
     return outcome
 
 
-# The regression set: about a hundred invented guest messages, each with its expected outcome and the conversation a
+# The regression set: 104 invented guest messages, each with its expected outcome and the conversation a
 # model had about it, recorded in cases.jsonl as the triage's intent, the look-up's query and the draft.
 CASES = Path(__file__).with_name("cases.jsonl")
 PROVIDERS: tuple[Provider, ...] = ("anthropic", "openai")

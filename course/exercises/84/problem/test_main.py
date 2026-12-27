@@ -2,6 +2,8 @@
 no key, no cost."""
 
 import json
+import threading
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +13,7 @@ from main import (
     Review,
     ReviewError,
     Reviews,
+    Triage,
     decide,
     load_pack,
     make_app,
@@ -160,3 +163,73 @@ def test_through_the_service_a_draft_is_streamed_then_approved_by_a_person_and_n
         assert http.post(f"/drafts/{ready['id']}/decision", json={"decision": "approve"}).json()["status"] == "approved"
         assert http.post(f"/drafts/{ready['id']}/decision", json={"decision": "reject"}).status_code == 409
     assert not [route.path for route in app.routes if "send" in route.path]
+
+
+# The hand-over steps around the model, with a desk played in the test.
+
+
+class FakeDesk:
+    """A desk played in the test: the triage it is given, then a draft streamed in two pieces after one look-up. It
+    keeps the name of each call, so a test can see which calls were made."""
+
+    provider = "fake"
+    model = "fake-model"
+
+    def __init__(self, intent):
+        self.intent = intent
+        self.calls = []
+
+    def triage(self, text):
+        self.calls.append("triage")
+        return Triage(intent=self.intent, urgent=False, room_number=None)
+
+    def stream_with_tool(self, text, look_up):
+        self.calls.append("stream")
+        look_up("parking")
+        yield "Free parking behind "
+        yield "the hotel [PARKING-01]."
+
+
+def test_a_complaint_the_triage_finds_gets_one_event_no_stream_and_nothing_to_approve():
+    message = "The room was far too cold all night."
+    desk, reviews = FakeDesk("complaint"), Reviews()
+    events = parse(relay(message, None, desk, PACK, reviews))
+    assert events == [("handed_over", {"reason": "the triage found a complaint"})]
+    assert desk.calls == ["triage"] and reviews.items == {}
+    # The same message, sorted as anything else, is offered for approval: the complaint alone sends it to a person.
+    assert parse(relay(message, None, FakeDesk("other"), PACK, Reviews()))[-1][0] == "ready"
+
+
+# Two decisions at the same moment, as the service's thread pool can run them.
+
+
+class SlowItems(dict):
+    """The reviews' items, slow to read, so a second decision can start while the first is between its check and
+    its change."""
+
+    def get(self, key, default=None):
+        value = super().get(key, default)
+        time.sleep(0.05)
+        return value
+
+
+def test_two_decisions_on_one_draft_at_the_same_moment_let_only_one_through():
+    reviews = pending()
+    reviews.items = SlowItems(reviews.items)
+    start = threading.Barrier(2)
+    outcomes = []
+
+    def decide_now(decision):
+        start.wait()
+        try:
+            outcomes.append(decide(reviews, "draft-0001", decision).status)
+        except ReviewError as error:
+            outcomes.append(error.status)
+
+    threads = [threading.Thread(target=decide_now, args=(decision,)) for decision in ("approve", "reject")]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+    assert sorted(outcomes, key=str) == sorted([409, reviews.items["draft-0001"].status], key=str)
+    assert len(reviews.log) == 1

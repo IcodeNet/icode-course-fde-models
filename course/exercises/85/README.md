@@ -6,7 +6,7 @@ Steps 8.1 to 8.5 build an assistant that answers safely. None of them says how l
 
 ## Theory
 
-**One settings class.** `Limits` (given) is a pydantic-settings class, as step 5.5's `Settings` is, read from variables such as `ACME_DESK_DEADLINE_SECONDS`; `ACME_DESK_FALLBACK_PROVIDER=none` turns the fallback off. It holds who answers and who falls back (step 5.5), the deadline and the least time worth starting a call with (step 5.4), the reply's length and the shortest reply worth paying for (step 6.3), the budgets per call, per guest per day and per day (step 6.3), the cache key (step 6.4) and the overnight batch's poll limit (step 6.5). Nothing below writes a number of its own: the tests set `ACME_DESK_MAX_TOKENS` and see it in the request. The batch's code is step 6.5's and is not repeated here; its limit sits here so that it changes in the same place as the others. Pacing by the rate-limit headers (step 5.3) needs no setting of its own here: its limiter reads the replies' headers, with the header names as its settings.
+**One settings class.** `Limits` (given) is a pydantic-settings class, as step 5.5's `Settings` is, read from variables such as `ACME_DESK_DEADLINE_SECONDS`; `ACME_DESK_FALLBACK_PROVIDER=none` turns the fallback off. It holds who answers and who falls back (step 5.5), the deadline and the least time worth starting a call with (step 5.4), the reply's length and the shortest reply worth paying for (step 6.3), the budgets per call, per guest per day and per day (step 6.3), the cache key (step 6.4) and the overnight batch's poll limit (step 6.5). Nothing below writes a number of its own: the tests set `ACME_DESK_MAX_TOKENS` and see it in the request. The batch's code is step 6.5's and is not repeated here; its limit sits here so that it changes in the same place as the others. This step does not pace calls by the rate-limit headers: step 5.3's `read_limits` and `wait_before` read those limits from each reply, with only the header names as settings, so pacing adds no number to this class.
 
 **The order, in `draft_within`.** For the primary, and then for the fallback:
 
@@ -19,7 +19,7 @@ Steps 8.1 to 8.5 build an assistant that answers safely. None of them says how l
 
 **What the plan cannot know.** `input_tokens_estimate` is an upper estimate of a round's input, from the settings: the instructions, the guest's turn and the look-up's passages. Step 6.1 counts the input of one request exactly before it is sent; a round's second request carries passages that do not exist until the first reply asks for them, so the plan uses the estimate, and the ledger records the real cost. If real rounds come in above the estimate, the budget can be overrun by that difference: the hotel raises the estimate, and the ledger shows when.
 
-**The async clients.** The adapters (given) are step 8.3's on `AsyncAnthropic` and `AsyncOpenAI` (step 4.3), with the instructions marked for the cache on the Messages API and one `prompt_cache_key` on the Responses API (step 6.4). With the pack out of the instructions, the shared prefix is short; whether a provider caches a prefix that short is open, as step 6.4 says, so the step relies on no saving. The tests drive the async functions with `asyncio.run`; step 8.5's routes become `async def` routes awaiting them, and step 4.3's route shows how a stream closes when the screen goes away.
+**The async clients.** The adapters (given) are step 8.3's on `AsyncAnthropic` and `AsyncOpenAI` (step 4.3), with the instructions marked for the cache on the Messages API and one `prompt_cache_key` on the Responses API (step 6.4). With the pack out of the instructions, the shared prefix is short; whether a provider caches a prefix that short is open, as step 6.4 says, so the step relies on no saving. This step has no routes: the tests drive the async functions with `asyncio.run`. In a service, the route that calls them is an `async def` route that awaits them, as step 4.3's route is, and step 4.3 shows how a stream closes when the screen goes away.
 
 ## Check questions
 
@@ -93,4 +93,4 @@ The first run answers on the primary, then on the fallback after an overloaded p
 
 ## Recap and next
 
-Every limit in one settings class; each call sized at its own model's price, inside one deadline, with one log line; the real cost in the ledger. **Next:** step 8.7 replays about a hundred recorded conversations through the assistant, as the release bar asks.
+Every limit in one settings class; each call sized at its own model's price, inside one deadline, with one log line; the real cost in the ledger. **Next:** step 8.7 replays 104 recorded conversations through the assistant, as the release bar asks.

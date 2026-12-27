@@ -13,7 +13,7 @@ A message goes to a person, with nothing drafted, when it is about payments, ref
 1. `uv sync` installs exactly what `uv.lock` pins.
 2. Set the providers' keys in the environment: `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`. They are never in a file in the repository.
 3. `uv run python main.py check` reads the settings and checks the pack, the price list, the regression set and this note. It prints `ready to start`, or each problem, and exits with 1.
-4. Start the service with its ASGI server, as course 1's capstone does.
+4. Start the service with its ASGI server, as course 1's capstone does. An ASGI server is the program that listens for web requests and hands each one to the FastAPI app, such as Uvicorn.
 
 ## Configure it
 

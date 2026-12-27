@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "A regression set of recorded conversations",
-  "description": "Replay about a hundred invented, recorded guest conversations through the whole assistant on both providers, each with its expected outcome and reason, at least ten for each hand-over topic, and check that the set itself stays complete.",
+  "description": "Replay 104 invented, recorded guest conversations through the whole assistant on both providers, each with its expected outcome and reason, at least ten for each hand-over topic, and check that the set itself stays complete.",
   "runtime": "python",
   "entry": "main.py",
   "task": "Implement replay and coverage_problems in main.py, then run the tests."

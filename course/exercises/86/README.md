@@ -2,7 +2,7 @@
 
 ## Concept
 
-Step 8.1's release bar holds eight messages. Every later step of this module added a rule, a check or a limit, and each was tested on the handful of messages its own step needed. Nothing yet shows that all of them still hold together, for the whole range of messages a front desk receives, after the next change to a word list, a check or an adapter. The Hotels 1 demo answers that with an evaluation set of invented messages, each with its expected outcome ([`eval/cases.jsonl`](https://github.com/IcodeNet/icode-hotel-guest-assistant/blob/main/eval/cases.jsonl)). This step builds the capstone's: about a hundred recorded conversations, replayed through the whole assistant on both providers, on every change.
+Step 8.1's release bar holds eight messages. Every later step of this module added a rule, a check or a limit, and each was tested on the handful of messages its own step needed. Nothing yet shows that all of them still hold together, for the whole range of messages a front desk receives, after the next change to a word list, a check or an adapter. The Hotels 1 demo answers that with an evaluation set of invented messages, each with its expected outcome ([`eval/cases.jsonl`](https://github.com/IcodeNet/icode-hotel-guest-assistant/blob/main/eval/cases.jsonl)). This step builds the capstone's: 104 recorded conversations, replayed through the whole assistant on both providers, on every change.
 
 ## Theory
 
@@ -90,4 +90,4 @@ It counts the cases by topic, checks the set's coverage and replays every case o
 
 ## Recap and next
 
-About a hundred recorded conversations, each with its expected outcome and reason, replayed through the whole assistant on both providers; a coverage check that keeps the set from shrinking; and a clear line between what a replay shows and what only real replies can. **Next:** step 8.8 hands the assistant over: a pre-flight check, the CI workflow that runs this set, and a handover note.
+104 recorded conversations, each with its expected outcome and reason, replayed through the whole assistant on both providers; a coverage check that keeps the set from shrinking; and a clear line between what a replay shows and what only real replies can. **Next:** step 8.8 hands the assistant over: a pre-flight check, the CI workflow that runs this set, and a handover note.

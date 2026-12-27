@@ -108,7 +108,7 @@ explanation: >-
 id: recap-replay
 prompt: In your own words, what does the regression set prove, and what does it not?
 answer: >-
-  It proves that the code around the model keeps every rule on a hundred recorded conversations, on both providers,
+  It proves that the code around the model keeps every rule on 104 recorded conversations, on both providers,
   after each change. It does not show whether a new prompt or model writes better or worse drafts, which needs real
   replies, scored.
 explanation: >-

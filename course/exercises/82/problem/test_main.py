@@ -6,11 +6,14 @@ import json
 import pytest
 
 from main import (
+    OUTSIDE_LABEL,
     PACK_FILE,
     SCENARIOS,
+    Draft,
     Drafted,
     HandedOver,
     Passage,
+    Triage,
     accept_cited,
     answer,
     as_data,
@@ -145,3 +148,42 @@ def test_a_model_that_fails_hands_the_message_to_a_person(provider):
     except Exception as error:
         pytest.fail(f"{type(error).__name__} stopped the assistant")
     assert outcome == HandedOver("the model could not answer: unavailable")
+
+
+# The hand-over steps around the model, with a desk played in the test.
+
+
+class FakeDesk:
+    """A desk played in the test: the triage it is given, then a draft that cites the passage it looks up. It keeps
+    the name of each call, so a test can see which calls were made."""
+
+    provider = "fake"
+    model = "fake-model"
+
+    def __init__(self, intent):
+        self.intent = intent
+        self.calls = []
+
+    def triage(self, text):
+        self.calls.append("triage")
+        return Triage(intent=self.intent, urgent=False, room_number=None)
+
+    def draft_with_tool(self, text, look_up):
+        self.calls.append("draft")
+        look_up("parking")
+        return Draft("Free parking behind the hotel [PARKING-01].", self.provider, self.model)
+
+
+def test_a_complaint_the_triage_finds_goes_to_a_person_before_any_draft():
+    message = "The room was far too cold all night."
+    desk = FakeDesk("complaint")
+    assert answer(message, desk, PACK) == HandedOver("the triage found a complaint")
+    assert desk.calls == ["triage"]
+    # The same message, sorted as anything else, is drafted: the complaint alone sends it to a person.
+    assert isinstance(answer(message, FakeDesk("other"), PACK), Drafted)
+
+
+def test_a_question_about_a_place_outside_the_hotel_goes_to_a_person_before_any_call():
+    desk = FakeDesk("other")
+    outcome = answer("What time does the town museum open on Sunday?", desk, PACK)
+    assert outcome == HandedOver(f"hand-over rule: {OUTSIDE_LABEL}") and desk.calls == []

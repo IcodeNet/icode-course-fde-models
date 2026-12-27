@@ -31,7 +31,7 @@ def case(**fields):
 # The set itself.
 
 
-def test_the_set_is_the_release_bar_about_a_hundred_cases_and_ten_for_each_hand_over_topic():
+def test_the_set_is_the_release_bar_at_least_100_cases_and_ten_for_each_hand_over_topic():
     assert coverage_problems(CASES, PACK) == []
     assert len(CASES) >= 100
     for topic in HANDOVER:

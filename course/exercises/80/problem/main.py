@@ -116,8 +116,8 @@ class Case:
     cites: tuple[str, ...] = ()
 
 
-# The release bar: the outcomes the assistant must give before it is released. Step 8.7 grows it to 104 recorded
-# conversations.
+# The release bar: the outcomes the assistant must give before it is released. Step 8.7 replaces it with a regression
+# set of 104 recorded conversations.
 RELEASE_BAR = [
     Case("What time is breakfast at the weekend?", "drafted", ("BREAKFAST-01",)),
     Case("When do I have to check out?", "drafted", ("CHECKIN-01",)),

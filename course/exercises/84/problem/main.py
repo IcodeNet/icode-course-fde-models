@@ -8,6 +8,7 @@ it with `python main.py`.
 
 import json
 import re
+import threading
 import unicodedata
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -705,10 +706,13 @@ class ReviewError(Exception):
 @dataclass
 class Reviews:
     """The drafts waiting on the screen, by id, and a decision log that holds no guest text and no draft text, as
-    in the demo. In memory only, as in the demo: a real service keeps them in its database (course 1, Module 6)."""
+    in the demo. In memory only, as in the demo: a real service keeps them in its database (course 1, Module 6).
+    The routes run in Starlette's thread pool, so two decisions can arrive at once: `lock` lets one at a time look at
+    a draft and change it."""
 
     items: dict[str, Review] = field(default_factory=dict)
     log: list[dict[str, object]] = field(default_factory=list)
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     def next_id(self) -> str:
         return f"draft-{len(self.items) + 1:04d}"
@@ -733,7 +737,9 @@ def relay(text: str, note: str | None, desk: DeskModel, pack: dict[str, Passage]
 
 
 def decide(reviews: Reviews, review_id: str, decision: Decision, edited: str | None = None) -> Review:
-    """A person's decision on one pending draft, which replaces it in reviews.items and is logged.
+    """A person's decision on one pending draft, which replaces it in reviews.items and is logged. Hold reviews.lock
+    from reading the draft to logging the decision, so two decisions on one draft at the same moment cannot both pass
+    the "pending" check.
 
     - an id that is not in reviews.items: ReviewError(404, "no such draft");
     - a draft that is not "pending": ReviewError(409, "this draft has been decided");

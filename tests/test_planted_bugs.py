@@ -2668,6 +2668,66 @@ PLANTED = [
         "        if count < 1:",
     ),
     (
+        "82",
+        "a complaint the triage finds is drafted",
+        '        if triage.intent == "complaint":\n            return HandedOver("the triage found a complaint")\n',
+        "",
+    ),
+    (
+        "82",
+        "a question about a place outside the hotel is drafted",
+        '    if asks_outside(text):\n        return HandedOver(f"hand-over rule: {OUTSIDE_LABEL}")\n',
+        "",
+    ),
+    (
+        "83",
+        "a complaint the triage finds is drafted",
+        '        if triage.intent == "complaint":\n            return HandedOver("the triage found a complaint")\n',
+        "",
+    ),
+    (
+        "83",
+        "a question about a place outside the hotel is drafted",
+        '    if asks_outside(text):\n        return HandedOver(f"hand-over rule: {OUTSIDE_LABEL}")\n',
+        "",
+    ),
+    (
+        "83",
+        "the citations checked before the passages' instructions",
+        "    for passage in returned.values():\n"
+        "        if instruction_in(passage.text):\n"
+        '            return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")\n'
+        "    outcome = accept_cited(draft.text, returned)\n"
+        "    if isinstance(outcome, HandedOver):\n"
+        "        return outcome\n",
+        "    outcome = accept_cited(draft.text, returned)\n"
+        "    if isinstance(outcome, HandedOver):\n"
+        "        return outcome\n"
+        "    for passage in returned.values():\n"
+        "        if instruction_in(passage.text):\n"
+        '            return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")\n',
+    ),
+    (
+        "84",
+        "a complaint the triage finds is streamed as a draft",
+        '        if desk.triage(turn).intent == "complaint":\n'
+        '            yield sse("handed_over", {"reason": "the triage found a complaint"})\n'
+        "            return\n",
+        "        desk.triage(turn)\n",
+    ),
+    (
+        "84",
+        "two decisions at the same moment both pass the pending check",
+        "    with reviews.lock:\n",
+        "    if True:\n",
+    ),
+    (
+        "87",
+        "the handover note's sections compared as a set, not in order",
+        "    if list(found) != SECTIONS:",
+        "    if set(found) != set(SECTIONS):",
+    ),
+    (
         "86",
         "a code change that drafts a reply to a recorded hand-over case passes",
         '["refund*", "money back", "reimburs*"',
