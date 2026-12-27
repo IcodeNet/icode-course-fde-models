@@ -194,7 +194,7 @@ The acme-hotels guest message assistant: a FastAPI service that sorts each guest
 
 ## Next
 
-[LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents on the same structured output, tools and streaming, through a framework. [Course 3, MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents), exposes the hotel's systems as MCP servers for the tools of Module 3. [Course 5, Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals), turns the capstone's regression set into gates and live monitoring.
+[LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents on the same structured output, tools and streaming, through a framework. [Course 3, MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents) exposes the hotel's systems as MCP servers for the tools of Module 3. [Course 5, Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals) turns the capstone's regression set into gates and live monitoring.
 
 ## What's new here
 
@@ -267,7 +267,7 @@ Read from the pinned SDKs' own source and package metadata, and tested in `tests
 - Ollama's compatible endpoints: resolved for Module 1, which relies on plain text replies only; the other features are checked in the modules named above (Module 7).
 - The `2026-10-21` migration guide: resolved for Module 1 from the pinned SDK (above); open for any later module that relies on another change.
 - Current models and prices for step 1.3's paid recording: **open**, with the reason above. Web pages were not read for this PR (no page fetches, only search result titles), so the lesson states no price or model claim beyond the SDKs' own names.
-- How long Anthropic keeps a request: **open**. Step 1.1 names where it is decided (the provider's terms and the organisation's data settings) and states no period; [course 7, Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship), covers it.
+- How long Anthropic keeps a request: **open**. Step 1.1 names where it is decided (the provider's terms and the organisation's data settings) and states no period; [course 7, Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship) covers it.
 - How OpenAI charges the earlier turns of a conversation continued with `previous_response_id`: **open**. Step 1.4 shows input tokens growing on recorded replies and states no price; Module 6, now written, still states none, and it stays to check against OpenAI's pricing and conversation-state pages.
 - Which Ollama release first answers `/v1/responses`: **open**. Step 1.3 offers `ollama-openai` beside the Anthropic-compatible `ollama` target, which the lesson gives first.
 

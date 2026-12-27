@@ -36,7 +36,7 @@ There is no hands-on in this step. `notes.md` is yours to fill in.
 - **Our approach.** One batch with each message's own id, polled with a limit, results read back by custom id, never by position, from every file the provider writes, and every failed, cut-off or missing item kept for a person.
 - **In production?** Yes, for nightly and weekly jobs, never for a guest's message.
 
-**In the capstone.** Step 8.6, coming soon, puts these limits in one place, in settings, with the ledger kept per day, for the Acme Riverside Hotel's guest message assistant: the first version of Hotels 1, the guest message assistant of iCode's hotels portfolio. Its tests are to include a budget that must hold when step 5.5's fallback answers.
+**In the capstone.** Step 8.6, coming soon, puts these limits in one place, in settings, with the ledger kept per day, for the Acme Riverside Hotel's guest message assistant: the first version of [Hotels 1](https://github.com/IcodeNet/icode-hotel-guest-assistant), the guest message assistant of iCode's hotels portfolio. Its tests are to include a budget that must hold when step 5.5's fallback answers.
 
 ## Check questions
 

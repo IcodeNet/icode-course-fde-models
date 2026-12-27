@@ -26,7 +26,7 @@ The SDK's own description of `messages` says that the model works on alternating
 
 - **Send what the answer needs, and nothing else.** A question about breakfast needs a first name and, at most, the room type. The surname, email, phone, card, room number, booking id, dates and notes stay in the hotel's own system. The allergy is health information, the most sensitive thing in the record, and a breakfast time does not need it. A later step that needs one more fact adds that one fact.
 - **An id for the guest is an opaque one.** The request's optional `metadata.user_id` helps the provider detect abuse. The SDK's own description says it should be a uuid, a hash or another opaque value, never a name, an email address or a phone number.
-- **Where it is processed is a setting.** `inference_geo` in the request, or the workspace's default, chooses the region where the model runs (the SDK's `MessageCreateParams`). How long the provider keeps a request is set by its terms and your organisation's data settings, not by the request; [course 7, Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship), covers both for a customer.
+- **Where it is processed is a setting.** `inference_geo` in the request, or the workspace's default, chooses the region where the model runs (the SDK's `MessageCreateParams`). How long the provider keeps a request is set by its terms and your organisation's data settings, not by the request; [course 7, Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship) covers both for a customer.
 
 **The reply.** The SDK reads the JSON into a `Message`:
 

@@ -33,7 +33,7 @@ Suggested order: [Homer AI](https://github.com/IcodeNet/homer-ai) → [Prompt en
 
 Say which course comes before yours and which comes after. If you are not sure, ask. Never call a course, module or project "planned". Link another course by its repository. Call this course's unwritten modules "coming soon".
 
-This course is course 2 of the forward deployed AI engineer track. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python), course 1, comes before it: link its steps rather than teaching its conventions again. [Course 3, MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents), comes next. Prompting is taught in [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering): link it, and do not teach it again. [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) comes later on the path.
+This course is course 2 of the forward deployed AI engineer track. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python), course 1, comes before it: link its steps rather than teaching its conventions again. [Course 3, MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents) comes next. Prompting is taught in [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering): link it, and do not teach it again. [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) comes later on the path.
 
 ## Plan a course from these examples
 Before you write any lesson, write the plan of the course in the shape below and check it against the examples. Each one turns a request into a structure that fits the path to becoming an AI engineer.
@@ -49,7 +49,7 @@ A plan has seven parts: **problem**, **goal**, **main terms**, **before** (what 
 - **Before:** simple Python. Homer AI helps, and is not required.
 - **Lessons:** Module 0, the opening, with a first small exercise that shows the problem. Then how a model picks its next word → zero-shot → few-shot → chain-of-thought → self-consistency → templates → grounded answers → roles and code → measuring.
 - **Ends with:** a score that shows which of two prompts is better.
-- **Next:** LangChain and LangGraph uses the templates. AI Agents and Evals builds on the scoring.
+- **Next:** [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) uses the templates. [AI Agents and Evals](https://github.com/IcodeNet/icode-course-agents-evals) builds on the scoring.
 
 ### Example 2: a course in the middle of the path
 **Request:** "A course on classic machine learning and text analysis."
