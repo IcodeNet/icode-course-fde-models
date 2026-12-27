@@ -95,18 +95,23 @@ def openai_events(name: str) -> Iterator[ResponseStreamEvent]:
 def pieces_from_messages(events: Iterable[RawMessageStreamEvent]) -> Iterator[Piece]:
     """Step 4.1's reading of a Messages API stream, as our own pieces, for text only. Given: nothing to write."""
     stop_reason: str | None = None
-    input_tokens = output_tokens = 0
+    inputs = {"input_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+    output_tokens = 0
     for event in events:
         if event.type == "message_start":
-            input_tokens, output_tokens = event.message.usage.input_tokens, event.message.usage.output_tokens
+            inputs = {name: getattr(event.message.usage, name) or 0 for name in inputs}
+            output_tokens = event.message.usage.output_tokens
         elif event.type == "content_block_delta" and event.delta.type == "text_delta":
             yield Delta(event.delta.text)
         elif event.type == "message_delta":
             stop_reason, output_tokens = event.delta.stop_reason, event.usage.output_tokens
+            for name in inputs:
+                if getattr(event.usage, name) is not None:
+                    inputs[name] = getattr(event.usage, name)
         elif event.type == "message_stop":
-            yield End(stop_reason == "end_turn", stop_reason or "unknown", input_tokens, output_tokens)
+            yield End(stop_reason == "end_turn", stop_reason or "unknown", sum(inputs.values()), output_tokens)
             return
-    yield End(False, "the stream ended without message_stop", input_tokens, output_tokens)
+    yield End(False, "the stream ended without message_stop", sum(inputs.values()), output_tokens)
 
 
 def pieces_from_responses(events: Iterable[ResponseStreamEvent]) -> Iterator[Piece]:

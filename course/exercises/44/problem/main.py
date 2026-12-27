@@ -101,7 +101,7 @@ def recorded_openai(name: str) -> tuple[openai.AsyncOpenAI, Wire]:
 
 
 async def anthropic_pieces(client: anthropic.AsyncAnthropic, text: str) -> Pieces:
-    """Step 4.2's pieces from a Messages API stream, with the async client. Given: nothing to write.
+    """Step 4.2's pieces from a Messages API stream, with the async client, and step 4.1's three input counts. Given.
 
     `async with stream` closes the provider's stream however this generator ends: at the End, on an error, or when
     whoever reads it stops early and closes it.
@@ -115,18 +115,23 @@ async def anthropic_pieces(client: anthropic.AsyncAnthropic, text: str) -> Piece
     )
     async with stream:
         stop_reason: str | None = None
-        input_tokens = output_tokens = 0
+        inputs = {"input_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+        output_tokens = 0
         async for event in stream:
             if event.type == "message_start":
-                input_tokens, output_tokens = event.message.usage.input_tokens, event.message.usage.output_tokens
+                inputs = {name: getattr(event.message.usage, name) or 0 for name in inputs}
+                output_tokens = event.message.usage.output_tokens
             elif event.type == "content_block_delta" and event.delta.type == "text_delta":
                 yield Delta(event.delta.text)
             elif event.type == "message_delta":
                 stop_reason, output_tokens = event.delta.stop_reason, event.usage.output_tokens
+                for name in inputs:
+                    if getattr(event.usage, name) is not None:
+                        inputs[name] = getattr(event.usage, name)
             elif event.type == "message_stop":
-                yield End(stop_reason == "end_turn", stop_reason or "unknown", input_tokens, output_tokens)
+                yield End(stop_reason == "end_turn", stop_reason or "unknown", sum(inputs.values()), output_tokens)
                 return
-        yield End(False, "the stream ended without message_stop", input_tokens, output_tokens)
+        yield End(False, "the stream ended without message_stop", sum(inputs.values()), output_tokens)
 
 
 async def openai_pieces(client: openai.AsyncOpenAI, text: str) -> Pieces:

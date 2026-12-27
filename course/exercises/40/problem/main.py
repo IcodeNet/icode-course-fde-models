@@ -81,17 +81,19 @@ def recorded_client(name: str) -> tuple[anthropic.Anthropic, list[httpx2.Request
 def read_stream(events: Iterable[RawMessageStreamEvent], screen: list[str]) -> Streamed:
     """Read a stream of events as they arrive: text to the screen at once, everything else kept for the end.
 
-    - "message_start": the input tokens (with the cache counts added, as in step 1.1) and the output tokens so far,
-      from `message.usage`.
+    - "message_start": the three input counts (`input_tokens`, `cache_creation_input_tokens` and
+      `cache_read_input_tokens`, a missing one as 0) and the output tokens so far, from `message.usage`.
     - "content_block_start": a "tool_use" block starts collecting the JSON of its input, by the block's `index`.
     - "content_block_delta": a "text_delta" is added to the text and appended to `screen` as it is; an
       "input_json_delta" is added to its tool's JSON, and never shown.
     - "content_block_stop": a tool's JSON, now whole, is read with json.loads into a ToolCall.
     - "message_delta": the `stop_reason`, and the output tokens, which are a running total that replaces the earlier
-      count (the input tokens too, when it gives them).
+      count. Each of the three input counts it gives (not None) replaces that same count; one it leaves out keeps
+      the value from message_start.
     - "message_stop": the stream is complete.
     - Any other event is ignored.
-    `stopped_because` is the `stop_reason`, or "unknown" when none came.
+    `input_tokens` is the three input counts added up at the end, as in step 1.1. `stopped_because` is the
+    `stop_reason`, or "unknown" when none came.
     """
     raise NotImplementedError("Not implemented: read_stream")
 

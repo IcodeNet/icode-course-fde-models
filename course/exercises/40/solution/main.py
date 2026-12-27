@@ -81,30 +81,31 @@ def recorded_client(name: str) -> tuple[anthropic.Anthropic, list[httpx2.Request
 def read_stream(events: Iterable[RawMessageStreamEvent], screen: list[str]) -> Streamed:
     """Read a stream of events as they arrive: text to the screen at once, everything else kept for the end.
 
-    - "message_start": the input tokens (with the cache counts added, as in step 1.1) and the output tokens so far,
-      from `message.usage`.
+    - "message_start": the three input counts (`input_tokens`, `cache_creation_input_tokens` and
+      `cache_read_input_tokens`, a missing one as 0) and the output tokens so far, from `message.usage`.
     - "content_block_start": a "tool_use" block starts collecting the JSON of its input, by the block's `index`.
     - "content_block_delta": a "text_delta" is added to the text and appended to `screen` as it is; an
       "input_json_delta" is added to its tool's JSON, and never shown.
     - "content_block_stop": a tool's JSON, now whole, is read with json.loads into a ToolCall.
     - "message_delta": the `stop_reason`, and the output tokens, which are a running total that replaces the earlier
-      count (the input tokens too, when it gives them).
+      count. Each of the three input counts it gives (not None) replaces that same count; one it leaves out keeps
+      the value from message_start.
     - "message_stop": the stream is complete.
     - Any other event is ignored.
-    `stopped_because` is the `stop_reason`, or "unknown" when none came.
+    `input_tokens` is the three input counts added up at the end, as in step 1.1. `stopped_because` is the
+    `stop_reason`, or "unknown" when none came.
     """
     text = ""
     stop_reason: str | None = None
-    input_tokens = output_tokens = 0
+    inputs = {"input_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+    output_tokens = 0
     complete = False
     tools: dict[int, tuple[str, str, str]] = {}
     calls: list[ToolCall] = []
     for event in events:
         if event.type == "message_start":
             usage = event.message.usage
-            input_tokens = (
-                usage.input_tokens + (usage.cache_creation_input_tokens or 0) + (usage.cache_read_input_tokens or 0)
-            )
+            inputs = {name: getattr(usage, name) or 0 for name in inputs}
             output_tokens = usage.output_tokens
         elif event.type == "content_block_start":
             if event.content_block.type == "tool_use":
@@ -123,15 +124,16 @@ def read_stream(events: Iterable[RawMessageStreamEvent], screen: list[str]) -> S
         elif event.type == "message_delta":
             stop_reason = event.delta.stop_reason
             output_tokens = event.usage.output_tokens
-            if event.usage.input_tokens is not None:
-                input_tokens = event.usage.input_tokens
+            for name in inputs:
+                if getattr(event.usage, name) is not None:
+                    inputs[name] = getattr(event.usage, name)
         elif event.type == "message_stop":
             complete = True
     return Streamed(
         text=text,
         finished=complete and stop_reason == "end_turn",
         stopped_because=stop_reason or "unknown",
-        input_tokens=input_tokens,
+        input_tokens=sum(inputs.values()),
         output_tokens=output_tokens,
         tool_calls=tuple(calls),
     )

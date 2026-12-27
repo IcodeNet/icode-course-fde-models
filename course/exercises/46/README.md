@@ -19,9 +19,9 @@ This step answers them for both SDKs. The text that arrived stays on the screen,
 | finished, with text | every piece | `Draft(the whole text)` | the `Draft` |
 | finished, no text or only spaces | the notice | nothing | "the reply holds no draft" |
 | an `End` that is not finished | the pieces, then the notice | nothing | "the reply did not finish: ..." |
-| the connection lost | the pieces, then the notice | nothing | "the stream broke after 31 characters" |
+| the connection lost | the pieces, then the notice | nothing | "the stream broke after <n> characters" (31 in the recording) |
 
-The reason gives how much arrived, never the text itself, as every reason in this course does. Half a reply saved as a draft is the mistake to avoid: on the staff's list it looks like any other draft, and "Hello Ada, breakfast on Sunday" reads as an answer until someone notices it stops.
+The reason gives how much arrived, never the text itself, as every reason in this course does. A saved draft is an item for staff, never a message to the guest: a member of staff approves, edits or rejects it, and the capstone will also run the plain-code hand-over rules on it (step 8.2), as step 3.3's `check_draft` does; this step does not. Half a reply saved as a draft is the mistake to avoid: on the staff's list it looks like any other draft, and "Hello Ada, breakfast on Sunday" reads as an answer until someone notices it stops.
 
 **Why not try again?** A second request is a new reply, not the rest of the first one: it can say something different, and the screen already shows the first. Whether to retry, and within what deadline, is Module 5's decision for the whole answer; here the stream that broke goes to a person.
 

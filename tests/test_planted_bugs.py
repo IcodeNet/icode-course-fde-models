@@ -1069,15 +1069,15 @@ PLANTED = [
     (
         "40",
         "the cache tokens are left out of the input",
-        "                usage.input_tokens + (usage.cache_creation_input_tokens or 0) +"
-        " (usage.cache_read_input_tokens or 0)",
-        "                usage.input_tokens",
+        "            inputs = {name: getattr(usage, name) or 0 for name in inputs}\n",
+        '            inputs = {name: (usage.input_tokens if name == "input_tokens" else 0) for name in inputs}\n',
     ),
     (
         "40",
         "the input total at the end is ignored",
-        "            if event.usage.input_tokens is not None:\n"
-        "                input_tokens = event.usage.input_tokens\n",
+        "            for name in inputs:\n"
+        "                if getattr(event.usage, name) is not None:\n"
+        "                    inputs[name] = getattr(event.usage, name)\n",
         "",
     ),
     (
@@ -1210,6 +1210,23 @@ PLANTED = [
         "pieces that run out are saved",
         '    screen.append(NOTICE)\n    return ForAPerson("the reply did not finish: no end")',
         "    drafts.append(Draft(text))\n    return Draft(text)",
+    ),
+    (
+        "40",
+        "message_delta's input_tokens replaces the whole input",
+        "            for name in inputs:\n"
+        "                if getattr(event.usage, name) is not None:\n"
+        "                    inputs[name] = getattr(event.usage, name)\n",
+        "            if event.usage.input_tokens is not None:\n"
+        '                inputs = {"input_tokens": event.usage.input_tokens,'
+        ' "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}\n',
+    ),
+    (
+        "40",
+        "a count message_delta leaves out is set to 0",
+        "                if getattr(event.usage, name) is not None:\n"
+        "                    inputs[name] = getattr(event.usage, name)\n",
+        "                inputs[name] = getattr(event.usage, name) or 0\n",
     ),
 ]
 

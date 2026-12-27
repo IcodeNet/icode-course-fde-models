@@ -51,6 +51,11 @@ def test_the_input_tokens_count_the_cache_and_take_a_later_total():
     assert stream("counted_at_the_end")[0].input_tokens == 190  # type: ignore[union-attr]
 
 
+def test_a_message_delta_that_repeats_the_counts_keeps_the_cached_tokens():
+    # message_delta gives input_tokens 12 and cache_read_input_tokens 1800 again: each replaces its own count.
+    assert stream("cached_counted_again")[0].input_tokens == 12 + 1800  # type: ignore[union-attr]
+
+
 def test_a_tools_input_arrives_in_pieces_is_read_once_whole_and_is_never_shown():
     result, screen, _ = stream("asks_for_tool")
     assert screen == ["Let me check. "]

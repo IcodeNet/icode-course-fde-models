@@ -12,7 +12,7 @@ Two things change. The service handles many screens at once, so it uses the SDKs
 
 **The pieces, from either provider.** The given `anthropic_pieces` and `openai_pieces` are step 4.2's readers, written for the async clients. Each opens the provider's stream with `async with stream:`, which closes it however the reader ends (the SDK's `__aexit__` closes the response; `tests/test_sdks.py` checks it). Each is an async generator, so it can also be closed from outside, before it has finished.
 
-**To the screen, as server-sent events.** The service sends the draft to the browser in the same format the providers use, which every browser reads with its built-in `EventSource` or with `fetch`. `sse(event, data)` writes one event: an `event:` line, one `data:` line of JSON and a blank line. The JSON matters: `json.dumps` writes a line break in the text as `\n`, so a draft with two lines stays one `data:` line, and the screen never mistakes the second line for a new field. `relay` turns each `Delta` into a `delta` event and the `End` into an `end` event, so the screen knows how the draft ended (step 4.2). FastAPI 0.168.5 also has its own `EventSourceResponse` for this (`fastapi/sse.py`); this step writes the lines itself, with Starlette's `StreamingResponse`, so that every byte the screen receives is in your code.
+**To the screen, as server-sent events.** The service sends the draft to the browser in the same format the providers use. The route takes a POST, and a browser's built-in `EventSource` can only send GET, so the screen reads the stream with `fetch` and reads each event as it arrives. `sse(event, data)` writes one event: an `event:` line, one `data:` line of JSON and a blank line. The JSON matters: `json.dumps` writes a line break in the text as `\n`, so a draft with two lines stays one `data:` line, and the screen never mistakes the second line for a new field. `relay` turns each `Delta` into a `delta` event and the `End` into an `end` event, so the screen knows how the draft ended (step 4.2). FastAPI 0.168.5 also has its own `EventSourceResponse` for this (`fastapi/sse.py`); this step writes the lines itself, with Starlette's `StreamingResponse`, so that every byte the screen receives is in your code.
 
 **When the screen goes away.** `make_app` passes Starlette's `request.is_disconnected` to `relay`, which asks it before each piece. When it says the screen has gone, `relay` stops at once. Stopping is not enough on its own:
 
@@ -94,7 +94,7 @@ explanation: >-
 - `sse(event, data)`, one server-sent event, with its data as JSON on one line;
 - `relay(pieces, is_disconnected)`, each piece passed on as an event, a disconnect noticed before each one, and the pieces always closed.
 
-Press **Run tests**. Red at the start is normal. One test passes from the start: the service refuses a request that is not a draft request, through FastAPI's own validation.
+Press **Run tests**. Red at the start is normal. One test passes from the start: the service refuses a request that is not a draft request, through FastAPI's own validation. The starter also prints a few warnings that a coroutine was never awaited: the unwritten `relay` raises before it reads the pieces it is given, and the warnings go once `relay` works.
 
 **Then run it.** In your second terminal, in the `course` folder:
 

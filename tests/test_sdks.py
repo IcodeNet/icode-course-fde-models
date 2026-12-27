@@ -937,6 +937,8 @@ def test_async_with_on_an_async_stream_closes_the_connection():
         # Step 4.1: usage in message_delta is a running total, and a tool's input arrives as partial JSON.
         ("anthropic.types.message_delta_usage", "The cumulative number of output tokens which were used."),
         ("anthropic.lib.streaming._messages", "Usage counts on a message_delta are cumulative totals"),
+        ("anthropic.types.message_delta_usage", "The cumulative number of input tokens read from the cache."),
+        ("anthropic.lib.streaming._messages", "if event.usage.cache_read_input_tokens is not None:"),
         ("anthropic.types.input_json_delta", "partial_json: str"),
         ("anthropic._streaming", 'if sse.event == "ping":\n                    continue'),
         # Step 4.2: the lifecycle events of a Responses API stream.
@@ -952,3 +954,32 @@ def test_async_with_on_an_async_stream_closes_the_connection():
 )
 def test_the_sdks_own_source_says_what_module_4_quotes(module, text):
     assert text in inspect.getsource(importlib.import_module(module))
+
+
+def test_the_sdks_own_reader_keeps_each_input_count_separately_across_message_delta():
+    start = {
+        **MESSAGE_START,
+        "message": {
+            **MESSAGE_START["message"],
+            "usage": {"input_tokens": 12, "cache_read_input_tokens": 1800, "output_tokens": 1},
+        },
+    }
+    events = [
+        ("message_start", start),
+        *TEXT_EVENTS[2:],
+        ("content_block_stop", {"type": "content_block_stop", "index": 0}),
+        (
+            "message_delta",
+            {
+                "type": "message_delta",
+                "delta": {"stop_reason": "end_turn"},
+                "usage": {"input_tokens": 12, "cache_read_input_tokens": 1800, "output_tokens": 14},
+            },
+        ),
+        ("message_stop", {"type": "message_stop"}),
+    ]
+    sent = []
+    client = streaming_anthropic(wire_events(events), sent)
+    with client.messages.stream(model="m", max_tokens=5, messages=[{"role": "user", "content": "Hi"}]) as stream:
+        usage = stream.get_final_message().usage
+    assert (usage.input_tokens, usage.cache_read_input_tokens, usage.output_tokens) == (12, 1800, 14)
