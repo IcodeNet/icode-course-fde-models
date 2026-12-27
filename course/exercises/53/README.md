@@ -17,7 +17,7 @@ Step 5.2 retries a 429 Too Many Requests: the account has used up its rate limit
 | when the requests reset | `anthropic-ratelimit-requests-reset`, a timestamp | `x-ratelimit-reset-requests`, a time from now such as `6s` |
 | when the tokens reset | `anthropic-ratelimit-tokens-reset`, a timestamp | `x-ratelimit-reset-tokens`, such as `1m30s` |
 
-The given `reset_time` reads both forms. The recordings are invented, as their `_about` note says; a team checks the names and forms against the provider's page when it sets the settings, and a reply that does not carry them (or carries something unreadable) gives `None`, which never makes a call wait.
+The given `reset_time` reads both forms. The recordings are invented, as their `_about` note says; a team checks the names and forms against the provider's page when it sets the settings, and a reply that does not carry them (or carries something unreadable, such as a timestamp with no time zone or a time from now too far off for Python's `datetime`) gives `None`, which never makes a call wait.
 
 **Reading every reply.** The tests read the headers through the real SDK (`with_raw_response`, which gives the reply's headers beside the parsed body), so the code is tested on what the SDK hands over. A count that is missing, or not a whole number, is `None`; a reset that cannot be read is `None`. Pacing on a number the reply did not give would be guessing.
 

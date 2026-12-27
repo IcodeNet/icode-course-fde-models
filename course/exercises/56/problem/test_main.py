@@ -18,7 +18,19 @@ from main import (
 )
 
 TEXT = "Hello, what time is breakfast on Sunday?"
-TO_OPENAI = Settings(fallback_provider="openai", fallback_model="gpt-6.2-sol")
+SETTINGS = ("PRIMARY_PROVIDER", "PRIMARY_MODEL", "FALLBACK_PROVIDER", "FALLBACK_MODEL")
+
+
+@pytest.fixture(autouse=True)
+def no_settings_from_this_computer(monkeypatch):
+    """Each test starts from the defaults, whatever ACME_DESK_ variables this computer has set."""
+    for name in SETTINGS:
+        monkeypatch.delenv(f"ACME_DESK_{name}", raising=False)
+
+
+@pytest.fixture
+def to_openai() -> Settings:
+    return Settings(fallback_provider="openai", fallback_model="gpt-6.2-sol")
 
 
 def models_asked(sent) -> list[str]:
@@ -39,20 +51,20 @@ def test_an_overloaded_primary_falls_back_to_the_smaller_model_set_in_the_settin
     assert models_asked(sent) == ["claude-sonnet-5-6", "claude-haiku-5-5"]
 
 
-def test_an_overloaded_primary_falls_back_to_the_other_provider_when_the_settings_say_so():
+def test_an_overloaded_primary_falls_back_to_the_other_provider_when_the_settings_say_so(to_openai):
     first, sent = anthropic_asker("overloaded")
     other, other_sent = openai_asker("openai_answered")
-    result = answer(TO_OPENAI, {"anthropic": first, "openai": other}, TEXT)
+    result = answer(to_openai, {"anthropic": first, "openai": other}, TEXT)
     assert result == Answer("Hello Ada, breakfast on Sunday starts at 7:30 in the river room.", "openai", "gpt-6.2-sol")
     assert (len(sent), models_asked(other_sent)) == (1, ["gpt-6.2-sol"])
 
 
-def test_a_deadline_that_ran_out_does_not_fall_back_because_no_time_is_left_for_it():
+def test_a_deadline_that_ran_out_does_not_fall_back_because_no_time_is_left_for_it(to_openai):
     def too_slow(model: str, text: str) -> str:
         raise DeadlineExceeded("too little time left for another attempt")
 
     other, other_sent = openai_asker("openai_answered")
-    assert answer(TO_OPENAI, {"anthropic": too_slow, "openai": other}, TEXT) == ForAPerson(
+    assert answer(to_openai, {"anthropic": too_slow, "openai": other}, TEXT) == ForAPerson(
         "the model could not answer (DeadlineExceeded)"
     )
     assert other_sent == []
@@ -67,19 +79,19 @@ def test_a_deadline_that_ran_out_does_not_fall_back_because_no_time_is_left_for_
         ("server_error", "InternalServerError"),
     ],
 )
-def test_an_error_that_is_not_an_overload_never_asks_the_fallback(name, error):
+def test_an_error_that_is_not_an_overload_never_asks_the_fallback(name, error, to_openai):
     first, _ = anthropic_asker(name)
     other, other_sent = openai_asker("openai_answered")
-    assert answer(TO_OPENAI, {"anthropic": first, "openai": other}, TEXT) == ForAPerson(
+    assert answer(to_openai, {"anthropic": first, "openai": other}, TEXT) == ForAPerson(
         f"the model could not answer ({error})"
     )
     assert other_sent == []
 
 
-def test_a_fallback_that_fails_too_goes_to_a_person():
+def test_a_fallback_that_fails_too_goes_to_a_person(to_openai):
     first, _ = anthropic_asker("overloaded")
     other, _ = openai_asker("openai_server_error")
-    assert answer(TO_OPENAI, {"anthropic": first, "openai": other}, TEXT) == ForAPerson(
+    assert answer(to_openai, {"anthropic": first, "openai": other}, TEXT) == ForAPerson(
         "neither model could answer (InternalServerError)"
     )
 

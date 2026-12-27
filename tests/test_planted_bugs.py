@@ -1449,6 +1449,18 @@ PLANTED = [
         "        return int(value) if value is not None else None",
     ),
     (
+        "53",
+        "a reset timestamp with no time zone kept",
+        "        return stamp if stamp.tzinfo is not None else None",
+        "        return stamp",
+    ),
+    (
+        "53",
+        "a reset too far off for a datetime crashes the reader",
+        "    except OverflowError:\n        return None",
+        "    except ZeroDivisionError:\n        return None",
+    ),
+    (
         "54",
         "each retry gets the full timeout again",
         "    return min(policy.per_attempt_seconds, left)",

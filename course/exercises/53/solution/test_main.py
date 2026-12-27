@@ -36,6 +36,15 @@ def test_values_that_are_not_counts_or_times_are_none():
     assert limits("openai_garbled") == Limits(None, None, None, None)
 
 
+@pytest.mark.parametrize("value", ["2027-01-15T07:30:05", "999999999999s", "99999999999999m"])
+def test_a_reset_with_no_time_zone_or_too_far_off_is_unknown_in_both_fields(value):
+    for names in (ANTHROPIC_HEADERS, OPENAI_HEADERS):
+        headers = httpx2.Headers({names.requests_reset: value, names.tokens_reset: value, names.requests_left: "0"})
+        read = read_limits(headers, names, NOW)
+        assert (read.requests_reset_at, read.tokens_reset_at) == (None, None)
+        assert wait_before(read, 10, NOW) == 0.0
+
+
 def test_the_names_come_from_the_settings_passed_in():
     headers = httpx2.Headers({"x-ratelimit-remaining-requests": "7"})
     assert read_limits(headers, ANTHROPIC_HEADERS, NOW).requests_left is None

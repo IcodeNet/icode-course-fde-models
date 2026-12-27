@@ -76,14 +76,7 @@ def with_retries[T](call: Callable[[], T], sleep: Callable[[float], None]) -> T:
     records), and `reraise=True`, so that the last error itself is raised, not tenacity's RetryError. An error not
     worth retrying is raised at once.
     """
-    retrying = Retrying(
-        retry=retry_if_exception(worth_retrying),
-        stop=stop_after_attempt(ATTEMPTS),
-        wait=wait_exponential_jitter(multiplier=0.5, max=4, jitter=0.5),
-        sleep=sleep,
-        reraise=True,
-    )
-    return retrying(call)
+    raise NotImplementedError("Not implemented: with_retries")
 
 
 def draft(client: anthropic.Anthropic, text: str, sleep: Callable[[float], None]) -> anthropic.types.Message:

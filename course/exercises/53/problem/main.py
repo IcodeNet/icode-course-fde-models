@@ -59,20 +59,26 @@ class Limits:
 def reset_time(value: str | None, now: datetime) -> datetime | None:
     """When a limit resets, from a header value. Given: nothing to write.
 
-    Two forms are read: a timestamp such as 2027-01-15T07:30:05Z, and a time from now such as 120ms, 6s or 1m30s.
-    Anything else is None.
+    Two forms are read: a timestamp with its time zone, such as 2027-01-15T07:30:05Z, and a time from now such as
+    120ms, 6s or 1m30s. Anything else is None: a timestamp with no time zone (it cannot be compared with `now`), and a
+    time from now too far off for a datetime.
     """
     if not value:
         return None
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
         pass
+    else:
+        return stamp if stamp.tzinfo is not None else None
     parts = re.fullmatch(r"(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?(?:(\d+)ms)?", value)
     if parts is None or not any(parts.groups()):
         return None
     minutes, seconds, millis = parts.groups()
-    return now + timedelta(minutes=int(minutes or 0), seconds=float(seconds or 0), milliseconds=int(millis or 0))
+    try:
+        return now + timedelta(minutes=int(minutes or 0), seconds=float(seconds or 0), milliseconds=int(millis or 0))
+    except OverflowError:
+        return None
 
 
 def read_limits(headers: httpx2.Headers, names: HeaderNames, now: datetime) -> Limits:

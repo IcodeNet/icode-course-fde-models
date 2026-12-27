@@ -63,11 +63,11 @@ def test_each_attempt_gets_its_time_from_the_time_left():
 
 
 def test_a_reply_that_never_comes_is_cut_at_the_time_left_and_the_guest_never_waits_past_the_deadline():
-    done = run(12.5, "hangs")
-    # It would take 30 s. 10 s: cut; 1 s wait; 11 s: 1.5 s left, so 1.5; 12.5 s: cut, and too little is left.
+    done = run(14, "hangs")
+    # It would take 30 s. 10 s: cut; 1 s wait; 11 s: 3 s left, so 3; 14 s: cut, and too little is left.
     assert isinstance(done.result, DeadlineExceeded)
-    assert done.timeouts == pytest.approx([10, 1.5], abs=TOLERANCE)
-    assert done.took <= 12.5 + TOLERANCE
+    assert done.timeouts == pytest.approx([10, 3], abs=TOLERANCE)
+    assert done.took <= 14 + TOLERANCE
 
 
 def test_a_reply_whose_bytes_keep_coming_is_cut_at_the_deadline_too():

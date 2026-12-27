@@ -27,7 +27,7 @@ Jitter is a small random change to each wait, so that many clients do not all tr
 
 `asked_wait` reads the wait the same way as the Anthropic SDK, numbers only, and keeps only a finite wait of more than 0: a reply that says `inf`, `0` or `-5` asks for nothing a guest could wait for. A team that obeys the asked wait in its own retries (step 5.2) reads it like this, and a wait that does not fit in the time left (step 5.4) is not worth taking.
 
-**A copy for calls a guest waits on.** `client.with_options(...)` returns a copy of the client with some settings changed, and leaves the client itself as it was. `guest_facing` makes one with 20 seconds to read and 5 to connect (`httpx2.Timeout(20, connect=5)`), and one retry. The timeout is per request: each attempt, the retry included, can take that long, so this is not yet a limit on the whole answer. Step 5.4 adds that. A call that can wait, such as the overnight re-triage of Module 6, keeps the defaults.
+**A copy for calls a guest waits on.** `client.with_options(...)` returns a copy of the client with some settings changed, and leaves the client itself as it was. `guest_facing` makes one with 20 seconds to read and 5 to connect (`httpx2.Timeout(20, connect=5)`), and one retry. That timeout limits each wait for the next bytes, in each attempt, the retry included. It is no limit on the time in all: not on the whole answer, and not even on one request, because a reply that keeps sending a little at a time is never cut by it (`tests/test_sdks.py` shows this). Step 5.4 adds a limit on the whole. A call that can wait, such as the overnight re-triage of Module 6, keeps the defaults.
 
 Each request carries its timeout to httpx2 (`request.extensions["timeout"]`), and the tests read it there, so they show the timeout that really goes out, not a setting nobody used.
 
@@ -73,15 +73,15 @@ explanation: >-
 
 ```question
 id: per-request
-prompt: guest_facing sets a 20-second read timeout and one retry. How long can one call still take, at most, before any wait?
+prompt: guest_facing sets a 20-second read timeout and one retry. What do these settings limit the whole call to?
 options:
   - 20 seconds in all
-  - About 40 seconds, because the timeout applies to each request, the retry included
-  - 600 seconds
-answer: About 40 seconds, because the timeout applies to each request, the retry included
+  - 40 seconds, two requests of 20 seconds
+  - Nothing in all, because the read timeout limits each wait for bytes, in each request, not the total time
+answer: Nothing in all, because the read timeout limits each wait for bytes, in each request, not the total time
 explanation: >-
-  A timeout limits one request. Two requests can each take 20 seconds, plus the wait between them. Step 5.4 sets one
-  deadline for the whole answer.
+  A reply that sends a few bytes every few seconds never waits 20 seconds for the next ones, so it can run on, and the
+  retry can do the same. Step 5.4 sets one deadline, with a limit on the whole of each attempt.
 ```
 
 ```question
