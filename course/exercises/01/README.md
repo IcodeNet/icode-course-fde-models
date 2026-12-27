@@ -22,7 +22,7 @@ Module 7   switching providers: an interface of our own, LiteLLM and Ollama
 Module 8   capstone (advanced): the acme-hotels guest message assistant
 ```
 
-Modules 0 to 7 are written. Module 8 is planned in the course plan, `docs/course-plan.md` in [the course's repository](https://github.com/IcodeNet/icode-course-fde-models). Each module starts with what the module before it leaves unsolved.
+Modules 0 to 7 are written. Module 8 is coming soon, and is described in the course plan, `docs/course-plan.md` in [the course's repository](https://github.com/IcodeNet/icode-course-fde-models). Each module starts with what the module before it leaves unsolved.
 
 **New to Icode Workshop?** Watch how it works before you go on: the [short video](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-90s.mp4) (1 minute 24 seconds) or the [full tour](https://cdn.jsdelivr.net/gh/IcodeNet/Icode-workshop@bd0797be1fec09676fd2e42664b6fc4026d1062d/docs/video/workshop-how-it-works-3min.mp4) (3 minutes 20 seconds). Both show how to read a lesson, run the tests, reset your code and compare it with the solution. They are filmed in another iCode course, so the lessons look different and the buttons are the same. The voice is AI-generated, and [captions](https://github.com/IcodeNet/Icode-workshop/tree/main/docs/video) are available.
 
@@ -49,7 +49,7 @@ How they differ:
 - Structured output controls **the shape of the answer**. Tool use lets the model **ask for something to be done**, and your code decides whether it is.
 - The SDK's own retries happen **inside one call**, without telling you. Your retries are a decision **you make**, inside a deadline. Module 5 makes sure only one of them retries.
 - `max_tokens` limits **one reply**. A budget limits **what you spend**, across calls.
-- A recorded reply tests **your code**. A real model tests **the prompt and the model**, which is the work of [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) and of the planned course 5 on eval gates.
+- A recorded reply tests **your code**. A real model tests **the prompt and the model**, which is the work of [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) and of [course 5, Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
 
 **Where this course fits.** It is course 2 of the **forward deployed AI engineer** track: engineers who build AI systems inside a customer's organisation and stay until the customer's team runs them. Course 1 builds the engineering under every AI system; this course puts the model into it.
 
@@ -57,12 +57,12 @@ How they differ:
 |---|---|---|
 | 1. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python) | Projects, checks, validation, tests, calls to other systems and a service | Written |
 | **2. Calling frontier models in production (this course)** | Calling hosted models safely: shapes, tools, streams, failures, cost and a switch of provider | Modules 0 to 5 written |
-| 3. MCP servers and agent skills for customer systems | Giving agents safe access to a customer's systems | Planned |
-| 4. Retrieval in the enterprise | Finding the right passage in a customer's own documents | Planned |
-| 5. Eval gates and production monitoring | Measuring an AI system before release, and watching it after | Planned |
-| 6. Data pipelines for AI | Moving and preparing a customer's data for AI | Planned |
-| 7. Ship it in the customer's environment | Containers and deployment where the customer runs things | Planned |
-| 8. The field engagement capstone | A whole engagement, from first meeting to handover | Planned |
+| 3. [MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents) | Giving agents safe access to a customer's systems | Coming soon |
+| 4. [Retrieval in the enterprise](https://github.com/IcodeNet/icode-course-fde-retrieval) | Finding the right passage in a customer's own documents | Coming soon |
+| 5. [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals) | Measuring an AI system before release, and watching it after | Coming soon |
+| 6. [Data pipelines for AI](https://github.com/IcodeNet/icode-course-fde-data) | Moving and preparing a customer's data for AI | Coming soon |
+| 7. [Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship) | Containers and deployment where the customer runs things | Coming soon |
+| 8. [The field engagement capstone](https://github.com/IcodeNet/icode-course-fde-capstone) | A whole engagement, from first meeting to handover | Coming soon |
 
 This course does not teach how to write a prompt. If prompting is new to you, [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) teaches it, on a free local model. After this course, [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents on the same ideas: structured output, tools and streaming, through a framework.
 

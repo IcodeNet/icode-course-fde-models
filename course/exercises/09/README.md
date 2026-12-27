@@ -55,7 +55,7 @@ answer: >-
   that needs a real model and a measurement.
 explanation: >-
   The two are different tests. Measuring how well a model and prompt answer is the work of the prompt engineering course
-  and the planned course 5 on eval gates; this course makes the code around the call correct.
+  and [course 5, Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals); this course makes the code around the call correct.
 ```
 
 ## Further reading

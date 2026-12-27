@@ -55,7 +55,7 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 7.3 | LiteLLM as an adapter | What a gateway adds, what it hides, and what it costs to depend on one | A LiteLLM adapter tested with `mock_response`, held to the contract, pinned with hashes | Written |
 | 7.4 | A free local model with Ollama | A local model through the same interface, measured before it is trusted | An Ollama adapter that validates every reply, and a score against a hosted model on a recorded set | Written |
 | 7.5 | Recap | What Module 7 solved | | Written |
-| 8 | Capstone (advanced) | The acme-hotels guest message assistant | | Planned |
+| 8 | Capstone (advanced) | The acme-hotels guest message assistant | | Coming soon |
 
 The # column is the step number that the workshop shows: the module, a dot, and the step's place in the module.
 
@@ -65,12 +65,12 @@ It is course 2 of the **forward deployed AI engineer** track. A forward deployed
 
 1. [Production Python for AI engineers](https://github.com/IcodeNet/icode-course-fde-python): the engineering under every AI system.
 2. **This course:** calling hosted models safely. Its capstone builds the first version of the hotel guest message assistant, a project in iCode's hotels portfolio.
-3. MCP servers and agent skills for customer systems (planned).
-4. Retrieval in the enterprise (planned).
-5. Eval gates and production monitoring (planned).
-6. Data pipelines for AI (planned).
-7. Ship it in the customer's environment (planned).
-8. The field engagement capstone (planned).
+3. [MCP servers and agent skills for customer systems](https://github.com/IcodeNet/icode-course-fde-agents).
+4. [Retrieval in the enterprise](https://github.com/IcodeNet/icode-course-fde-retrieval).
+5. [Eval gates and production monitoring](https://github.com/IcodeNet/icode-course-fde-evals).
+6. [Data pipelines for AI](https://github.com/IcodeNet/icode-course-fde-data).
+7. [Ship it in the customer's environment](https://github.com/IcodeNet/icode-course-fde-ship).
+8. [The field engagement capstone](https://github.com/IcodeNet/icode-course-fde-capstone).
 
 This course takes the prompt as given. [Prompt engineering with local models](https://github.com/IcodeNet/icode-course-prompt-engineering) teaches how to write it, and [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course) builds agents on the same ideas later on the path.
 

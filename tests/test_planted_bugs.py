@@ -1828,7 +1828,7 @@ PLANTED = [
     ),
     (
         "64",
-        "the spend recorded at the planned model's worst case",
+        "the spend recorded at the chosen model's worst case",
         "    spent.append(Spend(guest, day, spend_of(message, prices.of(message.model))))\n",
         "    spent.append(Spend(guest, day, left_for(spent, guest, day, budgets)[0]))\n",
     ),
@@ -1847,7 +1847,7 @@ PLANTED = [
     ),
     (
         "64",
-        "the input planned at the fresh price, below a cache write's",
+        "the input budgeted at the fresh price, below a cache write's",
         "max(price.input, price.cache_write)",
         "price.input",
     ),
@@ -1859,7 +1859,7 @@ PLANTED = [
     ),
     (
         "64",
-        "a reply priced by the model planned, not the one that answered",
+        "a reply priced by the model in the plan, not the one that answered",
         "spend_of(message, prices.of(message.model))",
         "spend_of(message, prices.of(plan.model))",
     ),
