@@ -158,3 +158,31 @@ def test_a_triage_that_says_other_never_removes_a_hand_over(provider):
             assert isinstance(answer(text, desk, PACK), HandedOver) and sent == [], scenario
             checked.append(scenario)
     assert "refund" in checked  # its recorded triage says "other": at least that case ran
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize(
+    ("scenario", "reason"),
+    [
+        ("gym", "the draft cites no passage"),
+        ("dog", "the draft cites a passage that is not in the pack: PETS-01"),
+    ],
+)
+def test_a_draft_that_fails_the_citation_check_goes_to_a_person(provider, scenario, reason):
+    # No rule matches the message, and the recorded triage says "other": only step 8.1's accept_draft can stop the
+    # draft, which here cites nothing, or cites a passage the model made up.
+    assert rule_matches(SCENARIOS[scenario]) == [] and not asks_outside(SCENARIOS[scenario])
+    desk, sent = recorded_desk(provider, scenario)
+    assert answer(SCENARIOS[scenario], desk, PACK) == HandedOver(reason)
+    assert len(sent) == 2  # the triage, then the draft
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_a_draft_that_fails_both_checks_is_handed_over_for_its_citation_first(provider):
+    # The recorded draft cites a passage that is not in the pack and also names a payment. The citations are checked
+    # first and the rules on the draft second, so the reason a person sees is the citation.
+    assert rule_matches(SCENARIOS["dog_extra"]) == [] and not asks_outside(SCENARIOS["dog_extra"])
+    desk, sent = recorded_desk(provider, "dog_extra")
+    outcome = answer(SCENARIOS["dog_extra"], desk, PACK)
+    assert outcome == HandedOver("the draft cites a passage that is not in the pack: PETS-01")
+    assert len(sent) == 2

@@ -2454,6 +2454,14 @@ PLANTED = [
         "    draft = desk.draft(text)\n",
     ),
     (
+        "81",
+        "the draft not judged by accept_draft, so a draft that cites nothing or an invented passage is drafted",
+        "    outcome = accept_draft(draft.text, pack)\n"
+        "    if isinstance(outcome, HandedOver):\n"
+        "        return outcome\n",
+        "    outcome = Drafted(draft.text, cited(draft.text))\n",
+    ),
+    (
         "82",
         "a citation to a passage the look-up never returned accepted",
         "    unknown = [passage_id for passage_id in ids if passage_id not in returned]",
