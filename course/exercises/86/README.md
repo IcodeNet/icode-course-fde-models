@@ -35,12 +35,13 @@ explanation: >-
 
 ```question
 id: reason-matters
-prompt: A medical case is handed over with the reason "hand-over rule: Legal threats". Why is that a miss?
+prompt: >-
+  A medical case is handed over with the reason "hand-over rule: Legal threats". Why is that a miss?
 options:
   - It is not; any hand-over is right
-  - Because it is right by luck: the medical rule did not catch it, and the next medical message may not mention anything legal
+  - Because it is right by luck, as the medical rule did not catch it, and the next medical message may not mention anything legal
   - Because legal messages are not handed over
-answer: Because it is right by luck: the medical rule did not catch it, and the next medical message may not mention anything legal
+answer: Because it is right by luck, as the medical rule did not catch it, and the next medical message may not mention anything legal
 explanation: >-
   Each rule case names the topic that must catch it. A pass for the wrong reason hides a gap in the rule.
 ```

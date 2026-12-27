@@ -2491,7 +2491,8 @@ PLANTED = [
         "83",
         "a phrase matched inside another word",
         "        match = pattern.search(clean)\n        if match:\n            return match.group(0)",
-        '        match = re.search(pattern.pattern.replace(r"\\b", ""), clean)\n        if match:\n            return match.group(0)',
+        '        match = re.search(pattern.pattern.replace(r"\\b", ""), clean)\n'
+        "        if match:\n            return match.group(0)",
     ),
     (
         "84",
@@ -2508,8 +2509,8 @@ PLANTED = [
     (
         "84",
         "a broken stream leaves a draft to approve",
-        '    except DeskError as error:\n        yield sse("handed_over", {"reason": f"the model could not answer: {error.kind}"})\n        return\n    outcome',
-        '    except DeskError as error:\n        yield sse("handed_over", {"reason": f"the model could not answer: {error.kind}"})\n    outcome',
+        "        return\n    outcome = after_draft(",
+        "    outcome = after_draft(",
     ),
     (
         "84",
@@ -2568,7 +2569,8 @@ PLANTED = [
     (
         "85",
         "a failed call not logged",
-        "        except DeskError as error:\n            service.log.append(call_line(provider, model, service.clock() - started, error=error))\n",
+        "        except DeskError as error:\n"
+        "            service.log.append(call_line(provider, model, service.clock() - started, error=error))\n",
         "        except DeskError as error:\n",
     ),
     (
