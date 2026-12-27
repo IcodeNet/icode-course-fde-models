@@ -136,3 +136,28 @@ def test_on_the_recorded_set_the_small_local_model_does_worse_than_the_hosted_on
     assert (local.total, hosted.total) == (10, 10)
     assert local == Score(agreed=6, wrong=2, failed=2)
     assert hosted == Score(agreed=9, wrong=1, failed=0)
+
+
+@pytest.mark.parametrize("method", ["triage", "draft", "stream"])
+def test_a_reply_that_is_not_json_is_a_bad_reply_and_does_not_stop_a_count(method):
+    import httpx
+    import ollama
+
+    def garbled(request):
+        if method == "stream":
+            return httpx.Response(200, content=b'{"model": "llama3.2", "message": {"role": "assistant"\n')
+        return httpx.Response(200, content=b"<html>not json</html>")
+
+    desk = OllamaDesk(ollama.Client(host=OLLAMA_URL, transport=httpx.MockTransport(garbled)))
+    try:
+        result = getattr(desk, method)(TEXT)
+        if method == "stream":
+            list(result)
+    except Exception as error:
+        raised = error
+    else:
+        pytest.fail("no error raised")
+    assert isinstance(raised, DeskError), f"{type(raised).__name__} left the adapter"
+    assert raised.kind == "bad_reply"
+    if method == "triage":
+        assert score(desk, [Case(TEXT, SORTED)]) == Score(agreed=0, wrong=0, failed=1)

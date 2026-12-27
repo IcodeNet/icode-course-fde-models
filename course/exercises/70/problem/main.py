@@ -177,11 +177,12 @@ class AnthropicDesk:
                 stream=True,
             )
             stop_reason = None
-            for event in events:
-                if event.type == "content_block_delta" and event.delta.type == "text_delta":
-                    yield event.delta.text
-                elif event.type == "message_delta":
-                    stop_reason = event.delta.stop_reason
+            with events:
+                for event in events:
+                    if event.type == "content_block_delta" and event.delta.type == "text_delta":
+                        yield event.delta.text
+                    elif event.type == "message_delta":
+                        stop_reason = event.delta.stop_reason
         check_stop(self.provider, stop_reason)
 
 
@@ -231,19 +232,20 @@ class OpenAIDesk:
                 stream=True,
             )
             end: str | None = None
-            for event in events:
-                if event.type == "response.output_text.delta":
-                    yield event.delta
-                elif event.type == "response.completed":
-                    end = event.type
-                    check_response(self.provider, event.response)
-                elif event.type == "response.failed":
-                    end = event.type
-                    failure = event.response.error
-                    if failure is not None and failure.code in BUSY_CODES:
-                        raise DeskError("unavailable", self.provider, f"failed: {failure.code}")
-                elif event.type in ("response.incomplete", "error"):
-                    end = event.type
+            with events:  # closes the HTTP response however the loop ends, an early raise included
+                for event in events:
+                    if event.type == "response.output_text.delta":
+                        yield event.delta
+                    elif event.type == "response.completed":
+                        end = event.type
+                        check_response(self.provider, event.response)
+                    elif event.type == "response.failed":
+                        end = event.type
+                        failure = event.response.error
+                        if failure is not None and failure.code in BUSY_CODES:
+                            raise DeskError("unavailable", self.provider, f"failed: {failure.code}")
+                    elif event.type in ("response.incomplete", "error"):
+                        end = event.type
         if end != "response.completed":
             raise DeskError("bad_reply", self.provider, f"stream ended with {end}")
 

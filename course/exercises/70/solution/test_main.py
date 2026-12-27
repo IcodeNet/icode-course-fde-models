@@ -180,3 +180,32 @@ def test_the_given_rule_keeps_module_5s_statuses():
 
     assert [kind_of_status(status) for status in (408, 409, 429, 500, 503, 529)] == ["unavailable"] * 6
     assert [kind_of_status(status) for status in (400, 401, 403, 404)] == ["rejected"] * 4
+
+
+@pytest.mark.parametrize(
+    ("make", "name", "endpoint"),
+    [
+        (openai_desk, "openai_failed_midway", "responses"),
+        (openai_desk, "openai_streamed_refusal", "responses"),
+        (anthropic_desk, "anthropic_overloaded_midway", "messages"),
+    ],
+)
+def test_a_stream_that_ends_in_our_error_is_closed_first(make, name, endpoint):
+    desk, _ = make(name)
+    resource = getattr(desk.client, endpoint)
+    streams = []
+    real = resource.create
+
+    closed = []
+
+    def keeping(**kwargs):
+        stream = real(**kwargs)
+        streams.append(stream)
+        close = stream.close
+        stream.close = lambda: (closed.append(True), close())[1]  # type: ignore[method-assign]
+        return stream
+
+    resource.create = keeping
+    with pytest.raises(DeskError):
+        list(desk.stream(TEXT))
+    assert streams and closed, "the stream was not closed before the error left the adapter"

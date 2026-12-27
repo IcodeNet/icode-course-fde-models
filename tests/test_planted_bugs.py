@@ -2081,8 +2081,9 @@ PLANTED = [
     (
         "70",
         "a refusal on a completed stream missed",
-        "                    check_response(self.provider, event.response)\n",
-        "",
+        "                        end = event.type\n"
+        "                        check_response(self.provider, event.response)\n",
+        "                        end = event.type\n",
     ),
     (
         "70",
@@ -2095,6 +2096,12 @@ PLANTED = [
         "a failed OpenAI stream on the provider's side called a bad reply",
         "                    if failure is not None and failure.code in BUSY_CODES:",
         "                    if False:",
+    ),
+    (
+        "70",
+        "a failing OpenAI stream left open",
+        "            with events:  # closes the HTTP response however the loop ends, an early raise included\n",
+        "            if True:\n",
     ),
     (
         "72",
@@ -2286,6 +2293,12 @@ PLANTED = [
         "the draft sent with no limit on its reply",
         '                model=self.model, messages=self.messages(text), options={"num_predict": MAX_TOKENS}\n',
         "                model=self.model, messages=self.messages(text)\n",
+    ),
+    (
+        "76",
+        "a reply that is not JSON escapes the adapter",
+        "    except json.JSONDecodeError as error:",
+        "    except ZeroDivisionError as error:",
     ),
 ]
 
