@@ -40,9 +40,9 @@ There is no `stop_reason` here: the response has a `status`, as in step 1.2, whi
 {"type": "function_call_output", "call_id": "call_acme_recorded_01_1", "output": "Breakfast on Sunday is served from ..."}
 ```
 
-The given `sent_back` turns each `function_call` item into an input item with its `call_id`, name and arguments. With `store=True`, `previous_response_id` would continue from the stored response instead (step 1.4); a one-off draft has no reason to be kept. `parallel_tool_calls` (in the SDK's words, "Whether to allow the model to run tool calls in parallel") is left to its default here, so `answer` handles two calls in one response: each output in the order of its call.
+The given `sent_back` turns each `function_call` item into an input item with its `call_id`, name and arguments. Putting every call first and every output after them is the order this course chooses, not a rule of the API: each output is matched to its call by `call_id`. With `store=True`, `previous_response_id` would continue from the stored response instead (step 1.4); a one-off draft has no reason to be kept. `parallel_tool_calls` (in the SDK's words, "Whether to allow the model to run tool calls in parallel") is left to its default here, so `answer` handles two calls in one response: each output in the order of its call.
 
-**A refusal or an empty reply is not a draft.** As in step 1.2, a `completed` response whose message holds a refusal part is not an answer, and neither is one with no text at all: `answer` checks both, in either response, with the given `refused`.
+**A refusal or an empty reply is not a draft.** As in step 1.2, a `completed` response whose message holds a refusal part is not an answer, and neither is one with no text, or only spaces: `answer` checks both, in either response, with the given `refused`, and looks for the refusal before any `function_call`: a response that refuses and also asks for a tool runs nothing.
 
 **No error flag.** A `tool_result` in the Messages API can say `is_error`; a `function_call_output` in openai 3.76.1 has no such field (`tests/test_sdks.py` checks its type). Step 3.3 gives errors back to the model, and for OpenAI the error is said in the output's own words.
 

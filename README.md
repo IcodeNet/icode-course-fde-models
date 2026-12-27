@@ -32,7 +32,11 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 3.3 | Tool input and tool results are untrusted | An allow-list, the guest's own bookings only, errors back to the model, and a booking note that tries to give orders | A booking tool that never raises, results marked as data, and a plain-code check on every draft | Written |
 | 3.4 | A bounded loop | Caps on requests and tool calls, `tool_choice`, and changes that wait for a person | A loop that answers in limits and queues a change to a booking for a member of staff | Written |
 | 3.5 | Recap | What Module 3 solved | | Written |
-| 4 | Streaming | Server-sent events, through a FastAPI service, and a stream that breaks | | Planned |
+| 4.1 | Server-sent events from the Messages API | Text shown as it arrives; the stop reason, the tokens and a tool's input read at the end | A stream reader that puts each piece on the screen and judges the draft at `message_stop` | Written |
+| 4.2 | Streaming events from the Responses API | OpenAI's four ways for a stream to end, and an error event the SDK does not raise | One stream type of our own, `Delta` pieces and one `End`, for both providers | Written |
+| 4.3 | A stream through a FastAPI service | The async clients, server-sent events to the front desk's screen, and a screen that goes away | A relay that closes the model's stream at once when the screen disconnects | Written |
+| 4.4 | A stream that breaks | A connection lost halfway: what the screen shows, and what is saved | A draft saved only when it is finished, with a notice on the screen otherwise | Written |
+| 4.5 | Recap | What Module 4 solved | | Written |
 | 5 | Failures | The SDKs' retries and timeouts, which errors to retry, pacing by the rate-limit headers, a deadline, a fallback and one log line per call | | Planned |
 | 6 | Tokens and money | Counting, a cost ledger, budgets, prompt caching and batches | | Planned |
 | 7 | Switching providers | An interface of our own, LiteLLM and Ollama, and tests that every provider passes | | Planned |

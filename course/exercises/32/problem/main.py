@@ -138,8 +138,9 @@ def answer(client: openai.OpenAI, text: str, hotel: Hotel) -> str | ForAPerson:
     1. Ask, with the guest's text as the input.
     2. A `status` other than "completed", in either response: "the reply did not complete: <status>".
     3. No function_call item in the output: the draft is `output_text`, and nothing ran.
-    In either response, a refusal part (`refused`) is "the model refused", and a draft with no text at all is
-    "the reply holds no draft", as in step 1.2.
+    In either response, a refusal part (`refused`) is "the model refused", and a draft with no text, or only spaces, is
+    "the reply holds no draft", as in step 1.2. The refusal is checked first, even when the response also asks for a
+    function.
     4. Otherwise, run_call for every function_call item, in order; any ForAPerson is the answer. Then ask again with
        `store` still off, so the input carries the whole conversation: the guest's turn as {"role": "user",
        "content": text}, each call sent back with sent_back, then each output, in the same order.

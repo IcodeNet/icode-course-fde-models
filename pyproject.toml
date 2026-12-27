@@ -7,9 +7,11 @@ requires-python = ">=3.12"
 # Exact versions: every learner and CI run the same releases. requirements.lock pins the transitive packages too.
 # `npm run setup` installs them into course/.venv, so the learner installs nothing else by hand. Each module adds the
 # libraries it uses when it is written; docs/course-plan.md lists them. httpx is here for tests/test_sdks.py, which
-# shows that the SDKs refuse an httpx client (step 0.2 says so); the lessons use httpx2.
+# shows that the SDKs refuse an httpx client (step 0.2 says so), and for step 4.3's tests, which call the FastAPI app
+# through httpx.ASGITransport; the lessons use httpx2 for every model call.
 dependencies = [
   "anthropic==2.25.0",
+  "fastapi==0.168.5",
   "httpx==0.29.0",
   "httpx2==2.18.2",
   "mypy==2.5.0",

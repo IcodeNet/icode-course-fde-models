@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Streaming events from the Responses API",
+  "description": "Read OpenAI's Responses API stream (output_text deltas, then completed, incomplete, failed or an error event) as one stream type of our own, the same for both providers, and put it on the synthetic Acme Riverside Hotel's front desk screen, played by recorded streams.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement pieces_from_responses and show in main.py, then run the tests."
+}

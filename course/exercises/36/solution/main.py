@@ -77,14 +77,17 @@ class Hotel:
     """The hotel's own systems. Given: nothing to write.
 
     `looked_up` keeps every booking the system was asked for, and `nights_added` every booking a night was added to:
-    a change, which only a person's approval makes.
+    a change, which only a person's approval makes. With `down=True` the booking system raises, as in step 3.3.
     """
 
+    down: bool = False
     looked_up: list[str] = field(default_factory=list)
     nights_added: list[str] = field(default_factory=list)
 
     def find_booking(self, query: BookingQuery) -> dict[str, object]:
         self.looked_up.append(query.booking_id)
+        if self.down:
+            raise TimeoutError("the booking system at booking-db-acme-01 did not answer")
         return BOOKINGS[query.booking_id]
 
     def breakfast_times(self, query: BreakfastQuery) -> str:
@@ -235,8 +238,8 @@ def converse(
     and a user turn with the results of its tool calls. Every request but the last is sent with tool_choice
     {"type": "auto"}; the last with {"type": "none"}, so the model is asked to answer.
 
-    - "end_turn": check_draft on the text of every text block, joined in order; with no text at all, "the reply holds
-      no draft".
+    - "end_turn": check_draft on the text of every text block, joined in order; with no text, or only spaces, "the
+      reply holds no draft".
     - "tool_use": count its tool_use blocks first; if the count so far passes MAX_TOOL_CALLS, the answer is
       "more than <MAX_TOOL_CALLS> tool calls", and none of this reply's tools run. Otherwise handle each block, in
       order, and ask again.
@@ -250,7 +253,7 @@ def converse(
         message = ask(client, turns, {"type": "none"} if number == MAX_REQUESTS else {"type": "auto"})
         if message.stop_reason == "end_turn":
             draft = "".join(block.text for block in message.content if block.type == "text")
-            return check_draft(draft) if draft else ForAPerson("the reply holds no draft")
+            return check_draft(draft) if draft.strip() else ForAPerson("the reply holds no draft")
         if message.stop_reason != "tool_use":
             return ForAPerson(f"the reply stopped early: {message.stop_reason}")
         if number == MAX_REQUESTS:
