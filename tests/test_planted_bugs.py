@@ -524,6 +524,27 @@ PLANTED = [
         '            raise ValueError("in the past")\n        return day\n',
         '            raise ValueError("in the past")\n        return None\n',
     ),
+    (
+        "24",
+        "the reply is validated in lax mode",
+        "        return Triage.model_validate_json(text)\n",
+        "        return Triage.model_validate_json(text, strict=False)\n",
+    ),
+    (
+        "24",
+        "a field is named once for each problem",
+        'fields = dict.fromkeys(field_name(problem["loc"]) for problem in error.errors())',
+        'fields = [field_name(problem["loc"]) for problem in error.errors()]',
+    ),
+    (
+        "24",
+        "a refusal is looked for only when the text fails",
+        '        return Failed("the model refused", repairable=False)\n    return validate(response.output_text)\n',
+        "        checked = validate(response.output_text)\n"
+        "        if isinstance(checked, Failed):\n"
+        '            return Failed("the model refused", repairable=False)\n'
+        "    return validate(response.output_text)\n",
+    ),
 ]
 
 
