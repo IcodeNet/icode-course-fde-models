@@ -1,0 +1,119 @@
+{
+  "_about": "Invented replies, written by hand in the shapes of Anthropic's and OpenAI's APIs: token counts, model information and one message. No real model or service wrote them; the ids, the counts and the models' windows are synthetic, not any real model's.",
+  "counted_small": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "input_tokens": 41
+    }
+  },
+  "counted_huge": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "input_tokens": 9150
+    }
+  },
+  "counted_medium": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "input_tokens": 5200
+    }
+  },
+  "model_info": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_04"
+    },
+    "body": {
+      "type": "model",
+      "id": "claude-haiku-5-5",
+      "display_name": "Claude Haiku 5.5 (recorded)",
+      "created_at": "2026-01-01T00:00:00Z",
+      "lifecycle": "active",
+      "max_input_tokens": 200000,
+      "max_tokens": 8192
+    }
+  },
+  "model_info_small_window": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_05"
+    },
+    "body": {
+      "type": "model",
+      "id": "claude-haiku-5-5",
+      "display_name": "Claude Haiku 5.5 (recorded)",
+      "created_at": "2026-01-01T00:00:00Z",
+      "lifecycle": "active",
+      "max_input_tokens": 4000,
+      "max_tokens": 8192
+    }
+  },
+  "model_info_no_window": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_06"
+    },
+    "body": {
+      "type": "model",
+      "id": "claude-haiku-5-5",
+      "display_name": "Claude Haiku 5.5 (recorded)",
+      "created_at": "2026-01-01T00:00:00Z",
+      "lifecycle": "active",
+      "max_input_tokens": null,
+      "max_tokens": 8192
+    }
+  },
+  "answered": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_07"
+    },
+    "body": {
+      "id": "msg_acme_recorded_07",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-haiku-5-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello, breakfast on Sunday starts at 7:30."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 41,
+        "output_tokens": 12,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0
+      }
+    }
+  },
+  "openai_counted": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_acme_recorded_08"
+    },
+    "body": {
+      "object": "response.input_tokens",
+      "input_tokens": 38
+    }
+  }
+}

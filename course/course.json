@@ -267,6 +267,54 @@
       ]
     },
     {
+      "id": "module-06-cost",
+      "title": "Module 6 · Tokens and money",
+      "exercises": [
+        {
+          "id": "count-tokens",
+          "title": "Counting tokens before you send",
+          "steps": [
+            "60"
+          ]
+        },
+        {
+          "id": "cost-ledger",
+          "title": "A cost ledger from usage",
+          "steps": [
+            "62"
+          ]
+        },
+        {
+          "id": "budgets",
+          "title": "Budgets per call, per guest and per day",
+          "steps": [
+            "64"
+          ]
+        },
+        {
+          "id": "prompt-caching",
+          "title": "Prompt caching",
+          "steps": [
+            "66"
+          ]
+        },
+        {
+          "id": "batches",
+          "title": "Batches for work that can wait",
+          "steps": [
+            "68"
+          ]
+        },
+        {
+          "id": "module-06-recap",
+          "title": "Recap: what we learned",
+          "steps": [
+            "69"
+          ]
+        }
+      ]
+    },
+    {
       "id": "module-07-providers",
       "title": "Module 7 · Switching providers",
       "exercises": [

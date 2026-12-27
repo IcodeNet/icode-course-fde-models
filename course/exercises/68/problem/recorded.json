@@ -1,0 +1,527 @@
+{
+  "_about": "Invented replies, written by hand in the shapes of Anthropic's Message Batches API and OpenAI's Batch API output and error files. No real model or service wrote them; the ids, times and counts are synthetic. The results come in a different order from the requests on purpose, one reply is cut off, and one message has no result.",
+  "batch_created": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_01"
+    },
+    "body": {
+      "id": "msgbatch_acme_recorded_01",
+      "type": "message_batch",
+      "processing_status": "in_progress",
+      "request_counts": {
+        "processing": 8,
+        "succeeded": 0,
+        "errored": 0,
+        "canceled": 0,
+        "expired": 0
+      },
+      "created_at": "2027-01-15T23:00:00Z",
+      "expires_at": "2027-01-16T23:00:00Z",
+      "ended_at": null,
+      "archived_at": null,
+      "cancel_initiated_at": null,
+      "results_url": null
+    }
+  },
+  "batch_in_progress": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_02"
+    },
+    "body": {
+      "id": "msgbatch_acme_recorded_01",
+      "type": "message_batch",
+      "processing_status": "in_progress",
+      "request_counts": {
+        "processing": 8,
+        "succeeded": 0,
+        "errored": 0,
+        "canceled": 0,
+        "expired": 0
+      },
+      "created_at": "2027-01-15T23:00:00Z",
+      "expires_at": "2027-01-16T23:00:00Z",
+      "ended_at": null,
+      "archived_at": null,
+      "cancel_initiated_at": null,
+      "results_url": null
+    }
+  },
+  "batch_ended": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "req_acme_recorded_03"
+    },
+    "body": {
+      "id": "msgbatch_acme_recorded_01",
+      "type": "message_batch",
+      "processing_status": "ended",
+      "request_counts": {
+        "processing": 0,
+        "succeeded": 5,
+        "errored": 1,
+        "canceled": 0,
+        "expired": 1
+      },
+      "created_at": "2027-01-15T23:00:00Z",
+      "expires_at": "2027-01-16T23:00:00Z",
+      "ended_at": "2027-01-16T01:12:00Z",
+      "archived_at": null,
+      "cancel_initiated_at": null,
+      "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_acme_recorded_01/results"
+    }
+  },
+  "batch_results": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/binary",
+      "request-id": "req_acme_recorded_04"
+    },
+    "lines": [
+      {
+        "custom_id": "msg-0003",
+        "result": {
+          "type": "succeeded",
+          "message": {
+            "id": "msg_acme_recorded_11",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "text",
+                "text": "Urgent: water on a corridor floor is a safety risk."
+              }
+            ],
+            "stop_reason": "end_turn",
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 40,
+              "output_tokens": 15,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            },
+            "service_tier": null
+          }
+        }
+      },
+      {
+        "custom_id": "msg-0001",
+        "result": {
+          "type": "succeeded",
+          "message": {
+            "id": "msg_acme_recorded_12",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "text",
+                "text": "Urgent: a guest has no hot water."
+              }
+            ],
+            "stop_reason": "end_turn",
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 40,
+              "output_tokens": 15,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            },
+            "service_tier": null
+          }
+        }
+      },
+      {
+        "custom_id": "msg-0004",
+        "result": {
+          "type": "expired"
+        }
+      },
+      {
+        "custom_id": "msg-0002",
+        "result": {
+          "type": "errored",
+          "error": {
+            "type": "error",
+            "error": {
+              "type": "invalid_request_error",
+              "message": "Recorded invalid_request_error."
+            },
+            "request_id": "req_acme_recorded_05"
+          }
+        }
+      },
+      {
+        "custom_id": "msg-0005",
+        "result": {
+          "type": "succeeded",
+          "message": {
+            "id": "msg_acme_recorded_13",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "text",
+                "text": "Routine: the guest asks about the spa, which opens at"
+              }
+            ],
+            "stop_reason": "max_tokens",
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 40,
+              "output_tokens": 15,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            },
+            "service_tier": null
+          }
+        }
+      },
+      {
+        "custom_id": "msg-0007",
+        "result": {
+          "type": "succeeded",
+          "message": {
+            "id": "msg_acme_recorded_14",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [],
+            "stop_reason": "refusal",
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 40,
+              "output_tokens": 15,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            },
+            "service_tier": null
+          }
+        }
+      },
+      {
+        "custom_id": "msg-0008",
+        "result": {
+          "type": "succeeded",
+          "message": {
+            "id": "msg_acme_recorded_15",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-haiku-5-5",
+            "content": [
+              {
+                "type": "text",
+                "text": "  "
+              }
+            ],
+            "stop_reason": "end_turn",
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 40,
+              "output_tokens": 15,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0
+            },
+            "service_tier": null
+          }
+        }
+      }
+    ]
+  },
+  "openai_output": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/octet-stream",
+      "x-request-id": "req_acme_recorded_06"
+    },
+    "lines": [
+      {
+        "id": "batch_req_acme_recorded_02",
+        "custom_id": "msg-0002",
+        "response": {
+          "status_code": 200,
+          "request_id": "req_acme_recorded_07",
+          "body": {
+            "id": "resp_acme_recorded_21",
+            "object": "response",
+            "created_at": 1800000001,
+            "model": "gpt-6.2-sol",
+            "status": "completed",
+            "incomplete_details": null,
+            "error": null,
+            "output": [
+              {
+                "type": "message",
+                "id": "msg_acme_recorded_21",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Routine: a late check-out request.",
+                    "annotations": []
+                  }
+                ]
+              }
+            ],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 40,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 15,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 55
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "batch_req_acme_recorded_01",
+        "custom_id": "msg-0001",
+        "response": {
+          "status_code": 200,
+          "request_id": "req_acme_recorded_08",
+          "body": {
+            "id": "resp_acme_recorded_22",
+            "object": "response",
+            "created_at": 1800000001,
+            "model": "gpt-6.2-sol",
+            "status": "completed",
+            "incomplete_details": null,
+            "error": null,
+            "output": [
+              {
+                "type": "message",
+                "id": "msg_acme_recorded_22",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Urgent: a guest has no hot water.",
+                    "annotations": []
+                  }
+                ]
+              }
+            ],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 40,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 15,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 55
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "batch_req_acme_recorded_05",
+        "custom_id": "msg-0005",
+        "response": {
+          "status_code": 200,
+          "request_id": "req_acme_recorded_10",
+          "body": {
+            "id": "resp_acme_recorded_23",
+            "object": "response",
+            "created_at": 1800000001,
+            "model": "gpt-6.2-sol",
+            "status": "incomplete",
+            "incomplete_details": {
+              "reason": "max_output_tokens"
+            },
+            "error": null,
+            "output": [
+              {
+                "type": "message",
+                "id": "msg_acme_recorded_23",
+                "role": "assistant",
+                "status": "incomplete",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Routine: a late check-out request.",
+                    "annotations": []
+                  }
+                ]
+              }
+            ],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 40,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 15,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 55
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "batch_req_acme_recorded_06",
+        "custom_id": "msg-0006",
+        "response": {
+          "status_code": 200,
+          "request_id": "req_acme_recorded_11",
+          "body": {
+            "id": "resp_acme_recorded_24",
+            "object": "response",
+            "created_at": 1800000001,
+            "model": "gpt-6.2-sol",
+            "status": "completed",
+            "incomplete_details": null,
+            "error": null,
+            "output": [
+              {
+                "type": "message",
+                "id": "msg_acme_recorded_24",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "refusal",
+                    "refusal": "Recorded refusal."
+                  }
+                ]
+              }
+            ],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 40,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 15,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 55
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "batch_req_acme_recorded_07",
+        "custom_id": "msg-0007",
+        "response": {
+          "status_code": 200,
+          "request_id": "req_acme_recorded_13",
+          "body": {
+            "id": "resp_acme_recorded_25",
+            "object": "response",
+            "created_at": 1800000001,
+            "model": "gpt-6.2-sol",
+            "status": "completed",
+            "incomplete_details": null,
+            "error": null,
+            "output": [
+              {
+                "type": "message",
+                "id": "msg_acme_recorded_25",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "",
+                    "annotations": []
+                  }
+                ]
+              }
+            ],
+            "parallel_tool_calls": true,
+            "tool_choice": "auto",
+            "tools": [],
+            "store": false,
+            "usage": {
+              "input_tokens": 40,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 15,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 55
+            }
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "openai_errors": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/octet-stream",
+      "x-request-id": "req_acme_recorded_12"
+    },
+    "lines": [
+      {
+        "id": "batch_req_acme_recorded_03",
+        "custom_id": "msg-0003",
+        "response": {
+          "status_code": 500,
+          "request_id": "req_acme_recorded_09",
+          "body": {
+            "error": {
+              "message": "Recorded server_error.",
+              "type": "server_error",
+              "param": null,
+              "code": null
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "id": "batch_req_acme_recorded_04",
+        "custom_id": "msg-0004",
+        "response": null,
+        "error": {
+          "code": "batch_expired",
+          "message": "Recorded: this request could not be run before the batch expired."
+        }
+      }
+    ]
+  }
+}

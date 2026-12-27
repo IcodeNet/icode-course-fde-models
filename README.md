@@ -44,7 +44,12 @@ Every lesson connects a concept, the theory with links to official sources, chec
 | 5.5 | A fallback model or provider | A second model only when it helps, chosen in settings | A fallback on an overload only, with an answer that says who wrote it | Written |
 | 5.6 | One log line per model call | The facts a team needs, and none of the guest's words | One structlog line per call, retries and all | Written |
 | 5.7 | Recap | What Module 5 solved | | Written |
-| 6 | Tokens and money | Counting, a cost ledger, budgets, prompt caching and batches | | Planned |
+| 6.1 | Counting tokens before you send | Each provider's own count, the model's window and the hotel's cap | A request counted, judged and refused before it is sent | Written |
+| 6.2 | A cost ledger from `usage` | Fresh input, cache writes, cache reads and output, each priced once, from a price list kept as data | A ledger of every reply, with the request id, in exact money | Written |
+| 6.3 | Budgets per call, per guest and per day | The tightest of three budgets, decided before the call | `max_tokens` from the money left: shorten, switch model, or refuse | Written |
+| 6.4 | Prompt caching | The part every call shares, read from the cache | One cache marker on the hotel's pack, a steady prefix and one cache key | Written |
+| 6.5 | Batches for work that can wait | Work nobody waits for, in one batch within a day | The overnight re-triage, polled with a limit and read back by custom id | Written |
+| 6.6 | Recap | What Module 6 solved | | Written |
 | 7 | Switching providers | An interface of our own, LiteLLM and Ollama, and tests that every provider passes | | Planned |
 | 8 | Capstone (advanced) | The acme-hotels guest message assistant | | Planned |
 

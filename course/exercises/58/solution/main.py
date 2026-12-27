@@ -7,6 +7,7 @@ MockTransport, and a clock of the tests' own stands in for time. No network, no 
 """
 
 import json
+import typing
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,6 +25,8 @@ RECORDED = Path(__file__).with_name("recorded.json")
 ATTEMPTS = 3
 # Step 5.2's rule: retry these statuses, and any status of 500 or more.
 RETRYABLE = frozenset({408, 409, 429})
+# Every error type the pinned SDK names (anthropic 2.25.0's `ErrorType`): the only codes a log line may hold.
+KNOWN_CODES = frozenset(typing.get_args(anthropic.types.shared.ErrorType))
 
 
 @dataclass
@@ -67,18 +70,19 @@ def worth_retrying(error: BaseException) -> bool:
 
 
 def error_code(error: BaseException) -> str | None:
-    """The `type` of the error in an Anthropic error body, such as "overloaded_error", read as step 4.2 reads it:
-    "unknown" when the body has none, and None for an error that is not an error status. Given: nothing to write.
+    """The `type` of the error in an Anthropic error body, such as "overloaded_error", read as step 4.2 reads it, but
+    only when it is one of KNOWN_CODES; "other" for anything else, a missing type included; and None for an error
+    that is not an error status. Given: nothing to write.
 
     Only this fixed code is logged, never the error's message: both SDKs build str(error) from the reply's body, and
-    a body can quote the request back, guest's words and all.
+    a body can quote the request back, guest's words and all. Keeping to the SDK's own list makes the field safe by
+    construction, whatever a body holds.
     """
     if not isinstance(error, anthropic.APIStatusError):
         return None
     body = error.body
-    if isinstance(body, dict) and isinstance(body.get("error"), dict):
-        return str(body["error"].get("type") or "unknown")
-    return "unknown"
+    code = body["error"].get("type") if isinstance(body, dict) and isinstance(body.get("error"), dict) else None
+    return code if isinstance(code, str) and code in KNOWN_CODES else "other"
 
 
 def call_fields(
