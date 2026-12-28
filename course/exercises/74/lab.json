@@ -4,5 +4,6 @@
   "description": "Put LiteLLM behind the hotel's interface as one more adapter: the provider always in front of the model's name, its OpenAI-shaped replies and errors turned into the hotel's own, tested with mock_response, held to step 7.2's contract, and pinned exactly with hashes.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement model_id, litellm_errors, LiteLLMDesk.triage and LiteLLMDesk.draft in main.py, then run the tests."
+  "task": "Implement model_id, litellm_errors, LiteLLMDesk.triage and LiteLLMDesk.draft in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }
