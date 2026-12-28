@@ -6,7 +6,7 @@ Steps 5.1 to 5.5 make decisions in code: retry, wait, stop, fall back. Each deci
 
 ## Theory
 
-**Structured, one line per call.** [structlog](https://www.structlog.org/) writes each log line as an event name and named fields, not a sentence, so a team can count and search them ("every call with retries above 1 last week"). The line is written once per call, after the last attempt, however many attempts there were. A line per attempt would make every retry look like a separate call, and a dashboard would count three calls where the guest waited for one.
+**Structured, one line per call.** [structlog](https://www.structlog.org/en/stable/) writes each log line as an event name and named fields, not a sentence, so a team can count and search them ("every call with retries above 1 last week"). The line is written once per call, after the last attempt, however many attempts there were. A line per attempt would make every retry look like a separate call, and a dashboard would count three calls where the guest waited for one.
 
 **The fields.** `call_fields` builds them, and nothing else goes in:
 
