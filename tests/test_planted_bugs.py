@@ -2771,6 +2771,12 @@ PLANTED = [
     ),
     (
         "85",
+        "the fallback given the whole call budget again, though the primary already paid part of it",
+        '            left, limit = max(limits.budget_per_call - paid_so_far, Decimal(0)), "call"\n',
+        "            pass\n",
+    ),
+    (
+        "85",
         "only a whole round's cost recorded, so a round that fails half-way is free",
         "            if paid:\n",
         "            if len(paid) == 2:\n",

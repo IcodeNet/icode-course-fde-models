@@ -469,7 +469,10 @@ async def draft_within(service: Service, guest: str, day: date, turn: str, look_
     the fallback (fallback_provider, fallback_model). For each, before it is called:
 
     - its max_tokens: the smaller of limits.max_tokens and affordable_tokens(<left_for's amount>, limits, <its own
-      price>); below limits.least_tokens is HandedOver(f"the {<left_for's limit>} budget cannot pay for a reply");
+      price>); below limits.least_tokens is HandedOver(f"the {<left_for's limit>} budget cannot pay for a reply").
+      A draft plans within one limits.budget_per_call in all: for the fallback, what this draft has already
+      paid comes off budget_per_call, and when what is left of it (never below 0) is less than left_for's amount, it
+      is the amount and "call" the limit;
     - the time: below limits.least_seconds left is HandedOver("too little time is left for an answer").
 
     Then, before the call, a hold: Spend(guest, day, planned_cost(<its max_tokens>, limits, <its price>), <its model>,

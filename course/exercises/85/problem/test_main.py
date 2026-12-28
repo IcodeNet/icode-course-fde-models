@@ -186,6 +186,16 @@ def test_a_round_that_fails_half_way_still_records_what_its_first_request_cost()
     ]
 
 
+def test_what_the_primary_paid_comes_off_the_call_budget_before_the_fallback_is_sized():
+    service, _, to_openai = recorded_service(["look_up", "overloaded"], OPENAI_ANSWERS)
+    assert isinstance(draft(service), Reply)
+    # The primary's look-up paid 0.00135 of the call's 0.01, so the fallback plans with 0.00865 at its own price: two
+    # replies of 114 tokens, not the 156 a whole 0.01 would allow.
+    assert [sent_max_tokens(request) for request in to_openai] == [114, 114]
+    worst_case = Decimal(1000) * 5 / 1_000_000 + 2 * 114 * Decimal(16) / 1_000_000
+    assert Decimal("0.00135") + worst_case <= Decimal("0.01")
+
+
 def test_two_drafts_at_the_same_moment_cannot_both_spend_what_is_left():
     service, _, to_openai = recorded_service(ANSWERS, [])
     spent_already(service, "0.04")  # 0.01 left: one round planned at 300 tokens holds 0.0085 of it

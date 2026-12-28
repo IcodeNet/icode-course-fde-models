@@ -276,3 +276,31 @@ def test_two_streams_at_the_same_moment_each_get_their_own_draft_id():
         thread.join(timeout=10)
     assert sorted(data["id"] for _, data in ready) == ["draft-0001", "draft-0002"]
     assert sorted(reviews.items) == ["draft-0001", "draft-0002"]
+
+
+class WatchedReviews(Reviews):
+    """Reviews that note, each time an id is taken or a draft is stored, whether `lock` is held at that moment."""
+
+    def next_id(self):
+        self.held.append(("id", self.lock.locked()))
+        return super().next_id()
+
+
+class WatchedItems(dict):
+    def __init__(self, reviews):
+        super().__init__()
+        self.reviews = reviews
+
+    def __setitem__(self, key, value):
+        self.reviews.held.append(("store", self.reviews.lock.locked()))
+        super().__setitem__(key, value)
+
+
+def test_the_draft_id_is_taken_and_the_draft_stored_with_the_lock_held():
+    # The test above needs two threads to meet at the right moment; this one does not depend on timing.
+    reviews = WatchedReviews()
+    reviews.held = []
+    reviews.items = WatchedItems(reviews)
+    events = parse(relay("Is there parking at the hotel?", None, FakeDesk("other"), PACK, reviews))
+    assert events[-1][0] == "ready"
+    assert reviews.held == [("id", True), ("store", True)]
