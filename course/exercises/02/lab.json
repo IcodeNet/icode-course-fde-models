@@ -4,5 +4,6 @@
   "description": "Run a five-line call to a model on the synthetic Acme Riverside Hotel's guest messages, played by recorded replies, and watch it break on a reply with words around the JSON, a reply cut off at the token limit, values that do not exist and an overloaded service; then sort every message safely and send the unclear ones to a person.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement read_reply and triage in main.py, then run the tests."
+  "task": "Implement read_reply and triage in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

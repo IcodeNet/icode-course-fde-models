@@ -4,5 +4,6 @@
   "description": "Read a reply from Anthropic's Messages API as it is written, through the SDK's stream of events: text to the synthetic Acme Riverside Hotel's front desk screen at once, a tool's input collected from its JSON pieces, the stop reason and the running total of tokens from message_delta, and an error event that ends the stream, played by recorded streams.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement read_stream and stream_reply in main.py, then run the tests."
+  "task": "Implement read_stream and stream_reply in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

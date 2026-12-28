@@ -4,5 +4,6 @@
   "description": "Mark the guest's message, the booking note and the pack's passages as data for the model, look for instructions aimed at the assistant in all three in plain code, and keep the hand-over decision in code whatever the model read.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement instruction_in, guest_turn and answer in main.py, then run the tests."
+  "task": "Implement instruction_in, guest_turn and answer in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

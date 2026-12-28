@@ -4,5 +4,6 @@
   "description": "Put the brief's hand-over rules in plain code, run before any call and again on the draft, then the model's triage on both providers through Module 7's interface: the triage can add a hand-over and never remove one.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement rule_matches and answer in main.py, then run the tests."
+  "task": "Implement rule_matches and answer in main.py, then run the tests.",
+  "testTimeoutSeconds": 40
 }

@@ -4,5 +4,6 @@
   "description": "Give the model one tool, the synthetic Acme Riverside Hotel's breakfast times, with an input schema from a Pydantic class; read the tool_use block it sends back, validate its input, run the tool, and send the result in a tool_result block with the same id, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement breakfast_tool, run_tool and answer in main.py, then run the tests."
+  "task": "Implement breakfast_tool, run_tool and answer in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

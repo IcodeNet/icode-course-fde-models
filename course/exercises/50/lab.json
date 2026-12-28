@@ -4,5 +4,6 @@
   "description": "See what the Anthropic SDK does on its own when a call fails or is slow (two retries, a ten-minute read timeout, and waits the reply asks for), then make a copy of the client for a call the synthetic Acme Riverside Hotel's front desk waits on, with a short timeout and one retry, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement guest_facing and asked_wait in main.py, then run the tests."
+  "task": "Implement guest_facing and asked_wait in main.py, then run the tests.",
+  "testTimeoutSeconds": 20
 }

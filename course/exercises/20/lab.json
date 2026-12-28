@@ -4,5 +4,6 @@
   "description": "Sort the synthetic Acme Riverside Hotel's guest messages with messages.parse: a Pydantic class becomes the JSON schema the request sends in output_config.format, every field required and no others allowed, and the same class validates what comes back, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Write the Triage fields, then ask_for_triage, read_triage and triage in main.py, and run the tests."
+  "task": "Write the Triage fields, then ask_for_triage, read_triage and triage in main.py, and run the tests.",
+  "testTimeoutSeconds": 20
 }

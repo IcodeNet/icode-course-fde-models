@@ -9,5 +9,6 @@
     "kind": "paid-optional",
     "note": "Tests are free and offline, and recording from Ollama is free. Recording with your own Anthropic or OpenAI key sends one short message, which the provider charges for.",
     "link": "Actions: none needed, nothing to set up"
-  }
+  },
+  "testTimeoutSeconds": 40
 }
