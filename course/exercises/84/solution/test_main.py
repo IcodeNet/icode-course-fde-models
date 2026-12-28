@@ -111,8 +111,9 @@ def test_approve_marks_the_draft_approved_as_it_was_written():
 
 def test_an_edit_is_approved_with_the_persons_words():
     reviews = pending()
-    review = decide(reviews, "draft-0001", "edit", "Check-out is at 11:00, Ada [CHECKIN-01].")
-    assert (review.status, review.text, review.edited) == ("approved", "Check-out is at 11:00, Ada [CHECKIN-01].", True)
+    edited = "Check-out is at 11:00, Guest [CHECKIN-01]."
+    review = decide(reviews, "draft-0001", "edit", edited)
+    assert (review.status, review.text, review.edited) == ("approved", edited, True)
 
 
 def test_reject_marks_the_draft_rejected():
@@ -142,8 +143,8 @@ def test_an_unknown_draft_is_not_found():
 
 
 def test_the_decision_log_holds_no_guest_text_and_no_draft_text():
-    reviews = pending(text="Hello Ada, check-out is at 11:00 [CHECKIN-01].")
-    decide(reviews, "draft-0001", "edit", "Dear Ada Lovelace, check-out is at 11:00 [CHECKIN-01].")
+    reviews = pending(text="Hello Guest, check-out is at 11:00 [CHECKIN-01].")
+    decide(reviews, "draft-0001", "edit", "Dear Guest Surname, check-out is at 11:00 [CHECKIN-01].")
     assert reviews.log == [{"id": "draft-0001", "decision": "edit", "citations": ["CHECKIN-01"]}]
 
 

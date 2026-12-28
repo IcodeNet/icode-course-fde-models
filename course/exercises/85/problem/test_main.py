@@ -14,6 +14,7 @@ from main import (
     Limits,
     Reply,
     Spend,
+    Tokens,
     draft_within,
     keeping,
     load_pack,
@@ -201,3 +202,42 @@ def test_two_drafts_at_the_same_moment_cannot_both_spend_what_is_left():
     assert second == HandedOver("the guest budget cannot pay for a reply") and to_openai == []
     # The hold is gone once the call ends: the ledger holds what was spent before, and the round's real cost.
     assert [item.cost for item in service.ledger] == [Decimal("0.04"), Decimal("0.00271")]
+
+
+def test_a_draft_takes_out_its_own_hold_never_an_equal_one_from_another_draft():
+    # Two drafts for one guest at the same moment plan the same reply length, so their holds are equal Spends. A desk
+    # of the test's own lets each call end only when the test says, and reads the ledger as each call ends.
+    service, _, _ = recorded_service([], [])
+    calls: list[asyncio.Event] = []
+    ledger_at_end: list[list[Spend]] = []
+
+    class HeldDesk:
+        async def draft_with_tool(self, model, turn, look_up, max_tokens, paid):
+            ends = asyncio.Event()
+            calls.append(ends)
+            await ends.wait()
+            ledger_at_end.append(list(service.ledger))
+            return Reply("Yes, the hotel has a car park [PARKING-01].", "anthropic", model, (), Tokens(output=10))
+
+    service.desks["anthropic"] = HeldDesk()
+
+    async def both():
+        drafts = [asyncio.create_task(draft_within(service, GUEST, DAY, TURN, LOOK_UP)) for _ in range(2)]
+        for _ in range(100):
+            if len(calls) == 2 or any(task.done() for task in drafts):
+                break
+            await asyncio.sleep(0)
+        assert len(calls) == 2, "both drafts should be waiting on their calls at the same moment"
+        assert service.ledger[0] == service.ledger[1], "the two holds should be equal Spends"
+        calls[0].set()
+        done, _ = await asyncio.wait(drafts, return_when=asyncio.FIRST_COMPLETED)
+        assert len(done) == 1
+        calls[1].set()
+        return await asyncio.gather(*drafts)
+
+    first, second = asyncio.run(both())
+    assert isinstance(first, Reply) and isinstance(second, Reply)
+    hold = Spend(GUEST, DAY, Decimal("0.0085"), "claude-haiku-5-5", ())
+    # While the second call runs, its own hold is still in the ledger: the first draft took out only its own.
+    assert ledger_at_end == [[hold, hold], [hold]]
+    assert service.ledger == []

@@ -2765,6 +2765,12 @@ PLANTED = [
     ),
     (
         "85",
+        "the hold matched by equality, so the first draft to end also takes out an equal hold of a draft still running",
+        "if item is not hold]",
+        "if item != hold]",
+    ),
+    (
+        "85",
         "only a whole round's cost recorded, so a round that fails half-way is free",
         "            if paid:\n",
         "            if len(paid) == 2:\n",

@@ -40,14 +40,14 @@ def models_asked(sent) -> list[str]:
 def test_the_primary_answers_and_the_answer_says_who_wrote_it():
     first, sent = anthropic_asker("answered")
     result = answer(Settings(), {"anthropic": first}, TEXT)
-    assert result == Answer("Hello Ada, breakfast on Sunday starts at 7:30.", "anthropic", "claude-sonnet-5-6")
+    assert result == Answer("Hello Guest, breakfast on Sunday starts at 7:30.", "anthropic", "claude-sonnet-5-6")
     assert models_asked(sent) == ["claude-sonnet-5-6"]
 
 
 def test_an_overloaded_primary_falls_back_to_the_smaller_model_set_in_the_settings():
     first, sent = anthropic_asker("overloaded", "answered_by_haiku")
     result = answer(Settings(), {"anthropic": first}, TEXT)
-    assert result == Answer("Hello Ada, breakfast on Sunday is from 7:30.", "anthropic", "claude-haiku-5-5")
+    assert result == Answer("Hello Guest, breakfast on Sunday is from 7:30.", "anthropic", "claude-haiku-5-5")
     assert models_asked(sent) == ["claude-sonnet-5-6", "claude-haiku-5-5"]
 
 
@@ -55,7 +55,9 @@ def test_an_overloaded_primary_falls_back_to_the_other_provider_when_the_setting
     first, sent = anthropic_asker("overloaded")
     other, other_sent = openai_asker("openai_answered")
     result = answer(to_openai, {"anthropic": first, "openai": other}, TEXT)
-    assert result == Answer("Hello Ada, breakfast on Sunday starts at 7:30 in the river room.", "openai", "gpt-6.2-sol")
+    assert result == Answer(
+        "Hello Guest, breakfast on Sunday starts at 7:30 in the river room.", "openai", "gpt-6.2-sol"
+    )
     assert (len(sent), models_asked(other_sent)) == (1, ["gpt-6.2-sol"])
 
 

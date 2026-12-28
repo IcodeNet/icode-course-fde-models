@@ -14,7 +14,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Hello Ada, breakfast on Sunday starts at 7:30."
+          "text": "Hello Guest, breakfast on Sunday starts at 7:30."
         }
       ],
       "stop_reason": "end_turn",
@@ -111,7 +111,7 @@
       "content": [
         {
           "type": "text",
-          "text": "Hello Ada, breakfast on Sunday is from 7:30."
+          "text": "Hello Guest, breakfast on Sunday is from 7:30."
         }
       ],
       "stop_reason": "end_turn",
@@ -147,7 +147,7 @@
           "content": [
             {
               "type": "output_text",
-              "text": "Hello Ada, breakfast on Sunday starts at 7:30 in the river room.",
+              "text": "Hello Guest, breakfast on Sunday starts at 7:30 in the river room.",
               "annotations": []
             }
           ]
