@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "title": "Delivery and handover",
+  "description": "Hand the guest message assistant over: a pre-flight check that names every setting that cannot work, a CI workflow that runs every check and the regression set with no key, and a handover note whose table of settings the code keeps in step.",
+  "runtime": "python",
+  "entry": "main.py",
+  "task": "Implement preflight and note_problems in main.py, then run the tests."
+}

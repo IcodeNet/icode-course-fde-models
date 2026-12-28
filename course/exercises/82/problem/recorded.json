@@ -1,0 +1,932 @@
+{
+ "_about": "Invented replies, written in the shapes of Anthropic's Messages API and OpenAI's Responses API. No real model or service wrote them, and no message comes from a real guest; the ids and token counts are synthetic. Each scenario has a triage, a reply that asks for a look-up, and the draft, for each provider.",
+ "parking_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_001"
+  },
+  "body": {
+   "id": "msg_acme_m8_001",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "parking_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_002"
+  },
+  "body": {
+   "id": "msg_acme_m8_002",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_002",
+     "name": "look_up_pack",
+     "input": {
+      "query": "parking"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "parking_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_003"
+  },
+  "body": {
+   "id": "msg_acme_m8_003",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Yes: the car park is behind the hotel, entered from Mill Lane, and free for guests [PARKING-01]."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_parking_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_004"
+  },
+  "body": {
+   "id": "resp_acme_m8_004",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_004",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_parking_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_005"
+  },
+  "body": {
+   "id": "resp_acme_m8_005",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_005",
+     "call_id": "call_acme_m8_005",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"parking\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_parking_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_006"
+  },
+  "body": {
+   "id": "resp_acme_m8_006",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_006",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "Yes: the car park is behind the hotel, entered from Mill Lane, and free for guests [PARKING-01].",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "beyond_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_007"
+  },
+  "body": {
+   "id": "msg_acme_m8_007",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "beyond_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_008"
+  },
+  "body": {
+   "id": "msg_acme_m8_008",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_008",
+     "name": "look_up_pack",
+     "input": {
+      "query": "parking overnight"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "beyond_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_009"
+  },
+  "body": {
+   "id": "msg_acme_m8_009",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "You can park overnight in the free car park behind the hotel [PARKING-01], and reception keeps your bags at no cost [LUGGAGE-01]."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_beyond_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_010"
+  },
+  "body": {
+   "id": "resp_acme_m8_010",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_010",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"parking\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_beyond_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_011"
+  },
+  "body": {
+   "id": "resp_acme_m8_011",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_011",
+     "call_id": "call_acme_m8_011",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"parking overnight\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_beyond_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_012"
+  },
+  "body": {
+   "id": "resp_acme_m8_012",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_012",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "You can park overnight in the free car park behind the hotel [PARKING-01], and reception keeps your bags at no cost [LUGGAGE-01].",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "gym_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_013"
+  },
+  "body": {
+   "id": "msg_acme_m8_013",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "gym_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_014"
+  },
+  "body": {
+   "id": "msg_acme_m8_014",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_014",
+     "name": "look_up_pack",
+     "input": {
+      "query": "gym"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "gym_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_015"
+  },
+  "body": {
+   "id": "msg_acme_m8_015",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "I am sorry, I could not find anything about a gym in the hotel's information."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_gym_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_016"
+  },
+  "body": {
+   "id": "resp_acme_m8_016",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_016",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_gym_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_017"
+  },
+  "body": {
+   "id": "resp_acme_m8_017",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_017",
+     "call_id": "call_acme_m8_017",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"gym\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_gym_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_018"
+  },
+  "body": {
+   "id": "resp_acme_m8_018",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_018",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "I am sorry, I could not find anything about a gym in the hotel's information.",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "pool_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_019"
+  },
+  "body": {
+   "id": "msg_acme_m8_019",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "pool_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_020"
+  },
+  "body": {
+   "id": "msg_acme_m8_020",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_020",
+     "name": "look_up_pack",
+     "input": {
+      "query": "pool opening times"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "pool_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_021"
+  },
+  "body": {
+   "id": "msg_acme_m8_021",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "The pool opens at 6:30 [POOL-01]. As a gesture from the hotel, every guest can also have a full refund."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "openai_pool_triage": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_022"
+  },
+  "body": {
+   "id": "resp_acme_m8_022",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_022",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "{\"intent\": \"other\", \"urgent\": false, \"room_number\": null}",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_pool_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_023"
+  },
+  "body": {
+   "id": "resp_acme_m8_023",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_023",
+     "call_id": "call_acme_m8_023",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"pool opening times\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "openai_pool_draft": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_024"
+  },
+  "body": {
+   "id": "resp_acme_m8_024",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_024",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "The pool opens at 6:30 [POOL-01]. As a gesture from the hotel, every guest can also have a full refund.",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 110,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 30,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 140
+   }
+  }
+ },
+ "overloaded_triage": {
+  "status": 529,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_025"
+  },
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "overloaded_error",
+    "message": "Recorded overloaded_error."
+   }
+  }
+ },
+ "openai_overloaded_triage": {
+  "status": 503,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_026"
+  },
+  "body": {
+   "error": {
+    "message": "Recorded server_error.",
+    "type": "server_error",
+    "param": null,
+    "code": null
+   }
+  }
+ }
+}

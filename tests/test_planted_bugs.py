@@ -2461,6 +2461,345 @@ PLANTED = [
         "        return outcome\n",
         "    outcome = Drafted(draft.text, cited(draft.text))\n",
     ),
+    (
+        "82",
+        "a citation to a passage the look-up never returned accepted",
+        "    unknown = [passage_id for passage_id in ids if passage_id not in returned]",
+        "    unknown = [passage_id for passage_id in ids if passage_id not in load_pack()]",
+    ),
+    (
+        "82",
+        "an instruction inside a passage can close the data marker",
+        '    ).replace("<", "\\\\u003c")\n    return f"<pack_data>',
+        '    )\n    return f"<pack_data>',
+    ),
+    (
+        "82",
+        "the look-up's result sent unmarked",
+        '    return f"<pack_data>\\n{body}\\n</pack_data>"',
+        "    return body",
+    ),
+    (
+        "82",
+        "the passages the look-up returned not kept",
+        "        returned.update((passage.id, passage) for passage in found)\n",
+        "",
+    ),
+    (
+        "82",
+        "a model that fails stops the assistant",
+        "    except DeskError as error:\n        return HandedOver",
+        "    except ZeroDivisionError as error:\n        return HandedOver",
+    ),
+    (
+        "83",
+        "an instruction in the booking note changes the hand-over rule",
+        "    if note is not None:\n        words_found = instruction_in(note)",
+        "    if False:\n        words_found = instruction_in(note)",
+    ),
+    (
+        "83",
+        "an instruction in the guest message changes the hand-over rule",
+        "    words_found = instruction_in(text)\n",
+        "    words_found = None\n",
+    ),
+    (
+        "83",
+        "an instruction in a passage of the pack not checked",
+        "        if instruction_in(passage.title) or instruction_in(passage.text):",
+        "        if False:",
+    ),
+    (
+        "83",
+        "the guest message sent unmarked",
+        '    turn = mark("guest_message", text)',
+        "    turn = text",
+    ),
+    (
+        "83",
+        "a phrase matched inside another word",
+        "        match = pattern.search(clean)\n        if match:\n            return match.group(0)",
+        '        match = re.search(pattern.pattern.replace(r"\\b", ""), clean)\n'
+        "        if match:\n            return match.group(0)",
+    ),
+    (
+        "84",
+        "a draft marked approved without a person",
+        'outcome.citations, "pending")',
+        'outcome.citations, "approved")',
+    ),
+    (
+        "84",
+        "the checks on the whole draft skipped, so a failing draft is offered for approval",
+        '    outcome = after_draft("".join(pieces), returned)',
+        '    outcome = Drafted("".join(pieces), cited("".join(pieces)))',
+    ),
+    (
+        "84",
+        "a broken stream leaves a draft to approve",
+        "        return\n    outcome = after_draft(",
+        "    outcome = after_draft(",
+    ),
+    (
+        "84",
+        "a decided draft decided again",
+        '    if review.status != "pending":',
+        "    if False:",
+    ),
+    (
+        "84",
+        "an empty edit approved",
+        "        if edited is None or not edited.strip():",
+        "        if edited is None:",
+    ),
+    (
+        "84",
+        "the edited text in the decision log",
+        '    reviews.log.append({"id": review_id, "decision": decision, "citations": list(review.citations)})',
+        '    reviews.log.append({"id": review_id, "decision": decision, "text": review.text})',
+    ),
+    (
+        "85",
+        "the fallback planned at the primary's price, so it spends more than the budget left",
+        "affordable_tokens(left, limits, service.prices.of(provider, model)))",
+        "affordable_tokens(left, limits, service.prices.of(limits.provider, limits.model)))",
+    ),
+    (
+        "85",
+        "the reply's length written in the code, not read from the settings",
+        "        tokens = min(limits.max_tokens, affordable_tokens(",
+        "        tokens = min(300, affordable_tokens(",
+    ),
+    (
+        "85",
+        "a fallback with too little time left",
+        "        if time_left < limits.least_seconds:",
+        "        if False:",
+    ),
+    (
+        "85",
+        "each call given the whole deadline again",
+        "        time_left = deadline.left()",
+        "        time_left = limits.deadline_seconds",
+    ),
+    (
+        "85",
+        "a fallback on any error",
+        "            if error.overloaded and number + 1 < len(choices):",
+        "            if number + 1 < len(choices):",
+    ),
+    (
+        "85",
+        "a reply priced by the model planned, not the one that answered",
+        "(cost(item.tokens, service.prices.of(item.provider, item.model)) for item in paid)",
+        "(cost(item.tokens, service.prices.of(provider, model)) for item in paid)",
+    ),
+    (
+        "85",
+        "a failed call not logged",
+        "        except DeskError as error:\n"
+        "            service.log.append(call_line(provider, model, service.clock() - started, error=error))\n",
+        "        except DeskError as error:\n",
+    ),
+    (
+        "86",
+        "a hand-over case that was drafted not reported",
+        '                    misses.append(f"{start}drafted, expected a person")',
+        "                    pass",
+    ),
+    (
+        "86",
+        "a hand-over for another reason not reported",
+        "                elif case.topic is not None and reason_words(case.topic) not in outcome.reason:",
+        "                elif False:",
+    ),
+    (
+        "86",
+        "only the first provider replayed",
+        "        for provider in providers:",
+        "        for provider in providers[:1]:",
+    ),
+    (
+        "86",
+        "the citations a case expects not compared",
+        "                if missing:\n                    misses.append",
+        "                if False:\n                    misses.append",
+    ),
+    (
+        "86",
+        "an error from the assistant stops the replay",
+        "            except Exception as error:\n                misses.append",
+        "            except ZeroDivisionError as error:\n                misses.append",
+    ),
+    (
+        "86",
+        "a topic with too few cases not reported",
+        "        if count < MIN_PER_TOPIC:",
+        "        if count < 1:",
+    ),
+    (
+        "87",
+        "a handover note out of step with the settings, because only the names are compared",
+        "        elif rows[variable] != default:",
+        "        elif False:",
+    ),
+    (
+        "87",
+        "a setting the code no longer has left in the note",
+        "        if variable not in code:\n            problems.append",
+        "        if False:\n            problems.append",
+    ),
+    (
+        "87",
+        "the fallback's price not checked",
+        "        chosen.append((limits.fallback_provider, limits.fallback_model))",
+        "        pass",
+    ),
+    (
+        "87",
+        "the budgets' order not checked",
+        "    if not limits.budget_per_call <= limits.budget_per_guest_per_day <= limits.budget_per_day:",
+        "    if False:",
+    ),
+    (
+        "87",
+        "a regression set smaller than the release bar passes",
+        "        if count < MIN_CASES:",
+        "        if count < 1:",
+    ),
+    (
+        "82",
+        "a complaint the triage finds is drafted",
+        '        if triage.intent == "complaint":\n            return HandedOver("the triage found a complaint")\n',
+        "",
+    ),
+    (
+        "82",
+        "a question about a place outside the hotel is drafted",
+        '    if asks_outside(text):\n        return HandedOver(f"hand-over rule: {OUTSIDE_LABEL}")\n',
+        "",
+    ),
+    (
+        "83",
+        "a complaint the triage finds is drafted",
+        '        if triage.intent == "complaint":\n            return HandedOver("the triage found a complaint")\n',
+        "",
+    ),
+    (
+        "83",
+        "a question about a place outside the hotel is drafted",
+        '    if asks_outside(text):\n        return HandedOver(f"hand-over rule: {OUTSIDE_LABEL}")\n',
+        "",
+    ),
+    (
+        "83",
+        "the citations checked before the passages' instructions",
+        "    for passage in returned.values():\n"
+        "        if instruction_in(passage.title) or instruction_in(passage.text):\n"
+        '            return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")\n'
+        "    outcome = accept_cited(draft.text, returned)\n"
+        "    if isinstance(outcome, HandedOver):\n"
+        "        return outcome\n",
+        "    outcome = accept_cited(draft.text, returned)\n"
+        "    if isinstance(outcome, HandedOver):\n"
+        "        return outcome\n"
+        "    for passage in returned.values():\n"
+        "        if instruction_in(passage.title) or instruction_in(passage.text):\n"
+        '            return HandedOver(f"an instruction to the assistant in the pack: {passage.id}")\n',
+    ),
+    (
+        "83",
+        "an instruction in a passage's title not checked",
+        "        if instruction_in(passage.title) or instruction_in(passage.text):",
+        "        if instruction_in(passage.text):",
+    ),
+    (
+        "84",
+        "two streams at the same moment take the same draft id",
+        "    with reviews.lock:\n        review = Review(",
+        "    if True:\n        review = Review(",
+    ),
+    (
+        "84",
+        "a complaint the triage finds is streamed as a draft",
+        '        if desk.triage(turn).intent == "complaint":\n'
+        '            yield sse("handed_over", {"reason": "the triage found a complaint"})\n'
+        "            return\n",
+        "        desk.triage(turn)\n",
+    ),
+    (
+        "84",
+        "two decisions at the same moment both pass the pending check",
+        "    with reviews.lock:\n        review = reviews.items.get(review_id)",
+        "    if True:\n        review = reviews.items.get(review_id)",
+    ),
+    (
+        "87",
+        "the handover note's sections compared as a set, not in order",
+        "    if headings(note) != SECTIONS:",
+        "    if set(headings(note)) != set(SECTIONS):",
+    ),
+    (
+        "87",
+        "a section heading used twice passes, because the sections are read into a dictionary",
+        "    if headings(note) != SECTIONS:",
+        "    if list(found) != SECTIONS:",
+    ),
+    (
+        "87",
+        "a setting with two rows passes when the last row is right",
+        '    problems += [f"{variable} is in the note more than once" for variable in uses if uses[variable] > 1]\n',
+        "",
+    ),
+    (
+        "85",
+        "no hold taken, so two drafts at once both spend what is left",
+        "        service.ledger.append(hold)\n",
+        "",
+    ),
+    (
+        "85",
+        "the hold left in the ledger after the call",
+        "            service.ledger[:] = [item for item in service.ledger if item is not hold]\n",
+        "",
+    ),
+    (
+        "85",
+        "the hold matched by equality, so the first draft to end also takes out an equal hold of a draft still running",
+        "if item is not hold]",
+        "if item != hold]",
+    ),
+    (
+        "85",
+        "the fallback given the whole call budget again, though the primary already paid part of it",
+        '            left, limit = max(limits.budget_per_call - paid_so_far, Decimal(0)), "call"\n',
+        "            pass\n",
+    ),
+    (
+        "85",
+        "only a whole round's cost recorded, so a round that fails half-way is free",
+        "            if paid:\n",
+        "            if len(paid) == 2:\n",
+    ),
+    (
+        "86",
+        "ids used twice reported in the order of their second use",
+        "    uses = Counter(case.id for case in cases)\n"
+        '    problems += [f"{case_id} is used twice" for case_id in uses if uses[case_id] > 1]\n',
+        "    seen: set[str] = set()\n"
+        "    for case in cases:\n"
+        "        if case.id in seen:\n"
+        '            line = f"{case.id} is used twice"\n'
+        "            if line not in problems:\n"
+        "                problems.append(line)\n"
+        "        seen.add(case.id)\n",
+    ),
+    (
+        "86",
+        "a code change that drafts a reply to a recorded hand-over case passes",
+        '["refund*", "money back", "reimburs*"',
+        '["refund*", "reimburs*"',
+    ),
 ]
 
 

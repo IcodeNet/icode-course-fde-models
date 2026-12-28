@@ -1,0 +1,248 @@
+{
+ "_about": "Invented replies, written in the shapes of Anthropic's Messages API and OpenAI's Responses API. No real model or service wrote them, and no message comes from a real guest; the ids and token counts are synthetic. `takes` is how far a reply moves the tests' clock on; `sleeps` is real time the reply waits, a few seconds at most, for the deadline's own timer.",
+ "look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_301"
+  },
+  "body": {
+   "id": "msg_acme_m8_301",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Let me look that up."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_acme_m8_301",
+     "name": "look_up_pack",
+     "input": {
+      "query": "car park"
+     }
+    }
+   ],
+   "stop_reason": "tool_use",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 200,
+    "output_tokens": 20,
+    "cache_creation_input_tokens": 300,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "parking": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_302"
+  },
+  "body": {
+   "id": "msg_acme_m8_302",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Yes: the car park behind the hotel is free for guests [PARKING-01]."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 450,
+    "output_tokens": 40,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 300
+   }
+  }
+ },
+ "refused": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_303"
+  },
+  "body": {
+   "id": "msg_acme_m8_303",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [],
+   "stop_reason": "refusal",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 200,
+    "output_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  }
+ },
+ "overloaded": {
+  "status": 529,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_304"
+  },
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "overloaded_error",
+    "message": "Recorded overloaded_error."
+   }
+  }
+ },
+ "slow_overloaded": {
+  "status": 529,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_305"
+  },
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "overloaded_error",
+    "message": "Recorded overloaded_error."
+   }
+  },
+  "takes": 7.5
+ },
+ "hanging": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "request-id": "req_acme_m8_306"
+  },
+  "body": {
+   "id": "msg_acme_m8_306",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "..."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 120,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+   }
+  },
+  "sleeps": 2.0
+ },
+ "openai_look_up": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_307"
+  },
+  "body": {
+   "id": "resp_acme_m8_307",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "function_call",
+     "id": "fc_acme_m8_307",
+     "call_id": "call_acme_m8_307",
+     "name": "look_up_pack",
+     "arguments": "{\"query\": \"car park\"}",
+     "status": "completed"
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 500,
+    "input_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 20,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 520
+   }
+  }
+ },
+ "openai_parking": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_308"
+  },
+  "body": {
+   "id": "resp_acme_m8_308",
+   "object": "response",
+   "created_at": 1800000001,
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "incomplete_details": null,
+   "error": null,
+   "output": [
+    {
+     "type": "message",
+     "id": "msg_acme_m8_308",
+     "role": "assistant",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "text": "Yes, the car park behind the hotel is free for guests [PARKING-01].",
+       "annotations": []
+      }
+     ]
+    }
+   ],
+   "parallel_tool_calls": true,
+   "tool_choice": "auto",
+   "tools": [],
+   "store": false,
+   "usage": {
+    "input_tokens": 900,
+    "input_tokens_details": {
+     "cached_tokens": 400,
+     "cache_write_tokens": 0
+    },
+    "output_tokens": 40,
+    "output_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "total_tokens": 940
+   }
+  }
+ },
+ "openai_down": {
+  "status": 503,
+  "headers": {
+   "content-type": "application/json",
+   "x-request-id": "req_acme_m8_309"
+  },
+  "body": {
+   "error": {
+    "message": "Recorded server_error.",
+    "type": "server_error",
+    "param": null,
+    "code": null
+   }
+  }
+ }
+}

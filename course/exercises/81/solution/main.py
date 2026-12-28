@@ -23,8 +23,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 MAX_TOKENS = 300
 PACK_FILE = Path(__file__).with_name("pack.md")
 RECORDED = Path(__file__).with_name("recorded.json")
-# The model sees the whole pack in its instructions here; a later step of this module gives it a look-up tool
-# instead.
+# The model sees the whole pack in its instructions here; step 8.3 gives it a look-up tool instead.
 SYSTEM = (
     "You sort guest messages and draft replies for the front desk of the Acme Riverside Hotel. Answer from the "
     "information pack below only, and cite each passage you use by its id in square brackets, such as [PARKING-01].\n\n"

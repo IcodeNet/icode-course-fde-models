@@ -1,0 +1,24 @@
+{
+  "_about": "Invented prices, per million tokens, in an invented currency called credits. They are not any provider's prices: those are on each provider's pricing page, and they change. The shape is the point: each kind of token has its own price.",
+  "currency": "credits",
+  "per_million_tokens": {
+    "anthropic/claude-haiku-5-5": {
+      "input": "2",
+      "cache_write": "2.5",
+      "cache_read": "0.2",
+      "output": "10"
+    },
+    "anthropic/claude-sonnet-5-6": {
+      "input": "6",
+      "cache_write": "7.5",
+      "cache_read": "0.6",
+      "output": "30"
+    },
+    "openai/gpt-6.2-sol": {
+      "input": "4",
+      "cache_write": "5",
+      "cache_read": "0.4",
+      "output": "16"
+    }
+  }
+}
