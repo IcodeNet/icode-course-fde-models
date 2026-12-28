@@ -4,5 +4,6 @@
   "description": "Treat every tool request and every tool result as data from outside: an allow-list of tools, validated input, a booking that must be the signed-in guest's own, errors given back to the model with is_error instead of raised, and a booking note that tries to give orders, passed on as marked data while plain code checks the draft, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement as_data, run_tool and check_draft in main.py, then run the tests."
+  "task": "Implement as_data, run_tool and check_draft in main.py, then run the tests.",
+  "testTimeoutSeconds": 20
 }

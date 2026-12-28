@@ -4,5 +4,6 @@
   "description": "Gather the assistant's deadline, fallback, budgets, cache key and batch limit in one settings class, move its model calls onto the async clients, and keep every draft inside all of them at once: each call sized at its own model's price, inside one deadline, logged, and priced from its usage.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement draft_within in main.py, then run the tests."
+  "task": "Implement draft_within in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

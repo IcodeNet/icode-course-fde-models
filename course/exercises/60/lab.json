@@ -4,5 +4,6 @@
   "description": "Count a request's input tokens with each provider's own endpoint, take the smaller of the model's input window and the hotel's cap, and refuse a request that does not fit before it is sent, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement count_anthropic, count_openai, size_check and checked_draft in main.py, then run the tests."
+  "task": "Implement count_anthropic, count_openai, size_check and checked_draft in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

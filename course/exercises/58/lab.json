@@ -4,5 +4,6 @@
   "description": "Write exactly one structured log line with structlog for every model call, however many attempts it took: the model, the request id, the tokens, the latency, the retries and the outcome, and never any of the guest's words, not even through an error's message, played by recorded replies on a clock of the tests' own.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement call_fields and logged_draft in main.py, then run the tests."
+  "task": "Implement call_fields and logged_draft in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

@@ -4,5 +4,6 @@
   "description": "Sort the SDKs' errors into those worth another try (408, 409, 429, every status of 500 or more, and connection errors) and those that fail the same way every time (400, 401, 403, 404, 413), then retry with tenacity in one layer of our own, with the SDK's retries off, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement worth_retrying, one_layer and with_retries in main.py, then run the tests."
+  "task": "Implement worth_retrying, one_layer and with_retries in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

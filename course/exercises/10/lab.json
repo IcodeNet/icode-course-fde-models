@@ -4,5 +4,6 @@
   "description": "Send one guest message of the synthetic Acme Riverside Hotel through Anthropic's Messages API with the least personal data the answer needs, see everything the request carries, and read every part of the reply (content blocks, stop_reason, usage and the request id) into a typed Reply of our own, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement guest_messages and to_reply in main.py, then run the tests."
+  "task": "Implement guest_messages and to_reply in main.py, then run the tests.",
+  "testTimeoutSeconds": 20
 }

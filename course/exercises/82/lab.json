@@ -4,5 +4,6 @@
   "description": "Take the pack out of the instructions and give the model a look-up tool instead: ordinary code that returns the passages sharing words with its query, marked as data, and a citation rule judged against the passages the look-up actually returned.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement as_data, accept_cited and answer in main.py, then run the tests."
+  "task": "Implement as_data, accept_cited and answer in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

@@ -4,5 +4,6 @@
   "description": "Turn the usage of every reply from both providers into a ledger entry: fresh input, cache writes, cache reads and output, each counted once and priced exactly from an invented price list kept in a file, with the request id, played by recorded replies.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement anthropic_tokens, openai_tokens, cost and Ledger.record in main.py, then run the tests."
+  "task": "Implement anthropic_tokens, openai_tokens, cost and Ledger.record in main.py, then run the tests.",
+  "testTimeoutSeconds": 30
 }

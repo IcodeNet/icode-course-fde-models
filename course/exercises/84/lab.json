@@ -4,5 +4,6 @@
   "description": "Stream the checked assistant's draft to the front desk's screen as server-sent events, offer it for approval only once the whole draft has passed its checks, and record a person's decision to approve, edit or reject it. Nothing is ever sent.",
   "runtime": "python",
   "entry": "main.py",
-  "task": "Implement relay and decide in main.py, then run the tests."
+  "task": "Implement relay and decide in main.py, then run the tests.",
+  "testTimeoutSeconds": 60
 }
