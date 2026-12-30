@@ -83,9 +83,9 @@ explanation: >-
 
 - [Anthropic SDK for Python](https://github.com/anthropics/anthropic-sdk-python): retries, timeouts and `with_options`
 - [OpenAI SDK for Python](https://github.com/openai/openai-python): the same settings for OpenAI
-- [tenacity](https://tenacity.readthedocs.io/): retrying, stopping and waiting
-- [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/): settings from the environment
-- [structlog](https://www.structlog.org/): structured logging
+- [tenacity](https://tenacity.readthedocs.io/en/latest/): retrying, stopping and waiting
+- [pydantic-settings](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/): settings from the environment
+- [structlog](https://www.structlog.org/en/stable/): structured logging
 - Course 1's [Module 4](https://github.com/IcodeNet/icode-course-fde-python/blob/main/course/exercises/40/README.md): timeouts, rate limits, retries and deadlines in general
 
 **Next:** Module 6 counts what every call costs: tokens before sending, a ledger from these log lines' numbers, budgets, prompt caching and batches.
