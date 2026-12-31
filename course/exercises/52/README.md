@@ -27,7 +27,7 @@ Step 5.1 shows the SDK retrying on its own, by rules the hotel does not see in i
 
 The 5xx rows are one rule, not a list: both SDKs retry every status of 500 or more on their own (`tests/test_sdks.py`), and `worth_retrying` does the same, with `RETRYABLE` holding only 408, 409 and 429. In anthropic 2.25.0, 503, 504 and 529 have classes of their own, all kinds of `InternalServerError`. The rule behind the table: retry only what could succeed unchanged. Everything in the second half fails the same way every time, so a retry only adds cost and delay before the same error reaches a person. The OpenAI SDK raises its own `APIStatusError`, with the same `status_code`, so `worth_retrying` reads the status for both SDKs (the tests check 401, 429 and 500 from each). An error of the hotel's own, such as a `ValidationError` from Module 2, is never retried here; Module 2 decides about those.
 
-**Retries with tenacity.** [tenacity](https://tenacity.readthedocs.io/) is a Python library for retrying, and course 1's step 4.4 teaches it. `with_retries` uses its `Retrying`:
+**Retries with tenacity.** [tenacity](https://tenacity.readthedocs.io/en/latest/) is a Python library for retrying, and course 1's step 4.4 teaches it. `with_retries` uses its `Retrying`:
 
 - `retry=retry_if_exception(worth_retrying)`: only the errors in the first half of the table;
 - `stop=stop_after_attempt(3)`: three attempts in all, never more;
