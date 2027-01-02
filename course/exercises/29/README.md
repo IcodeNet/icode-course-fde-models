@@ -76,7 +76,7 @@ explanation: >-
 - [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs): strict schemas and the keywords they support
 - [Anthropic SDK for Python](https://github.com/anthropics/anthropic-sdk-python): `messages.parse` and `transform_schema`
 - [OpenAI SDK for Python](https://github.com/openai/openai-python): `responses.parse` and the strict schema it sends
-- [Pydantic validators](https://docs.pydantic.dev/latest/concepts/validators/): field validators and the validation context
+- [Pydantic validators](https://pydantic.dev/docs/validation/latest/concepts/validators/): field validators and the validation context
 - [LangChain and LangGraph](https://github.com/IcodeNet/langchain-langgraph-course): structured output through a framework, later on the path
 
 **Next:** Module 3 lets the model ask the hotel's systems for the facts it does not have, through tools, and keeps every decision about what may run in our code.
